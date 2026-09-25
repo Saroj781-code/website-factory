@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+
+// Single entry point for every admin page: config, error mode, libraries, session.
+
+define('APP_ROOT', dirname(__DIR__));
+
+if (!is_file(APP_ROOT . '/config.php')) {
+    http_response_code(500);
+    exit('config.php not found. Copy config.sample.php to config.php and set your DB details.');
+}
+require APP_ROOT . '/config.php';
+
+date_default_timezone_set(APP_TIMEZONE);
+error_reporting(E_ALL);
+ini_set('display_errors', APP_ENV === 'local' ? '1' : '0');
+
+require __DIR__ . '/db.php';
+require __DIR__ . '/helpers.php';
+require __DIR__ . '/csrf.php';
+require __DIR__ . '/validator.php';
+require __DIR__ . '/options.php';
+require __DIR__ . '/auth.php';
+require __DIR__ . '/ui.php';
+require __DIR__ . '/ClientRepository.php';
+require __DIR__ . '/SiteRepository.php';
+
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+
+start_secure_session();

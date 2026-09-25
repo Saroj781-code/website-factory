@@ -1,0 +1,6 @@
+Options -Indexes
+
+# Never serve config, docs or dependency manifests.
+<FilesMatch "^(config(\.sample)?\.php|README\.md|composer\.(json|lock)|\.git.*)$">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,107 @@
+:root {
+    --wf-sidebar-width: 240px;
+    --wf-topbar-height: 56px;
+}
+
+body {
+    background: var(--bs-tertiary-bg);
+}
+
+/* Sidebar: static column on lg+, offcanvas drawer below lg. */
+.wf-sidebar .offcanvas-lg {
+    --bs-offcanvas-width: var(--wf-sidebar-width);
+}
+
+@media (min-width: 992px) {
+    .wf-sidebar {
+        width: var(--wf-sidebar-width);
+        flex-shrink: 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+    }
+}
+
+.wf-brand {
+    align-items: center;
+    gap: .6rem;
+    height: var(--wf-topbar-height);
+    padding: 0 1.25rem;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+
+.wf-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    color: rgba(255, 255, 255, .72);
+    border-radius: .5rem;
+    padding: .55rem .75rem;
+    margin-bottom: 2px;
+}
+
+.wf-nav .nav-link:hover,
+.wf-nav .nav-link:focus-visible {
+    color: #fff;
+    background: rgba(255, 255, 255, .08);
+}
+
+.wf-nav .nav-link.active {
+    color: #fff;
+    background: var(--bs-primary);
+}
+
+.wf-nav .nav-link.is-soon {
+    color: rgba(255, 255, 255, .45);
+}
+
+.wf-main {
+    min-width: 0;
+}
+
+.wf-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    height: var(--wf-topbar-height);
+}
+
+/* Dashboard stat cards */
+.wf-stat .wf-stat-value {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.wf-stat .wf-stat-icon {
+    font-size: 1.5rem;
+    opacity: .6;
+}
+
+a.wf-stat {
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow .15s ease;
+}
+
+a.wf-stat:hover {
+    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .08);
+}
+
+/* Tables */
+.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.wf-actions {
+    display: flex;
+    gap: .25rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.wf-guest {
+    background: var(--bs-tertiary-bg);
+}

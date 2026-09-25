@@ -1,0 +1,169 @@
+<?php
+declare(strict_types=1);
+
+final class SiteRepository
+{
+    /** Columns editable from the site form. */
+    public const FIELDS = ['client_id', 'name', 'slug', 'business_type', 'website_type', 'package', 'status'];
+
+    /** Linked financial records (per site row "s"). Any > 0 blocks delete. */
+    private const FINANCE_COUNT_SQL = '((SELECT COUNT(*) FROM payments p WHERE p.site_id = s.id)
+        + (SELECT COUNT(*) FROM invoices i WHERE i.site_id = s.id)
+        + (SELECT COUNT(*) FROM quotations q WHERE q.site_id = s.id)
+        + (SELECT COUNT(*) FROM renewals r WHERE r.site_id = s.id))';
+
+    public static function find(int $id): ?array
+    {
+        return DB::one(
+            'SELECT s.*, c.name AS client_name, c.business_name AS client_business
+               FROM sites s JOIN clients c ON c.id = s.client_id
+              WHERE s.id = ?',
+            [$id]
+        );
+    }
+
+    /**
+     * @param array{q?:string, status?:string, archived?:string, client_id?:int} $filters
+     */
+    public static function search(array $filters, int $limit, int $offset): array
+    {
+        [$where, $params] = self::where($filters);
+        return DB::all(
+            'SELECT s.*, c.name AS client_name, c.business_name AS client_business,
+                    ' . self::FINANCE_COUNT_SQL . " AS finance_count
+               FROM sites s JOIN clients c ON c.id = s.client_id
+               {$where}
+              ORDER BY s.created_at DESC, s.id DESC
+              LIMIT ? OFFSET ?",
+            [...$params, $limit, $offset]
+        );
+    }
+
+    public static function count(array $filters): int
+    {
+        [$where, $params] = self::where($filters);
+        return (int) DB::value("SELECT COUNT(*) FROM sites s JOIN clients c ON c.id = s.client_id {$where}", $params);
+    }
+
+    /** status => count for the given filters (ignoring any status filter). */
+    public static function statusCounts(array $filters): array
+    {
+        unset($filters['status']);
+        [$where, $params] = self::where($filters);
+        $counts = array_fill_keys(array_keys(Options::SITE_STATUSES), 0);
+        $rows = DB::all("SELECT s.status, COUNT(*) AS n FROM sites s JOIN clients c ON c.id = s.client_id {$where} GROUP BY s.status", $params);
+        foreach ($rows as $r) {
+            $counts[$r['status']] = (int) $r['n'];
+        }
+        return $counts;
+    }
+
+    /** All sites of one client (archived included). */
+    public static function forClient(int $clientId): array
+    {
+        return DB::all(
+            'SELECT s.*, ' . self::FINANCE_COUNT_SQL . ' AS finance_count
+               FROM sites s WHERE s.client_id = ?
+              ORDER BY s.archived_at IS NOT NULL, s.created_at DESC',
+            [$clientId]
+        );
+    }
+
+    /**
+     * Creates the site plus its empty site_info row.
+     * @return array{id:int, slug:string} slug may differ from the requested one if it was taken
+     */
+    public static function create(array $data): array
+    {
+        return DB::transaction(function () use ($data) {
+            $data = array_intersect_key($data, array_flip(self::FIELDS));
+            $data['slug'] = self::uniqueSlug($data['slug']);
+            $data['status'] ??= 'draft';
+            $data['preview_slug'] = bin2hex(random_bytes(6));
+
+            $id = DB::insert('sites', $data);
+            DB::insert('site_info', ['site_id' => $id]);
+            return ['id' => $id, 'slug' => $data['slug']];
+        });
+    }
+
+    /** @return string the slug actually saved */
+    public static function update(int $id, array $data): string
+    {
+        $data = array_intersect_key($data, array_flip(self::FIELDS));
+        $data['slug'] = self::uniqueSlug($data['slug'], $id);
+        DB::update('sites', $data, ['id' => $id]);
+        return $data['slug'];
+    }
+
+    /** $base, or $base-2, $base-3 ... whichever is free. */
+    public static function uniqueSlug(string $base, int $excludeId = 0): string
+    {
+        $base = substr(slugify($base), 0, 90) ?: 'site';
+        $base = rtrim($base, '-');
+        $slug = $base;
+        for ($n = 2; DB::value('SELECT 1 FROM sites WHERE slug = ? AND id <> ?', [$slug, $excludeId]); $n++) {
+            $slug = "{$base}-{$n}";
+        }
+        return $slug;
+    }
+
+    /** Reasons this site can't be deleted (empty = safe to delete). */
+    public static function deleteBlockers(int $id): array
+    {
+        $count = (int) DB::value('SELECT ' . self::FINANCE_COUNT_SQL . ' FROM sites s WHERE s.id = ?', [$id]);
+        return self::blockersFromCount($count);
+    }
+
+    public static function blockersFromRow(array $row): array
+    {
+        return self::blockersFromCount((int) $row['finance_count']);
+    }
+
+    /** Deletes the site; pages, sections, items, media rows etc. cascade. */
+    public static function delete(int $id): void
+    {
+        DB::delete('sites', ['id' => $id]);
+    }
+
+    public static function setArchived(int $id, bool $archived): void
+    {
+        DB::update('sites', ['archived_at' => $archived ? date('Y-m-d H:i:s') : null], ['id' => $id]);
+    }
+
+    private static function blockersFromCount(int $count): array
+    {
+        return $count > 0 ? ["{$count} payment/invoice/quotation/renewal record(s)"] : [];
+    }
+
+    private static function where(array $filters): array
+    {
+        $where = [];
+        $params = [];
+
+        $archived = $filters['archived'] ?? 'active';
+        if ($archived === 'archived') {
+            $where[] = 's.archived_at IS NOT NULL';
+        } elseif ($archived !== 'all') {
+            $where[] = 's.archived_at IS NULL';
+        }
+
+        if (($filters['status'] ?? '') !== '') {
+            $where[] = 's.status = ?';
+            $params[] = $filters['status'];
+        }
+
+        if (!empty($filters['client_id'])) {
+            $where[] = 's.client_id = ?';
+            $params[] = (int) $filters['client_id'];
+        }
+
+        if (($filters['q'] ?? '') !== '') {
+            $like = '%' . like_escape($filters['q']) . '%';
+            $where[] = '(s.name LIKE ? OR s.slug LIKE ? OR c.name LIKE ? OR c.business_name LIKE ?)';
+            array_push($params, $like, $like, $like, $like);
+        }
+
+        return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $params];
+    }
+}

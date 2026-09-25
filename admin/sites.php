@@ -1,0 +1,324 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../includes/bootstrap.php';
+require_login();
+
+// Actions — GET: list | add | edit    POST: save | archive | unarchive | delete
+
+$self = admin_url('sites.php');
+$action = query('action', 'list');
+$errors = [];
+$site = null;
+
+if (is_post()) {
+    csrf_verify();
+    $id = input_int('id');
+    $postAction = input('action');
+
+    if ($postAction === 'save') {
+        $existing = $id ? (SiteRepository::find($id) ?? abort(404, 'Site not found.')) : null;
+
+        $data = [
+            'client_id'     => input('client_id'),
+            'name'          => input('name'),
+            'business_type' => input('business_type'),
+            'website_type'  => input('website_type'),
+            'package'       => input('package'),
+            'slug'          => input('slug'),
+        ];
+        $rules = [
+            'client_id'     => 'required|int',
+            'name'          => 'required|max:150',
+            'business_type' => 'required|in:' . Options::keys(Options::BUSINESS_TYPES),
+            'website_type'  => 'required|in:' . Options::keys(Options::WEBSITE_TYPES),
+            'package'       => 'required|in:' . Options::keys(Options::PACKAGES),
+            'slug'          => 'max:100',
+        ];
+        if ($existing) {
+            $data['status'] = input('status');
+            $rules['status'] = 'required|in:' . Options::keys(Options::SITE_STATUSES);
+        }
+        $errors = Validator::validate($data, $rules, ['client_id' => 'Client', 'name' => 'Business name']);
+
+        // New sites need an active client; an existing site may keep its (now archived) client.
+        if (!isset($errors['client_id'])) {
+            $chosen = ClientRepository::find((int) $data['client_id']);
+            $keepsOwnClient = $existing && (int) $existing['client_id'] === (int) $data['client_id'];
+            if (!$chosen || ($chosen['archived_at'] && !$keepsOwnClient)) {
+                $errors['client_id'] = 'Choose an active client.';
+            }
+        }
+
+        // Slug: typed value, or derived from the name. Uniqueness is handled by the repository.
+        $requestedSlug = slugify($data['slug'] !== '' ? $data['slug'] : $data['name']) ?: 'site';
+        $data['slug'] = $requestedSlug;
+
+        if (!$errors) {
+            $data['client_id'] = (int) $data['client_id'];
+            if ($existing) {
+                $savedSlug = SiteRepository::update($id, $data);
+                flash('success', 'Site updated.');
+            } else {
+                ['id' => $id, 'slug' => $savedSlug] = SiteRepository::create($data);
+                flash('success', 'Site created as Draft.');
+            }
+            if ($savedSlug !== $requestedSlug) {
+                flash('info', "Slug \"{$requestedSlug}\" was already taken, so \"{$savedSlug}\" was used.");
+            }
+            redirect(admin_url('sites.php', ['action' => 'edit', 'id' => $id]));
+        }
+
+        $action = $existing ? 'edit' : 'add';
+        $site = $data + ($existing ?? []) + ['id' => 0, 'status' => 'draft', 'archived_at' => null];
+    } else {
+        $existing = SiteRepository::find($id) ?? abort(404, 'Site not found.');
+        $return = safe_return(input('return'), $self);
+
+        switch ($postAction) {
+            case 'archive':
+                SiteRepository::setArchived($id, true);
+                flash('success', "Site \"{$existing['name']}\" archived.");
+                break;
+            case 'unarchive':
+                SiteRepository::setArchived($id, false);
+                flash('success', "Site \"{$existing['name']}\" restored.");
+                break;
+            case 'delete':
+                $blockers = SiteRepository::deleteBlockers($id);
+                if ($blockers) {
+                    flash('danger', "Cannot delete \"{$existing['name']}\": " . implode(', ', $blockers) . '. Archive it instead.');
+                    break;
+                }
+                try {
+                    SiteRepository::delete($id);
+                    flash('success', "Site \"{$existing['name']}\" deleted.");
+                } catch (PDOException $e) {
+                    flash('danger', "Cannot delete \"{$existing['name']}\" because other records are linked to it. Archive it instead.");
+                }
+                break;
+            default:
+                abort(400, 'Unknown action.');
+        }
+        redirect($return);
+    }
+}
+
+// ---------------------------------------------------------------------
+// Load data for the view
+// ---------------------------------------------------------------------
+switch ($action) {
+    case 'add':
+        $site ??= [
+            'id' => 0, 'client_id' => (string) (query_int('client_id') ?: ''),'name' => '', 'slug' => '',
+            'business_type' => '', 'website_type' => '', 'package' => 'basic', 'status' => 'draft', 'archived_at' => null,
+        ];
+        $clientOptions = ClientRepository::forSelect();
+        $pageTitle = 'New site';
+        break;
+
+    case 'edit':
+        $site ??= SiteRepository::find(query_int('id')) ?? abort(404, 'Site not found.');
+        $clientOptions = ClientRepository::forSelect((int) $site['client_id']);
+        $siteBlockers = SiteRepository::deleteBlockers((int) $site['id']);
+        $pageTitle = 'Edit site';
+        break;
+
+    default:
+        $action = 'list';
+        $filters = [
+            'q'         => query('q'),
+            'status'    => array_key_exists(query('status'), Options::SITE_STATUSES) ? query('status') : '',
+            'archived'  => in_array(query('archived'), ['archived', 'all'], true) ? query('archived') : 'active',
+            'client_id' => query_int('client_id'),
+        ];
+        $statusCounts = SiteRepository::statusCounts($filters);
+        $pager = paginate(SiteRepository::count($filters), query_int('page', 1));
+        $rows = SiteRepository::search($filters, $pager['per_page'], $pager['offset']);
+        $filterClient = $filters['client_id'] ? ClientRepository::find($filters['client_id']) : null;
+        $pageTitle = 'Sites';
+}
+
+$activeNav = 'sites';
+require __DIR__ . '/partials/header.php';
+?>
+
+<?php if ($action === 'list'): ?>
+    <ul class="nav nav-pills flex-nowrap overflow-auto mb-3 pb-1">
+        <li class="nav-item">
+            <a class="nav-link text-nowrap<?= $filters['status'] === '' ? ' active' : '' ?>" href="?<?= e(query_with(['status' => null, 'page' => null])) ?>">
+                All <span class="badge text-bg-light"><?= array_sum($statusCounts) ?></span>
+            </a>
+        </li>
+        <?php foreach (Options::SITE_STATUSES as $status => $label): ?>
+            <li class="nav-item">
+                <a class="nav-link text-nowrap<?= $filters['status'] === $status ? ' active' : '' ?>" href="?<?= e(query_with(['status' => $status, 'page' => null])) ?>">
+                    <?= e($label) ?> <span class="badge text-bg-light"><?= $statusCounts[$status] ?></span>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+
+    <form class="card shadow-sm mb-3" method="get">
+        <?php if ($filters['status'] !== ''): ?><input type="hidden" name="status" value="<?= e($filters['status']) ?>"><?php endif; ?>
+        <?php if ($filters['client_id']): ?><input type="hidden" name="client_id" value="<?= (int) $filters['client_id'] ?>"><?php endif; ?>
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-12 col-md-7">
+                <label class="form-label small text-secondary mb-1" for="q">Search</label>
+                <input class="form-control" type="search" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Site name, slug or client">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-secondary mb-1" for="archived">Show</label>
+                <select class="form-select" id="archived" name="archived" data-autosubmit>
+                    <?= select_options(['active' => 'Active', 'archived' => 'Archived', 'all' => 'All'], $filters['archived']) ?>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 d-flex gap-2">
+                <button class="btn btn-outline-primary flex-grow-1" type="submit"><i class="bi bi-search"></i> Search</button>
+                <?php if ($filters['q'] !== '' || $filters['status'] !== '' || $filters['archived'] !== 'active' || $filters['client_id']): ?>
+                    <a class="btn btn-outline-secondary" href="<?= e($self) ?>" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+                <?php endif; ?>
+            </div>
+            <?php if ($filterClient): ?>
+                <div class="col-12 small text-secondary">Client: <strong><?= e($filterClient['name']) ?></strong></div>
+            <?php endif; ?>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-body d-flex align-items-center">
+            <span class="text-secondary small"><?= $pager['total'] ?> site(s)</span>
+            <a class="btn btn-sm btn-primary ms-auto" href="<?= e(admin_url('sites.php', ['action' => 'add'])) ?>"><i class="bi bi-plus-lg"></i> New site</a>
+        </div>
+        <?php if (!$rows): ?>
+            <div class="card-body text-secondary">No sites found.</div>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>Site</th>
+                        <th class="d-none d-md-table-cell">Client</th>
+                        <th class="d-none d-lg-table-cell">Type / Package</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($rows as $s): ?>
+                        <tr>
+                            <td>
+                                <a class="fw-semibold" href="<?= e(admin_url('sites.php', ['action' => 'edit', 'id' => $s['id']])) ?>"><?= e($s['name']) ?></a>
+                                <div class="small text-secondary"><?= e($s['slug']) ?></div>
+                            </td>
+                            <td class="d-none d-md-table-cell">
+                                <a class="link-secondary" href="<?= e(admin_url('clients.php', ['action' => 'view', 'id' => $s['client_id']])) ?>"><?= e($s['client_name']) ?></a>
+                            </td>
+                            <td class="d-none d-lg-table-cell small">
+                                <?= e(Options::label(Options::BUSINESS_TYPES, $s['business_type'])) ?><br>
+                                <span class="text-secondary"><?= e(Options::label(Options::WEBSITE_TYPES, $s['website_type'])) ?> · <?= e(Options::label(Options::PACKAGES, $s['package'])) ?></span>
+                            </td>
+                            <td><?= status_badge($s['status']) ?><?php if ($s['archived_at']): ?> <?= archived_badge() ?><?php endif; ?></td>
+                            <td>
+                                <div class="wf-actions">
+                                    <a class="btn btn-sm btn-outline-primary" href="<?= e(admin_url('sites.php', ['action' => 'edit', 'id' => $s['id']])) ?>" title="Edit"><i class="bi bi-pencil"></i> <span class="d-none d-md-inline">Edit</span></a>
+                                    <?= record_actions($self, (int) $s['id'], $s['name'], (bool) $s['archived_at'], SiteRepository::blockersFromRow($s)) ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php if ($pager['pages'] > 1): ?>
+                <div class="card-footer bg-body"><?= pagination($pager) ?></div>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
+
+<?php else: /* add / edit */ ?>
+    <?php if ($site['id']): ?>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <a class="btn btn-sm btn-outline-secondary" href="<?= e($self) ?>"><i class="bi bi-arrow-left"></i> Sites</a>
+            <?= status_badge($site['status']) ?>
+            <?php if ($site['archived_at']): ?><?= archived_badge() ?><?php endif; ?>
+            <div class="ms-auto">
+                <?= record_actions($self, (int) $site['id'], $site['name'], (bool) $site['archived_at'], $siteBlockers, null, $self) ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!$clientOptions): ?>
+        <div class="alert alert-warning">
+            There are no active clients yet. <a href="<?= e(admin_url('clients.php', ['action' => 'add'])) ?>">Add a client</a> first.
+        </div>
+    <?php else: ?>
+        <form class="card shadow-sm" method="post" action="<?= e($self) ?>" novalidate style="max-width: 900px">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="save">
+            <input type="hidden" name="id" value="<?= (int) $site['id'] ?>">
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="client_id">Client <span class="text-danger">*</span></label>
+                    <select class="form-select<?= invalid($errors, 'client_id') ?>" id="client_id" name="client_id" required>
+                        <?= select_options($clientOptions, (string) $site['client_id'], '— Select client —') ?>
+                    </select>
+                    <?= field_error($errors, 'client_id') ?>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="name">Business name <span class="text-danger">*</span></label>
+                    <input class="form-control<?= invalid($errors, 'name') ?>" id="name" name="name" value="<?= e($site['name']) ?>" maxlength="150" required data-slug-source>
+                    <?= field_error($errors, 'name') ?>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="business_type">Business type <span class="text-danger">*</span></label>
+                    <select class="form-select<?= invalid($errors, 'business_type') ?>" id="business_type" name="business_type" required>
+                        <?= select_options(Options::BUSINESS_TYPES, $site['business_type'], '— Select —') ?>
+                    </select>
+                    <?= field_error($errors, 'business_type') ?>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="website_type">Website type <span class="text-danger">*</span></label>
+                    <select class="form-select<?= invalid($errors, 'website_type') ?>" id="website_type" name="website_type" required>
+                        <?= select_options(Options::WEBSITE_TYPES, $site['website_type'], '— Select —') ?>
+                    </select>
+                    <?= field_error($errors, 'website_type') ?>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="package">Package <span class="text-danger">*</span></label>
+                    <select class="form-select<?= invalid($errors, 'package') ?>" id="package" name="package" required>
+                        <?= select_options(Options::PACKAGES, $site['package']) ?>
+                    </select>
+                    <?= field_error($errors, 'package') ?>
+                </div>
+                <?php if ($site['id']): ?>
+                    <div class="col-md-6">
+                        <label class="form-label" for="status">Status <span class="text-danger">*</span></label>
+                        <select class="form-select<?= invalid($errors, 'status') ?>" id="status" name="status" required>
+                            <?= select_options(Options::SITE_STATUSES, $site['status']) ?>
+                        </select>
+                        <?= field_error($errors, 'status') ?>
+                    </div>
+                <?php endif; ?>
+                <div class="col-12">
+                    <label class="form-label" for="slug">Slug</label>
+                    <input class="form-control font-monospace<?= invalid($errors, 'slug') ?>" id="slug" name="slug" value="<?= e($site['slug']) ?>" maxlength="100" data-slug-target>
+                    <div class="form-text text-primary d-none" data-slug-hint><i class="bi bi-info-circle"></i> Slug save karne par automatically banega.</div>
+                    <div class="form-text">Auto-filled from the business name. Lowercase letters, numbers and hyphens; a number is added if it's already used.</div>
+                    <?= field_error($errors, 'slug') ?>
+                </div>
+                <?php if ($site['id']): ?>
+                    <div class="col-12 small text-secondary">
+                        Preview key: <code><?= e($site['preview_slug'] ?? '') ?></code> ·
+                        Created <?= e(format_date($site['created_at'] ?? null, 'd M Y, H:i')) ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+            <div class="card-footer bg-body d-flex gap-2">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> <?= $site['id'] ? 'Save changes' : 'Create site' ?></button>
+                <a class="btn btn-outline-secondary" href="<?= e($self) ?>">Cancel</a>
+            </div>
+        </form>
+    <?php endif; ?>
+<?php endif; ?>
+
+<?php require __DIR__ . '/partials/footer.php'; ?>

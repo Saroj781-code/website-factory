@@ -1,0 +1,12 @@
+config.php
+uploads/*
+!uploads/.gitkeep
+!uploads/.htaccess
+exports/*
+!exports/.gitkeep
+!exports/.htaccess
+/vendor/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
