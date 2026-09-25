@@ -105,3 +105,84 @@ a.wf-stat:hover {
 .wf-guest {
     background: var(--bs-tertiary-bg);
 }
+
+/* ---------------------------------------------------------------------
+   Phase 2: pages, business info, section editor
+   --------------------------------------------------------------------- */
+.wf-drag { cursor: grab; }
+.wf-drag:active { cursor: grabbing; }
+.sortable-ghost { opacity: .4; background: var(--bs-primary-bg-subtle); }
+.min-w-0 { min-width: 0; }
+
+.wf-thumb {
+    width: 44px;
+    height: 38px;
+    object-fit: cover;
+    border-radius: .375rem;
+    border: 1px solid var(--bs-border-color);
+    background: var(--bs-tertiary-bg);
+    flex-shrink: 0;
+}
+
+/* Section list */
+.wf-section-item { padding: .6rem .75rem; }
+.wf-section-item.is-active { background: var(--bs-primary-bg-subtle); box-shadow: inset 3px 0 0 var(--bs-primary); }
+.wf-section-item.is-disabled .fw-semibold { color: var(--bs-secondary-color); text-decoration: line-through; }
+
+/* Schema form */
+.wf-form-card { scroll-margin-top: 70px; }
+.wf-rte-area { min-height: 110px; max-height: 360px; overflow-y: auto; }
+.wf-rte-area:focus { outline: 0; }
+.wf-rte-area p:last-child { margin-bottom: 0; }
+.wf-rte-toolbar .btn { padding: .15rem .45rem; }
+.wf-repeater-item .card-body > .wf-field:last-child { margin-bottom: 0 !important; }
+.wf-form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -1rem -1rem;
+    padding: .75rem 1rem;
+    background: var(--bs-body-bg);
+    border-top: 1px solid var(--bs-border-color);
+    border-radius: 0 0 var(--bs-card-border-radius) var(--bs-card-border-radius);
+}
+
+/* Preview: iframe at a real device width, scaled to fit */
+.wf-preview-wrap {
+    position: relative;
+    height: 480px;
+    overflow: hidden;
+    background: var(--bs-secondary-bg);
+}
+.wf-preview-frame {
+    position: absolute;
+    top: 0;
+    border: 0;
+    background: #fff;
+    transform-origin: 0 0;
+    box-shadow: 0 0 0 1px var(--bs-border-color);
+}
+@media (min-width: 1200px) {
+    .wf-preview-card { position: sticky; top: calc(var(--wf-topbar-height) + 1rem); }
+    .wf-preview-wrap { height: calc(100vh - var(--wf-topbar-height) - 7rem); }
+}
+
+/* Add section dialog */
+.wf-add-card .card-img-top { aspect-ratio: 16 / 9; object-fit: cover; background: var(--bs-tertiary-bg); }
+.wf-add-placeholder {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    font-size: 2.5rem;
+    color: var(--bs-secondary-color);
+    background: var(--bs-tertiary-bg);
+}
+
+.wf-toast {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2000;
+    max-width: 360px;
+    margin: 0;
+}

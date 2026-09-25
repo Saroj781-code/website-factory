@@ -1,0 +1,30 @@
+<header class="site-header">
+    <div class="container">
+        <a class="brand" href="{{ home_url }}">
+            {% if info.logo %}
+                <img src="{{ info.logo }}" alt="{{ info.business }}" height="40">
+            {% else %}
+                <span>{{ info.business }}</span>
+            {% endif %}
+        </a>
+
+        {% if menu|length > 1 %}
+        <nav class="site-nav" id="site-nav" aria-label="Main">
+            <ul>
+                {% for item in menu %}
+                <li><a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        <div class="header-actions">
+            {% if info.phone %}
+            <a class="btn btn-primary btn-sm" href="{{ info.phone.href }}">{{ icon('telephone') }}<span>Call</span></a>
+            {% endif %}
+            {% if menu|length > 1 %}
+            <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">{{ icon('list') }}</button>
+            {% endif %}
+        </div>
+    </div>
+</header>

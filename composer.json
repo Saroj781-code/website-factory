@@ -1,0 +1,22 @@
+{
+    "name": "local/website-factory",
+    "description": "Internal admin panel to configure, preview and export static websites for local businesses.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ezyang/htmlpurifier": "^4.17",
+        "twig/twig": "^3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Engine\\": "engine/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.12"
+        }
+    }
+}

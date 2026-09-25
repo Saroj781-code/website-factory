@@ -1,0 +1,8 @@
+{
+    "single":    [{"slug": "home", "title": "Home"}],
+    "multi":     [{"slug": "home", "title": "Home"}, {"slug": "about", "title": "About"}, {"slug": "services", "title": "Services"}, {"slug": "gallery", "title": "Gallery"}, {"slug": "contact", "title": "Contact"}],
+    "landing":   [{"slug": "home", "title": "Home"}],
+    "catalogue": [{"slug": "home", "title": "Home"}, {"slug": "products", "title": "Products"}, {"slug": "contact", "title": "Contact"}],
+    "portfolio": [{"slug": "home", "title": "Home"}, {"slug": "work", "title": "Work"}, {"slug": "about", "title": "About"}, {"slug": "contact", "title": "Contact"}],
+    "blog":      [{"slug": "home", "title": "Home"}, {"slug": "blog", "title": "Blog"}, {"slug": "about", "title": "About"}, {"slug": "contact", "title": "Contact"}]
+}

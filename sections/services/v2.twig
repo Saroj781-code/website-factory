@@ -1,0 +1,22 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    <ul class="services-list">
+        {% for item in c.items %}
+        <li class="service-row">
+            {% if item.image %}
+                <img class="service-thumb" src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
+            {% elseif item.icon %}
+                <div class="service-icon">{{ icon(item.icon) }}</div>
+            {% endif %}
+            <div class="service-body">
+                <h3>{{ item.title }}</h3>
+                {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+            </div>
+            {% if item.price %}<div class="service-price">{{ item.price }}</div>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta], center: true} %}
+</div>

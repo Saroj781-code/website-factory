@@ -1,0 +1,33 @@
+/* v1 — image left, text right */
+.s-about--v1 .about-grid { display: grid; gap: 2.5rem; align-items: center; }
+.s-about--v1 .about-media img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+}
+@media (min-width: 900px) {
+    .s-about--v1 .about-grid { grid-template-columns: 1fr 1.1fr; gap: 4rem; }
+    .s-about--v1 .about-grid--text-only { grid-template-columns: minmax(0, 760px); justify-content: center; }
+}
+
+/* v2 — text + stats row */
+.s-about--v2 { background: var(--surface); }
+.s-about--v2 .about-stats {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--gap);
+    max-width: 960px;
+}
+.s-about--v2 .about-stats li { text-align: center; background: var(--bg); }
+.s-about--v2 .about-stats strong {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    color: var(--primary);
+    line-height: 1.1;
+}
+.s-about--v2 .about-stats span { color: var(--muted); font-size: .95rem; }

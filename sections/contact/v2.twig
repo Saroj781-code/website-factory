@@ -1,0 +1,46 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+
+    <div class="contact-cards">
+        {% if info.phone %}
+        <a class="card contact-card" href="{{ info.phone.href }}">
+            {{ icon('telephone') }}<strong>Call us</strong><span>{{ info.phone.display }}</span>
+        </a>
+        {% endif %}
+        {% if info.whatsapp %}
+        <a class="card contact-card" href="{{ info.whatsapp.href }}" target="_blank" rel="noopener">
+            {{ icon('whatsapp') }}<strong>WhatsApp</strong><span>{{ info.whatsapp.display }}</span>
+        </a>
+        {% endif %}
+        {% if info.email %}
+        <a class="card contact-card" href="{{ info.email.href }}">
+            {{ icon('envelope') }}<strong>Email</strong><span>{{ info.email.display }}</span>
+        </a>
+        {% endif %}
+        {% if info.address %}
+        <a class="card contact-card" href="{{ info.map_link }}" target="_blank" rel="noopener">
+            {{ icon('geo-alt') }}<strong>Visit us</strong><span>{{ info.address|nl2br }}</span>
+        </a>
+        {% endif %}
+    </div>
+
+    {% if (c.show_map and info.map_embed) or (c.show_hours and info.hours) %}
+    <div class="contact-extra{{ c.show_map and info.map_embed ? '' : ' contact-extra--hours-only' }}">
+        {% if c.show_map and info.map_embed %}
+        <div class="contact-map">
+            <iframe src="{{ info.map_embed }}" title="Map to {{ info.business }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+        {% endif %}
+        {% if c.show_hours and info.hours %}
+        <div class="card contact-hours">
+            <h3>Opening hours</h3>
+            <dl>
+                {% for h in info.hours %}<dt>{{ h.day }}</dt><dd>{{ h.text }}</dd>{% endfor %}
+            </dl>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>

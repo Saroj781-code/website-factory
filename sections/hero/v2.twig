@@ -1,0 +1,8 @@
+{% if c.image %}<img class="hero-bg" src="{{ c.image }}" alt="{{ c.image_alt }}" fetchpriority="high">{% endif %}
+<div class="hero-overlay" style="opacity: {{ ((c.overlay ?? 55) / 100)|number_format(2, '.', '') }}"></div>
+<div class="container hero-center">
+    {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+    <h1>{{ c.heading }}</h1>
+    {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta], center: true} %}
+</div>

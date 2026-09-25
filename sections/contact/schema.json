@@ -1,0 +1,18 @@
+{
+    "label": "Contact",
+    "description": "Contact details from Business info, with an enquiry form or map.",
+    "variants": {
+        "v1": "Enquiry form + contact info",
+        "v2": "Info cards + map"
+    },
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Get in touch" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Contact {business}" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400, "default": "Call, WhatsApp or visit us. We usually reply within an hour." },
+        { "name": "show_form", "type": "toggle", "label": "Show enquiry form", "default": true, "variants": ["v1"], "help": "Form is display-only for now; submissions arrive in Phase 6." },
+        { "name": "form_title", "type": "text", "label": "Form title", "max": 80, "default": "Send us a message", "variants": ["v1"] },
+        { "name": "button_label", "type": "text", "label": "Form button text", "max": 40, "default": "Send message", "variants": ["v1"] },
+        { "name": "show_map", "type": "toggle", "label": "Show map", "default": true, "variants": ["v2"], "help": "Uses the map embed URL from Business info, or the address." },
+        { "name": "show_hours", "type": "toggle", "label": "Show opening hours", "default": true }
+    ]
+}

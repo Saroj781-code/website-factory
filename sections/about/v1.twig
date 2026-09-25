@@ -1,0 +1,12 @@
+<div class="container about-grid{{ c.image ? '' : ' about-grid--text-only' }}">
+    {% if c.image %}
+    <div class="about-media">
+        <img src="{{ c.image }}" alt="{{ c.image_alt }}" loading="lazy">
+    </div>
+    {% endif %}
+    <div class="about-text">
+        {% include '@sections/_shared/head.twig' %}
+        {% if c.text %}<div class="prose">{{ c.text }}</div>{% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+    </div>
+</div>

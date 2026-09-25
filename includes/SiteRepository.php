@@ -70,7 +70,7 @@ final class SiteRepository
     }
 
     /**
-     * Creates the site plus its empty site_info row.
+     * Creates the site, its empty site_info row and the default pages for its website_type.
      * @return array{id:int, slug:string} slug may differ from the requested one if it was taken
      */
     public static function create(array $data): array
@@ -83,8 +83,56 @@ final class SiteRepository
 
             $id = DB::insert('sites', $data);
             DB::insert('site_info', ['site_id' => $id]);
+            PageRepository::createDefaults($id, $data['website_type']);
             return ['id' => $id, 'slug' => $data['slug']];
         });
+    }
+
+    /**
+     * Business info with JSON columns decoded, plus the client's city (for {city}).
+     * Returns an empty structure when the site_info row is missing.
+     */
+    public static function info(int $siteId): array
+    {
+        $row = DB::one(
+            'SELECT i.*, c.city
+               FROM sites s
+               JOIN clients c ON c.id = s.client_id
+               LEFT JOIN site_info i ON i.site_id = s.id
+              WHERE s.id = ?',
+            [$siteId]
+        ) ?? [];
+        foreach (['phones_json', 'hours_json', 'social_json', 'branches_json'] as $col) {
+            $decoded = json_decode((string) ($row[$col] ?? ''), true);
+            $row[$col] = is_array($decoded) ? $decoded : [];
+        }
+        return $row;
+    }
+
+    /** Upserts the Business info columns edited in Phase 2 (logo, phones, hours ...). */
+    public static function saveInfo(int $siteId, array $info): void
+    {
+        $data = [
+            'tagline'     => $info['tagline'] ?: null,
+            'logo'        => $info['logo'] ?: null,
+            'phones_json' => json_encode(array_values($info['phones']), JSON_UNESCAPED_UNICODE),
+            'whatsapp'    => $info['whatsapp'] ?: null,
+            'email'       => $info['email'] ? mb_strtolower($info['email']) : null,
+            'address'     => $info['address'] ?: null,
+            'map_url'     => $info['map_url'] ?: null,
+            'hours_json'  => json_encode($info['hours'], JSON_UNESCAPED_UNICODE),
+        ];
+        $columns = implode(', ', array_map([DB::class, 'ident'], array_keys($data)));
+        $updates = implode(', ', array_map(fn ($c) => DB::ident($c) . ' = VALUES(' . DB::ident($c) . ')', array_keys($data)));
+        DB::run(
+            "INSERT INTO site_info (site_id, {$columns}) VALUES (?" . str_repeat(', ?', count($data)) . ") ON DUPLICATE KEY UPDATE {$updates}",
+            [$siteId, ...array_values($data)]
+        );
+    }
+
+    public static function rename(int $id, string $name): void
+    {
+        DB::update('sites', ['name' => $name], ['id' => $id]);
     }
 
     /** @return string the slug actually saved */

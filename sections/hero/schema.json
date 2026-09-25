@@ -1,0 +1,18 @@
+{
+    "label": "Hero",
+    "description": "Top banner with headline, intro and call-to-action buttons.",
+    "variants": {
+        "v1": "Text left, image right",
+        "v2": "Centered text on background image"
+    },
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Welcome" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "{business}" },
+        { "name": "text", "type": "richtext", "label": "Intro text", "max": 600, "default": "<p>{tagline}</p>" },
+        { "name": "image", "type": "image", "label": "Image", "help": "v1: side image. v2: full background image." },
+        { "name": "image_alt", "type": "text", "label": "Image description (alt text)", "max": 150 },
+        { "name": "overlay", "type": "number", "label": "Background darkness (%)", "min": 0, "max": 90, "default": 55, "variants": ["v2"] },
+        { "name": "primary_cta", "type": "cta", "label": "Main button", "default": { "label": "Chat on WhatsApp", "type": "whatsapp", "value": "" } },
+        { "name": "secondary_cta", "type": "cta", "label": "Second button", "default": { "label": "Call now", "type": "call", "value": "" } }
+    ]
+}

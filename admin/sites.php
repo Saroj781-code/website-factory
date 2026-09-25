@@ -60,7 +60,7 @@ if (is_post()) {
                 flash('success', 'Site updated.');
             } else {
                 ['id' => $id, 'slug' => $savedSlug] = SiteRepository::create($data);
-                flash('success', 'Site created as Draft.');
+                flash('success', 'Site created as Draft, with default pages for its website type.');
             }
             if ($savedSlug !== $requestedSlug) {
                 flash('info', "Slug \"{$requestedSlug}\" was already taken, so \"{$savedSlug}\" was used.");
@@ -237,14 +237,11 @@ require __DIR__ . '/partials/header.php';
 
 <?php else: /* add / edit */ ?>
     <?php if ($site['id']): ?>
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-            <a class="btn btn-sm btn-outline-secondary" href="<?= e($self) ?>"><i class="bi bi-arrow-left"></i> Sites</a>
-            <?= status_badge($site['status']) ?>
-            <?php if ($site['archived_at']): ?><?= archived_badge() ?><?php endif; ?>
-            <div class="ms-auto">
-                <?= record_actions($self, (int) $site['id'], $site['name'], (bool) $site['archived_at'], $siteBlockers, null, $self) ?>
-            </div>
-        </div>
+        <?php
+        $siteTab = 'details';
+        $siteActions = record_actions($self, (int) $site['id'], $site['name'], (bool) $site['archived_at'], $siteBlockers, null, $self);
+        require __DIR__ . '/partials/site_tabs.php';
+        ?>
     <?php endif; ?>
 
     <?php if (!$clientOptions): ?>

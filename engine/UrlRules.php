@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+
+namespace Engine;
+
+/**
+ * Validation for URLs and paths that end up in href/src attributes.
+ * Anything that could run script (javascript:, data:, vbscript:) is rejected.
+ */
+final class UrlRules
+{
+    private const IMAGE_EXT = 'jpe?g|png|webp|gif|svg|avif';
+
+    /** Image: https URL, or a local path under uploads/, stock/ or assets/. */
+    public static function isImage(string $value): bool
+    {
+        if (self::isHttpUrl($value)) {
+            return true;
+        }
+        return !str_contains($value, '..')
+            && (bool) preg_match('#^(uploads|stock|assets)/[A-Za-z0-9/_\-. ]+\.(' . self::IMAGE_EXT . ')$#i', $value);
+    }
+
+    /** Link target: http(s) URL, site-relative path, #anchor, mailto: or tel:. */
+    public static function isLink(string $value): bool
+    {
+        return self::isHttpUrl($value)
+            || (bool) preg_match('#^/(?!/)[^\s<>"]*$#', $value)
+            || (bool) preg_match('/^#[A-Za-z][A-Za-z0-9_-]*$/', $value)
+            || (bool) preg_match('/^mailto:[^\s<>"@]+@[^\s<>"@]+$/', $value)
+            || (bool) preg_match('/^tel:\+?[0-9\-\s()]{5,20}$/', $value);
+    }
+
+    public static function isHttpUrl(string $value): bool
+    {
+        return (bool) preg_match('#^https?://#i', $value)
+            && filter_var($value, FILTER_VALIDATE_URL) !== false
+            && !preg_match('/[\s<>"]/', $value);
+    }
+
+    /**
+     * Google Maps embed URL. Accepts the URL itself or the full <iframe> code
+     * copied from Google Maps ("Share → Embed a map"). Returns '' if invalid.
+     */
+    public static function mapEmbed(string $value): string
+    {
+        $value = trim($value);
+        if (stripos($value, '<iframe') !== false && preg_match('/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $value, $m)) {
+            $value = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+        if (!self::isHttpUrl($value) || !str_starts_with(strtolower($value), 'https://')) {
+            return '';
+        }
+        $host = strtolower((string) parse_url($value, PHP_URL_HOST));
+        $path = (string) parse_url($value, PHP_URL_PATH);
+        $googleHosts = ['www.google.com', 'google.com', 'maps.google.com'];
+        return in_array($host, $googleHosts, true) && str_starts_with($path, '/maps') ? $value : '';
+    }
+
+    /** Digits (and a leading +) only, for tel: links. */
+    public static function phoneDigits(string $value): string
+    {
+        $value = trim($value);
+        $digits = preg_replace('/\D+/', '', $value) ?? '';
+        return (str_starts_with($value, '+') ? '+' : '') . $digits;
+    }
+
+    /** International number for wa.me — 10-digit Indian mobiles get 91 prepended. */
+    public static function whatsappNumber(string $value): string
+    {
+        $digits = preg_replace('/\D+/', '', $value) ?? '';
+        if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+            $digits = substr($digits, 1);
+        }
+        return strlen($digits) === 10 ? '91' . $digits : $digits;
+    }
+}

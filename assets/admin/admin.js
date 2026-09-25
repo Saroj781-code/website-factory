@@ -82,9 +82,84 @@
         });
     }
 
+    // Image path/URL inputs show a thumbnail next to them.
+    function initImagePreview() {
+        document.addEventListener('input', function (ev) {
+            var input = ev.target.closest('[data-image-input]');
+            if (!input) return;
+            var img = input.parentElement.querySelector('[data-image-preview]');
+            if (!img) return;
+            var v = input.value.trim();
+            var src = /^https?:\/\//i.test(v) ? v
+                : /^(uploads|stock|assets)\/[^\s]+\.(jpe?g|png|webp|gif|svg|avif)$/i.test(v) ? img.dataset.assetBase + '/' + v
+                : '';
+            img.classList.toggle('d-none', src === '');
+            if (src) img.src = src;
+        });
+    }
+
+    // Business info: add/remove phone rows.
+    function initPhoneList() {
+        var list = document.querySelector('[data-phone-list]');
+        var add = document.querySelector('[data-phone-add]');
+        if (!list || !add) return;
+        var max = parseInt(list.dataset.max, 10) || 5;
+        add.addEventListener('click', function () {
+            if (list.children.length >= max) return;
+            var row = list.querySelector('[data-phone-row]').cloneNode(true);
+            row.querySelector('input').value = '';
+            list.appendChild(row);
+            row.querySelector('input').focus();
+        });
+        list.addEventListener('click', function (ev) {
+            var btn = ev.target.closest('[data-phone-remove]');
+            if (!btn) return;
+            var row = btn.closest('[data-phone-row]');
+            if (list.children.length > 1) row.remove(); else row.querySelector('input').value = '';
+        });
+    }
+
+    // Pages: drag to reorder (tbody[data-sortable]) and the settings modal.
+    function initPages() {
+        var tbody = document.querySelector('tbody[data-sortable]');
+        if (tbody && window.Sortable) {
+            Sortable.create(tbody, {
+                handle: '.wf-drag',
+                animation: 150,
+                onEnd: function (ev) {
+                    if (ev.oldIndex === ev.newIndex) return;
+                    var body = new FormData();
+                    body.append('_csrf', document.querySelector('input[name=_csrf]').value);
+                    body.append('action', 'reorder');
+                    tbody.querySelectorAll('tr[data-id]').forEach(function (tr) { body.append('ids[]', tr.dataset.id); });
+                    fetch(tbody.dataset.sortUrl, {method: 'POST', body: body, credentials: 'same-origin'})
+                        .then(function (res) { if (!res.ok) throw new Error(); })
+                        .catch(function () { alert('Could not save the new order. Reload the page and try again.'); });
+                }
+            });
+        }
+
+        var modal = document.getElementById('pageModal');
+        if (!modal) return;
+        modal.addEventListener('show.bs.modal', function (ev) {
+            var d = ev.relatedTarget.dataset;
+            var home = d.pageHome === '1';
+            modal.querySelector('[name=id]').value = d.pageId;
+            modal.querySelector('[name=title]').value = d.pageTitle;
+            var slug = modal.querySelector('[name=slug]');
+            slug.value = d.pageSlug;
+            slug.readOnly = home;
+            modal.querySelector('[data-home-note]').classList.toggle('d-none', !home);
+            modal.querySelector('[name=in_menu]').checked = d.pageMenu === '1';
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initConfirm();
         initSlug();
         initAutosubmit();
+        initImagePreview();
+        initPhoneList();
+        initPages();
     });
 })();

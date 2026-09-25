@@ -1,0 +1,407 @@
+<?php
+declare(strict_types=1);
+
+namespace Engine;
+
+/**
+ * Turns a section schema into:
+ *  - an admin form (Bootstrap 5 markup)             render()
+ *  - clean, typed content_json from POST data        clean()
+ *  - default content for a new section               defaults()
+ *  - stored content completed with defaults          normalize()
+ *
+ * Errors are keyed by dotted path: "heading", "items.2.title", "primary_cta.value".
+ */
+final class SchemaForm
+{
+    private const TEXT_MAX = 255;
+    private const TEXTAREA_MAX = 2000;
+    private const RICHTEXT_MAX = 10000;
+    private const CTA_LABEL_MAX = 60;
+
+    /** @param string $assetBase base URL used to show thumbnails of local image paths */
+    public function __construct(private readonly string $assetBase = '')
+    {
+    }
+
+    // -----------------------------------------------------------------
+    // Defaults & normalisation
+    // -----------------------------------------------------------------
+
+    public function defaults(array $fields): array
+    {
+        return $this->normalize($fields, []);
+    }
+
+    /** Fill every schema field; values missing from $content fall back to defaults. */
+    public function normalize(array $fields, array $content): array
+    {
+        $out = [];
+        foreach ($fields as $f) {
+            $name = $f['name'];
+            $out[$name] = array_key_exists($name, $content)
+                ? $this->normalizeValue($f, $content[$name])
+                : $this->defaultValue($f);
+        }
+        return $out;
+    }
+
+    private function defaultValue(array $f): mixed
+    {
+        $default = $f['default'] ?? null;
+        return match ($f['type']) {
+            'number'   => $default,
+            'toggle'   => (bool) $default,
+            'select'   => (string) ($default ?? array_key_first($f['options'])),
+            'richtext' => Sanitizer::richtext((string) ($default ?? '')),
+            'cta'      => $this->normalizeCta(is_array($default) ? $default : []),
+            'repeater' => array_map(fn ($item) => $this->normalize($f['fields'], is_array($item) ? $item : []), $default ?? []),
+            default    => (string) ($default ?? ''),
+        };
+    }
+
+    private function normalizeValue(array $f, mixed $value): mixed
+    {
+        return match ($f['type']) {
+            'number'   => is_int($value) || is_float($value) ? $value : null,
+            'toggle'   => (bool) $value,
+            'cta'      => $this->normalizeCta(is_array($value) ? $value : []),
+            'repeater' => array_values(array_map(
+                fn ($item) => $this->normalize($f['fields'], $item),
+                array_filter(is_array($value) ? $value : [], 'is_array')
+            )),
+            default    => is_scalar($value) ? (string) $value : '',
+        };
+    }
+
+    private function normalizeCta(array $cta): array
+    {
+        $type = (string) ($cta['type'] ?? 'link');
+        return [
+            'label' => (string) ($cta['label'] ?? ''),
+            'type'  => isset(SectionRegistry::CTA_TYPES[$type]) ? $type : 'link',
+            'value' => (string) ($cta['value'] ?? ''),
+        ];
+    }
+
+    // -----------------------------------------------------------------
+    // Validation / cleaning
+    // -----------------------------------------------------------------
+
+    /** @return array{0: array, 1: array<string,string>} [content, errors] */
+    public function clean(array $fields, mixed $input): array
+    {
+        $input = is_array($input) ? $input : [];
+        $content = [];
+        $errors = [];
+        foreach ($fields as $f) {
+            $content[$f['name']] = $this->cleanField($f, $input[$f['name']] ?? null, $f['name'], $errors);
+        }
+        return [$content, $errors];
+    }
+
+    private function cleanField(array $f, mixed $raw, string $path, array &$errors): mixed
+    {
+        $label = $f['label'];
+        $required = !empty($f['required']);
+
+        switch ($f['type']) {
+            case 'text':
+            case 'textarea':
+                $isText = $f['type'] === 'text';
+                $value = $this->plain(is_string($raw) ? $raw : '', !$isText);
+                $max = (int) ($f['max'] ?? ($isText ? self::TEXT_MAX : self::TEXTAREA_MAX));
+                if ($required && $value === '') {
+                    $errors[$path] = "{$label} is required.";
+                } elseif (mb_strlen($value) > $max) {
+                    $errors[$path] = "{$label} must be at most {$max} characters.";
+                }
+                return $value;
+
+            case 'richtext':
+                $value = Sanitizer::richtext(is_string($raw) ? $raw : '');
+                $text = trim(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $max = (int) ($f['max'] ?? self::RICHTEXT_MAX);
+                if ($required && $text === '') {
+                    $errors[$path] = "{$label} is required.";
+                } elseif (mb_strlen($text) > $max) {
+                    $errors[$path] = "{$label} must be at most {$max} characters.";
+                }
+                return $text === '' ? '' : $value;
+
+            case 'number':
+                $raw = is_string($raw) ? trim($raw) : $raw;
+                if ($raw === null || $raw === '') {
+                    if ($required) {
+                        $errors[$path] = "{$label} is required.";
+                    }
+                    return null;
+                }
+                if (!is_numeric($raw)) {
+                    $errors[$path] = "{$label} must be a number.";
+                    return null;
+                }
+                $value = str_contains((string) $raw, '.') ? (float) $raw : (int) $raw;
+                if (isset($f['min']) && $value < $f['min']) {
+                    $errors[$path] = "{$label} must be at least {$f['min']}.";
+                } elseif (isset($f['max']) && $value > $f['max']) {
+                    $errors[$path] = "{$label} must be at most {$f['max']}.";
+                }
+                return $value;
+
+            case 'select':
+                $value = is_string($raw) ? $raw : '';
+                if ($value === '' && array_key_exists('', $f['options']) && !$required) {
+                    return ''; // an explicit "none" option
+                }
+                if ($value === '') {
+                    if ($required) {
+                        $errors[$path] = "{$label} is required.";
+                    }
+                    return (string) ($f['default'] ?? '');
+                }
+                if (!array_key_exists($value, $f['options'])) {
+                    $errors[$path] = "{$label} has an invalid value.";
+                    return (string) ($f['default'] ?? array_key_first($f['options']));
+                }
+                return $value;
+
+            case 'toggle':
+                return in_array($raw, ['1', 'on', 'true', 1, true], true);
+
+            case 'image':
+                $value = $this->plain(is_string($raw) ? $raw : '', false);
+                if ($required && $value === '') {
+                    $errors[$path] = "{$label} is required.";
+                } elseif ($value !== '' && (mb_strlen($value) > 500 || !UrlRules::isImage($value))) {
+                    $errors[$path] = "{$label}: use an https:// image URL or a path like uploads/photo.jpg.";
+                }
+                return $value;
+
+            case 'cta':
+                return $this->cleanCta($f, is_array($raw) ? $raw : [], $path, $errors);
+
+            case 'repeater':
+                $items = array_values(array_filter(is_array($raw) ? $raw : [], 'is_array'));
+                $min = (int) ($f['min_items'] ?? 0);
+                $max = (int) ($f['max_items'] ?? 50);
+                if (count($items) < $min) {
+                    $errors[$path] = "{$label} needs at least {$min} item(s).";
+                } elseif (count($items) > $max) {
+                    $errors[$path] = "{$label} can have at most {$max} item(s).";
+                    $items = array_slice($items, 0, $max);
+                }
+                $out = [];
+                foreach ($items as $i => $item) {
+                    $clean = [];
+                    foreach ($f['fields'] as $sub) {
+                        $clean[$sub['name']] = $this->cleanField($sub, $item[$sub['name']] ?? null, "{$path}.{$i}.{$sub['name']}", $errors);
+                    }
+                    $out[] = $clean;
+                }
+                return $out;
+        }
+        return null;
+    }
+
+    private function cleanCta(array $f, array $raw, string $path, array &$errors): array
+    {
+        $label = $this->plain(is_string($raw['label'] ?? null) ? $raw['label'] : '', false);
+        $type = is_string($raw['type'] ?? null) && isset(SectionRegistry::CTA_TYPES[$raw['type']]) ? $raw['type'] : 'link';
+        $value = $this->plain(is_string($raw['value'] ?? null) ? $raw['value'] : '', false);
+
+        if (!empty($f['required']) && $label === '') {
+            $errors["{$path}.label"] = "{$f['label']}: button text is required.";
+        } elseif (mb_strlen($label) > self::CTA_LABEL_MAX) {
+            $errors["{$path}.label"] = "{$f['label']}: button text must be at most " . self::CTA_LABEL_MAX . ' characters.';
+        }
+
+        if ($label !== '' || $value !== '') {
+            $problem = match ($type) {
+                'link'     => $value === '' || !UrlRules::isLink($value) ? 'enter a link like https://…, /page, #section or mailto:…' : null,
+                'scroll'   => !preg_match('/^#?[A-Za-z][A-Za-z0-9_-]*$/', $value) ? 'enter a section id like contact' : null,
+                'whatsapp',
+                'call'     => $value !== '' && !preg_match('/^\+?[0-9][0-9\s\-()]{6,19}$/', $value) ? 'enter a valid phone number (or leave empty to use Business info)' : null,
+            };
+            if ($problem !== null) {
+                $errors["{$path}.value"] = "{$f['label']}: {$problem}.";
+            }
+        }
+        if ($type === 'scroll') {
+            $value = ltrim($value, '#');
+        }
+        return ['label' => $label, 'type' => $type, 'value' => $value];
+    }
+
+    /** Strip control characters; single-line values also lose line breaks. */
+    private function plain(string $value, bool $multiline): string
+    {
+        $value = str_replace(["\r\n", "\r"], "\n", $value);
+        $value = preg_replace($multiline ? '/[^\P{C}\n\t]/u' : '/\p{C}/u', '', $value) ?? '';
+        return trim($value);
+    }
+
+    // -----------------------------------------------------------------
+    // Form rendering
+    // -----------------------------------------------------------------
+
+    /**
+     * @param string $variant current variant — fields limited to other variants are marked
+     */
+    public function render(array $fields, array $content, array $errors = [], string $variant = '', string $prefix = 'content'): string
+    {
+        $content = $this->normalize($fields, $content);
+        $html = '';
+        foreach ($fields as $f) {
+            $html .= $this->renderField($f, $content[$f['name']], "{$prefix}[{$f['name']}]", $f['name'], $errors, $variant);
+        }
+        return $html;
+    }
+
+    private function renderField(array $f, mixed $value, string $name, string $path, array $errors, string $variant): string
+    {
+        $id = 'f-' . trim(preg_replace('/[^a-z0-9_]+/i', '-', $name) ?? '', '-');
+        $error = $errors[$path] ?? null;
+        $invalid = $error !== null ? ' is-invalid' : '';
+        $label = self::h($f['label']) . (!empty($f['required']) ? ' <span class="text-danger">*</span>' : '');
+
+        $hint = '';
+        if (!empty($f['variants'])) {
+            $active = $variant === '' || in_array($variant, $f['variants'], true);
+            $hint = ' <span class="badge ' . ($active ? 'text-bg-light' : 'text-bg-warning') . '" title="Saved for all variants, shown only in these">'
+                . 'only ' . self::h(implode(', ', $f['variants'])) . '</span>';
+        }
+
+        $attrs = ' id="' . $id . '" name="' . self::h($name) . '"'
+            . (isset($f['placeholder']) ? ' placeholder="' . self::h($f['placeholder']) . '"' : '');
+
+        $control = match ($f['type']) {
+            'text'     => '<input type="text" class="form-control' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '" maxlength="' . (int) ($f['max'] ?? self::TEXT_MAX) . '">',
+            'textarea' => '<textarea class="form-control' . $invalid . '"' . $attrs . ' rows="' . (int) ($f['rows'] ?? 3) . '" maxlength="' . (int) ($f['max'] ?? self::TEXTAREA_MAX) . '">' . self::h($value) . '</textarea>',
+            'richtext' => $this->richtextControl($id, $name, (string) $value, $invalid),
+            'number'   => '<input type="number" step="any" class="form-control' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '"'
+                . (isset($f['min']) ? ' min="' . self::h($f['min']) . '"' : '') . (isset($f['max']) ? ' max="' . self::h($f['max']) . '"' : '') . '>',
+            'select'   => '<select class="form-select' . $invalid . '"' . $attrs . '>' . $this->options($f['options'], (string) $value) . '</select>',
+            'toggle'   => '<input type="hidden" name="' . self::h($name) . '" value="0">'
+                . '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="' . $id . '" name="' . self::h($name) . '" value="1"' . ($value ? ' checked' : '') . '>'
+                . '<label class="form-check-label" for="' . $id . '">' . $label . $hint . '</label></div>',
+            'image'    => $this->imageControl($attrs, (string) $value, $invalid),
+            'cta'      => $this->ctaControl($id, $name, $path, $value, $errors),
+            'repeater' => $this->repeaterControl($f, $value, $name, $path, $errors, $variant),
+            default    => '',
+        };
+
+        $html = '<div class="mb-3 wf-field wf-field-' . $f['type'] . '" data-field="' . self::h($path) . '">';
+        if ($f['type'] !== 'toggle') {
+            $html .= '<label class="form-label fw-semibold small" for="' . $id . '">' . $label . $hint . '</label>';
+        }
+        $html .= $control;
+        if ($error !== null) {
+            $html .= '<div class="invalid-feedback d-block">' . self::h($error) . '</div>';
+        }
+        if (!empty($f['help'])) {
+            $html .= '<div class="form-text">' . self::h($f['help']) . '</div>';
+        }
+        return $html . '</div>';
+    }
+
+    private function richtextControl(string $id, string $name, string $value, string $invalid): string
+    {
+        $buttons = [
+            ['bold', 'bi-type-bold', 'Bold'],
+            ['italic', 'bi-type-italic', 'Italic'],
+            ['underline', 'bi-type-underline', 'Underline'],
+            ['formatBlock:h3', 'bi-type-h3', 'Heading'],
+            ['formatBlock:p', 'bi-paragraph', 'Paragraph'],
+            ['insertUnorderedList', 'bi-list-ul', 'Bullet list'],
+            ['insertOrderedList', 'bi-list-ol', 'Numbered list'],
+            ['createLink', 'bi-link-45deg', 'Link'],
+            ['removeFormat', 'bi-eraser', 'Clear formatting'],
+        ];
+        $toolbar = '';
+        foreach ($buttons as [$cmd, $icon, $title]) {
+            $toolbar .= '<button type="button" class="btn btn-sm btn-light" data-rte-cmd="' . $cmd . '" title="' . $title . '" aria-label="' . $title . '"><i class="bi ' . $icon . '"></i></button>';
+        }
+        $clean = Sanitizer::richtext($value);
+        return '<div class="wf-rte" data-rte>'
+            . '<div class="wf-rte-toolbar btn-group flex-wrap mb-1" role="toolbar">' . $toolbar . '</div>'
+            . '<div class="form-control wf-rte-area' . $invalid . '" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="' . $id . '">' . $clean . '</div>'
+            . '<textarea class="d-none" id="' . $id . '" name="' . self::h($name) . '" data-rte-input>' . self::h($clean) . '</textarea>'
+            . '</div>';
+    }
+
+    private function imageControl(string $attrs, string $value, string $invalid): string
+    {
+        $src = $value === '' ? '' : (UrlRules::isHttpUrl($value) ? $value : rtrim($this->assetBase, '/') . '/' . $value);
+        return '<div class="d-flex gap-2 align-items-start">'
+            . '<img class="wf-thumb' . ($src === '' ? ' d-none' : '') . '" src="' . self::h($src) . '" alt="" data-image-preview data-asset-base="' . self::h(rtrim($this->assetBase, '/')) . '">'
+            . '<input type="text" class="form-control' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '" data-image-input placeholder="https://… or uploads/photo.jpg">'
+            . '</div>';
+    }
+
+    private function ctaControl(string $id, string $name, string $path, array $cta, array $errors): string
+    {
+        $labelErr = $errors["{$path}.label"] ?? null;
+        $valueErr = $errors["{$path}.value"] ?? null;
+        return '<div class="row g-2">'
+            . '<div class="col-sm-5"><input type="text" class="form-control form-control-sm' . ($labelErr ? ' is-invalid' : '') . '" id="' . $id . '" name="' . self::h($name) . '[label]" value="' . self::h($cta['label']) . '" placeholder="Button text (empty = hidden)" maxlength="' . self::CTA_LABEL_MAX . '">'
+            . ($labelErr ? '<div class="invalid-feedback">' . self::h($labelErr) . '</div>' : '') . '</div>'
+            . '<div class="col-sm-3"><select class="form-select form-select-sm" name="' . self::h($name) . '[type]" aria-label="Action">' . $this->options(SectionRegistry::CTA_TYPES, $cta['type']) . '</select></div>'
+            . '<div class="col-sm-4"><input type="text" class="form-control form-control-sm' . ($valueErr ? ' is-invalid' : '') . '" name="' . self::h($name) . '[value]" value="' . self::h($cta['value']) . '" placeholder="Number / URL / section id" aria-label="Value">'
+            . ($valueErr ? '<div class="invalid-feedback">' . self::h($valueErr) . '</div>' : '') . '</div>'
+            . '</div><div class="form-text">WhatsApp / Call: empty uses the Business info number. Scroll: section id, e.g. <code>contact</code>.</div>';
+    }
+
+    private function repeaterControl(array $f, array $items, string $name, string $path, array $errors, string $variant): string
+    {
+        $html = '<div class="wf-repeater" data-repeater data-max="' . (int) ($f['max_items'] ?? 50) . '">'
+            . '<div class="d-flex flex-column gap-2" data-repeater-items>';
+        foreach ($items as $i => $item) {
+            $html .= $this->repeaterItem($f, $item, "{$name}[{$i}]", "{$path}.{$i}", $errors, $variant);
+        }
+        $html .= '</div>'
+            . '<template data-repeater-template>'
+            . $this->repeaterItem($f, $this->normalize($f['fields'], []), "{$name}[__INDEX__]", "{$path}.__INDEX__", [], $variant)
+            . '</template>'
+            . '<button type="button" class="btn btn-sm btn-outline-primary mt-2" data-repeater-add><i class="bi bi-plus-lg"></i> Add ' . self::h($f['item_label'] ?? 'item') . '</button>'
+            . '</div>';
+        return $html;
+    }
+
+    private function repeaterItem(array $f, array $item, string $name, string $path, array $errors, string $variant): string
+    {
+        $title = '';
+        foreach ($f['fields'] as $sub) {
+            if ($sub['type'] === 'text' && is_string($item[$sub['name']] ?? null) && $item[$sub['name']] !== '') {
+                $title = $item[$sub['name']];
+                break;
+            }
+        }
+        $body = '';
+        foreach ($f['fields'] as $sub) {
+            $body .= $this->renderField($sub, $item[$sub['name']], "{$name}[{$sub['name']}]", "{$path}.{$sub['name']}", $errors, $variant);
+        }
+        return '<div class="card wf-repeater-item" data-repeater-item>'
+            . '<div class="card-header py-1 px-2 d-flex align-items-center gap-1 small">'
+            . '<span class="text-truncate fw-semibold me-auto" data-item-title>' . self::h($title !== '' ? $title : ($f['item_label'] ?? 'Item')) . '</span>'
+            . '<button type="button" class="btn btn-sm btn-link px-1" data-repeater-up title="Move up"><i class="bi bi-arrow-up"></i></button>'
+            . '<button type="button" class="btn btn-sm btn-link px-1" data-repeater-down title="Move down"><i class="bi bi-arrow-down"></i></button>'
+            . '<button type="button" class="btn btn-sm btn-link px-1 text-danger" data-repeater-remove title="Remove"><i class="bi bi-x-lg"></i></button>'
+            . '</div><div class="card-body p-2">' . $body . '</div></div>';
+    }
+
+    private function options(array $options, string $selected): string
+    {
+        $html = '';
+        foreach ($options as $value => $label) {
+            $value = (string) $value;
+            $html .= '<option value="' . self::h($value) . '"' . ($value === $selected ? ' selected' : '') . '>' . self::h($label) . '</option>';
+        }
+        return $html;
+    }
+
+    private static function h(mixed $value): string
+    {
+        return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}

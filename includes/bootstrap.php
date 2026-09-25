@@ -15,6 +15,12 @@ date_default_timezone_set(APP_TIMEZONE);
 error_reporting(E_ALL);
 ini_set('display_errors', APP_ENV === 'local' ? '1' : '0');
 
+if (!is_file(APP_ROOT . '/vendor/autoload.php')) {
+    http_response_code(500);
+    exit('vendor/ not found. Run "composer install" in the project folder.');
+}
+require APP_ROOT . '/vendor/autoload.php'; // Twig, HTMLPurifier, Engine\ classes
+
 require __DIR__ . '/db.php';
 require __DIR__ . '/helpers.php';
 require __DIR__ . '/csrf.php';
@@ -24,6 +30,8 @@ require __DIR__ . '/auth.php';
 require __DIR__ . '/ui.php';
 require __DIR__ . '/ClientRepository.php';
 require __DIR__ . '/SiteRepository.php';
+require __DIR__ . '/PageRepository.php';
+require __DIR__ . '/SectionRepository.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

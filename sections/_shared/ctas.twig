@@ -1,0 +1,12 @@
+{# Buttons row. Expects `ctas`: list of prepared CTAs; hidden ones (no label/link) are skipped. #}
+{% set visible = ctas|filter(cta => cta.enabled) %}
+{% if visible|length %}
+<div class="btn-group{{ center is defined and center ? ' btn-group--center' : '' }}">
+    {% for cta in visible %}
+    <a class="btn {{ loop.first ? 'btn-primary' : 'btn-outline' }}" {{ cta_attrs(cta) }}>
+        {%- if cta.type == 'whatsapp' %}{{ icon('whatsapp') }}{% elseif cta.type == 'call' %}{{ icon('telephone') }}{% endif -%}
+        <span>{{ cta.label }}</span>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}

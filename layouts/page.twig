@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.meta_title }}</title>
+    {% if page.meta_description %}<meta name="description" content="{{ page.meta_description }}">{% endif %}
+    {% if mode == 'preview' %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    <link rel="stylesheet" href="{{ icons_css }}">
+    <style>
+{{ theme_css }}
+{{ css }}
+    </style>
+</head>
+<body class="page-{{ page.slug }}">
+<a class="skip-link" href="#main">Skip to content</a>
+
+{% include 'partials/header.twig' %}
+
+<main id="main">
+{% for s in sections %}
+    {% if s.missing %}
+        {% if mode == 'preview' %}<!-- section {{ s.id }}: "{{ s.type }}/{{ s.variant }}" is not installed — skipped -->{% endif %}
+    {% else %}
+    <section id="{{ s.anchor }}" class="{{ s.classes }}" data-section-id="{{ s.id }}">
+        {% include s.template with {c: s.c, info: info, site: site, s: s} only %}
+    </section>
+    {% endif %}
+{% else %}
+    {% if mode == 'preview' %}
+    <div class="container empty-page"><p>This page has no sections yet. Add one from the editor.</p></div>
+    {% endif %}
+{% endfor %}
+</main>
+
+{% include 'partials/footer.twig' %}
+
+{% if info.whatsapp %}
+<a class="wa-float" href="{{ info.whatsapp.href }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{{ icon('whatsapp') }}</a>
+{% endif %}
+
+<script>
+(function () {
+    var btn = document.querySelector('.nav-toggle'), nav = document.getElementById('site-nav');
+    if (!btn || !nav) return;
+    btn.addEventListener('click', function () {
+        var open = nav.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+})();
+</script>
+{% if mode == 'preview' %}
+<script>
+// Admin preview: #wf-section-12 scrolls to and briefly highlights that section.
+(function () {
+    var m = location.hash.match(/^#wf-section-(\d+)$/);
+    var el = m && document.querySelector('[data-section-id="' + m[1] + '"]');
+    if (!el) return;
+    el.scrollIntoView({block: 'start'});
+    el.classList.add('wf-highlight');
+    setTimeout(function () { el.classList.remove('wf-highlight'); }, 1600);
+})();
+</script>
+{% endif %}
+</body>
+</html>

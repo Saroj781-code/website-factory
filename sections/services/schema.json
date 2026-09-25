@@ -1,0 +1,41 @@
+{
+    "label": "Services",
+    "description": "Services or offerings with icon, description and price.",
+    "variants": {
+        "v1": "Cards grid",
+        "v2": "List with images"
+    },
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "What we offer" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Our services" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        { "name": "columns", "type": "select", "label": "Cards per row (desktop)", "options": { "2": "2", "3": "3", "4": "4" }, "default": "3", "variants": ["v1"] },
+        {
+            "name": "items", "type": "repeater", "label": "Services", "item_label": "service", "min_items": 1, "max_items": 24,
+            "fields": [
+                {
+                    "name": "icon", "type": "select", "label": "Icon", "default": "star",
+                    "options": {
+                        "": "No icon", "star": "Star", "check2-circle": "Check", "award": "Award", "shield-check": "Shield",
+                        "scissors": "Scissors", "brush": "Brush", "palette": "Palette", "heart-pulse": "Heart / health",
+                        "capsule": "Medicine", "droplet": "Drop", "lightning-charge": "Lightning", "wifi": "Wi-Fi",
+                        "router": "Router", "car-front": "Car", "tools": "Tools", "wrench": "Wrench", "house-door": "House",
+                        "building": "Building", "cup-hot": "Hot drink", "egg-fried": "Food", "basket": "Basket",
+                        "bag": "Shopping bag", "truck": "Delivery", "clock": "Clock", "people": "People", "camera": "Camera",
+                        "laptop": "Laptop", "gift": "Gift", "calendar-check": "Appointment"
+                    }
+                },
+                { "name": "title", "type": "text", "label": "Title", "required": true, "max": 80 },
+                { "name": "description", "type": "textarea", "label": "Description", "max": 300, "rows": 2 },
+                { "name": "price", "type": "text", "label": "Price", "max": 30, "placeholder": "₹499 / From ₹299" },
+                { "name": "image", "type": "image", "label": "Image", "variants": ["v2"] }
+            ],
+            "default": [
+                { "icon": "star", "title": "Service one", "description": "Short description of what the customer gets.", "price": "" },
+                { "icon": "award", "title": "Service two", "description": "Short description of what the customer gets.", "price": "" },
+                { "icon": "clock", "title": "Service three", "description": "Short description of what the customer gets.", "price": "" }
+            ]
+        },
+        { "name": "cta", "type": "cta", "label": "Button", "default": { "label": "Book on WhatsApp", "type": "whatsapp", "value": "" } }
+    ]
+}

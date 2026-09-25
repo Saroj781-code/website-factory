@@ -1,0 +1,28 @@
+{
+    "label": "About",
+    "description": "Tell the business story, with an image or a row of key numbers.",
+    "variants": {
+        "v1": "Image left, text right",
+        "v2": "Text with stats row"
+    },
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "About us" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "About {business}" },
+        { "name": "text", "type": "richtext", "label": "Story", "default": "<p>Write a few lines about the business: when it started, what makes it special and why customers keep coming back.</p>" },
+        { "name": "image", "type": "image", "label": "Image", "variants": ["v1"] },
+        { "name": "image_alt", "type": "text", "label": "Image description (alt text)", "max": 150, "variants": ["v1"] },
+        {
+            "name": "stats", "type": "repeater", "label": "Stats", "item_label": "stat", "max_items": 4, "variants": ["v2"],
+            "fields": [
+                { "name": "value", "type": "text", "label": "Number", "required": true, "max": 20, "placeholder": "10+" },
+                { "name": "label", "type": "text", "label": "Label", "required": true, "max": 40, "placeholder": "Years of experience" }
+            ],
+            "default": [
+                { "value": "10+", "label": "Years of experience" },
+                { "value": "5000+", "label": "Happy customers" },
+                { "value": "4.8", "label": "Google rating" }
+            ]
+        },
+        { "name": "cta", "type": "cta", "label": "Button", "default": { "label": "", "type": "scroll", "value": "contact" } }
+    ]
+}

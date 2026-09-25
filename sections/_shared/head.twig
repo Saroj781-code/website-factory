@@ -1,0 +1,4 @@
+{# Eyebrow + heading + intro used by most sections. Expects `c` with eyebrow, heading and an optional intro. #}
+{% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+<h2>{{ c.heading }}</h2>
+{% if intro is defined and intro %}<p class="lead">{{ intro }}</p>{% endif %}

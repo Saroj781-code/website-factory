@@ -4,3 +4,9 @@ Options -Indexes
 <FilesMatch "^(config(\.sample)?\.php|README\.md|composer\.(json|lock)|\.git.*)$">
     Require all denied
 </FilesMatch>
+
+# Internal folders: code, templates, dependencies and caches are never served directly.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(vendor|cache|engine|includes|database|exports|sections|layouts|themes|blueprints)(/|$) - [F,L]
+</IfModule>

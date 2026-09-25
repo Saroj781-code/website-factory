@@ -1,0 +1,13 @@
+<div class="container hero-grid{{ c.image ? '' : ' hero-grid--text-only' }}">
+    <div class="hero-text">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        <h1>{{ c.heading }}</h1>
+        {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+    </div>
+    {% if c.image %}
+    <div class="hero-media">
+        <img src="{{ c.image }}" alt="{{ c.image_alt }}" fetchpriority="high">
+    </div>
+    {% endif %}
+</div>
