@@ -1,0 +1,7 @@
+{% if f.show_social and fv.social|length %}
+<ul class="social-links">
+    {% for s in fv.social %}
+    <li><a href="{{ s.url }}" target="_blank" rel="noopener" aria-label="{{ s.label }}" title="{{ s.label }}">{{ icon(s.icon) }}</a></li>
+    {% endfor %}
+</ul>
+{% endif %}

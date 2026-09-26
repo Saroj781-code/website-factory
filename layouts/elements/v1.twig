@@ -1,0 +1,20 @@
+{# Floating contact buttons, mobile bottom bar and back-to-top. `e` is prepared by the Renderer. #}
+{% if e.floating_items %}
+<div class="float-actions float-actions--{{ e.floating_side }}">
+    {% for b in e.floating_items %}
+    <a class="float-btn float-btn--{{ b.type }}" href="{{ b.href }}"{% if b.external %} target="_blank" rel="noopener"{% endif %} aria-label="{{ b.label }}" title="{{ b.label }}">{{ icon(b.icon) }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if e.bottom_bar_items %}
+<nav class="bottom-bar" aria-label="Quick actions">
+    {% for b in e.bottom_bar_items %}
+    <a class="bottom-bar-btn bottom-bar-btn--{{ b.action }}" href="{{ b.href }}"{% if b.external %} target="_blank" rel="noopener"{% endif %}>{{ icon(b.icon) }}<span>{{ b.label }}</span></a>
+    {% endfor %}
+</nav>
+{% endif %}
+
+{% if e.back_to_top %}
+<a class="back-to-top back-to-top--{{ e.back_to_top_side }}" href="#main" data-back-to-top aria-label="Back to top">{{ icon('arrow-up') }}</a>
+{% endif %}

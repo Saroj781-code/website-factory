@@ -1,0 +1,39 @@
+{
+    "label": "Site elements",
+    "description": "Always-available helpers shown on every page.",
+    "variants": { "v1": "Default" },
+    "fields": [
+        { "name": "h_floating", "type": "heading", "label": "Floating button" },
+        { "name": "floating", "type": "select", "label": "Floating button", "options": { "whatsapp": "WhatsApp", "call": "Call", "both": "WhatsApp + Call", "off": "Off" }, "default": "whatsapp" },
+        { "name": "floating_side", "type": "select", "label": "Position", "options": { "right": "Bottom right", "left": "Bottom left" }, "default": "right" },
+        { "name": "whatsapp_message", "type": "text", "label": "Prefilled WhatsApp message", "max": 200, "default": "Hi {business}, I found you on your website." },
+
+        { "name": "h_bar", "type": "heading", "label": "Mobile bottom bar" },
+        { "name": "bottom_bar", "type": "toggle", "label": "Sticky bottom bar on mobile", "default": true, "help": "Replaces the floating button on phones." },
+        {
+            "name": "bottom_bar_items", "type": "repeater", "label": "Buttons (in order)", "item_label": "button", "max_items": 3,
+            "fields": [
+                { "name": "action", "type": "select", "label": "Action", "options": { "call": "Call", "whatsapp": "WhatsApp", "direction": "Directions" }, "default": "call" },
+                { "name": "label", "type": "text", "label": "Label", "max": 20, "placeholder": "Call" }
+            ],
+            "default": [
+                { "action": "call", "label": "Call" },
+                { "action": "whatsapp", "label": "WhatsApp" },
+                { "action": "direction", "label": "Directions" }
+            ]
+        },
+
+        { "name": "h_announce", "type": "heading", "label": "Announcement bar" },
+        { "name": "announce", "type": "toggle", "label": "Show announcement bar", "default": false },
+        { "name": "announce_text", "type": "text", "label": "Text", "max": 160, "placeholder": "Diwali offer: 20% off all week!" },
+        { "name": "announce_link", "type": "text", "label": "Link (optional)", "max": 300, "placeholder": "https://…, /page or #contact" },
+        { "name": "announce_bg", "type": "color", "label": "Background (empty = primary)" },
+        { "name": "announce_color", "type": "color", "label": "Text colour (empty = automatic)" },
+        { "name": "announce_start", "type": "date", "label": "Show from" },
+        { "name": "announce_end", "type": "date", "label": "Show until" },
+
+        { "name": "h_other", "type": "heading", "label": "Other" },
+        { "name": "back_to_top", "type": "toggle", "label": "Back-to-top button", "default": true },
+        { "name": "dark_toggle", "type": "toggle", "label": "Visitor dark / light mode toggle", "default": false, "help": "A moon/sun button in the header. The other palette is built from your brand colours." }
+    ]
+}

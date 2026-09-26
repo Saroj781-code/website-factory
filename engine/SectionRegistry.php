@@ -12,7 +12,7 @@ namespace Engine;
  */
 final class SectionRegistry
 {
-    public const FIELD_TYPES = ['text', 'textarea', 'richtext', 'number', 'select', 'toggle', 'image', 'cta', 'repeater'];
+    public const FIELD_TYPES = ['text', 'textarea', 'richtext', 'number', 'select', 'toggle', 'image', 'cta', 'repeater', 'color', 'date', 'heading'];
     public const CTA_TYPES = ['whatsapp' => 'WhatsApp', 'call' => 'Call', 'link' => 'Link', 'scroll' => 'Scroll to section'];
 
     private const NAME_PATTERN = '/^[a-z][a-z0-9_]*$/';
@@ -106,8 +106,10 @@ final class SectionRegistry
                 $this->errors[$type] = ['Folder name must be lowercase letters, numbers and hyphens.'];
                 continue;
             }
-            $problems = [];
-            $definition = $this->load($type, $path, $problems);
+            [$definition, $problems, $warnings] = self::loadPackage($type, $path);
+            if ($warnings) {
+                $this->warnings[$type] = $warnings;
+            }
             if ($problems) {
                 $this->errors[$type] = $problems;
             } else {
@@ -116,7 +118,19 @@ final class SectionRegistry
         }
     }
 
-    private function load(string $type, string $path, array &$problems): array
+    /**
+     * Load and validate one package folder (also used for layouts/headers and layouts/footers).
+     * @return array{0: array, 1: string[], 2: string[]} [definition, fatal problems, warnings]
+     */
+    public static function loadPackage(string $type, string $path): array
+    {
+        $problems = [];
+        $warnings = [];
+        $definition = self::load($type, $path, $problems, $warnings);
+        return [$definition, $problems, $warnings];
+    }
+
+    private static function load(string $type, string $path, array &$problems, array &$warnings): array
     {
         $schemaFile = $path . '/schema.json';
         if (!is_file($schemaFile)) {
@@ -151,13 +165,13 @@ final class SectionRegistry
             $problems[] = '"fields" must be an array.';
             $fields = [];
         }
-        $this->validateFields($fields, array_map('strval', array_keys($variants)), 'fields', true, $problems);
+        self::validateFields($fields, array_map('strval', array_keys($variants)), 'fields', true, $problems);
 
         $css = '';
         if (is_file($path . '/style.css')) {
             $css = (string) file_get_contents($path . '/style.css');
-            if (preg_match(self::HARDCODED_COLOR, $this->stripCssComments($css))) {
-                $this->warnings[$type][] = 'style.css contains a hard-coded colour — use var(--...) theme tokens instead.';
+            if (preg_match(self::HARDCODED_COLOR, self::stripCssComments($css))) {
+                $warnings[] = 'style.css contains a hard-coded colour — use var(--...) theme tokens instead.';
             }
         }
 
@@ -171,7 +185,7 @@ final class SectionRegistry
         ];
     }
 
-    private function validateFields(array $fields, array $variantKeys, string $ctx, bool $allowRepeater, array &$problems): void
+    private static function validateFields(array $fields, array $variantKeys, string $ctx, bool $allowRepeater, array &$problems): void
     {
         $seen = [];
         foreach ($fields as $i => $field) {
@@ -220,6 +234,16 @@ final class SectionRegistry
                         }
                     }
                     break;
+                case 'heading':
+                    if (!$allowRepeater) {
+                        $problems[] = "{$where}: headings can't be used inside a repeater.";
+                    }
+                    break;
+                case 'color':
+                    if (isset($field['default']) && $field['default'] !== '' && ColorEngine::normalize((string) $field['default']) === null) {
+                        $problems[] = "{$where}: default must be a hex colour.";
+                    }
+                    break;
                 case 'cta':
                     $ctaType = $field['default']['type'] ?? 'link';
                     if (isset($field['default']) && (!is_array($field['default']) || !isset(self::CTA_TYPES[$ctaType]))) {
@@ -238,13 +262,13 @@ final class SectionRegistry
                     if (isset($field['default']) && (!is_array($field['default']) || !array_is_list($field['default']))) {
                         $problems[] = "{$where}: repeater default must be a list of items.";
                     }
-                    $this->validateFields($field['fields'], $variantKeys, $where, false, $problems);
+                    self::validateFields($field['fields'], $variantKeys, $where, false, $problems);
                     break;
             }
         }
     }
 
-    private function stripCssComments(string $css): string
+    private static function stripCssComments(string $css): string
     {
         return (string) preg_replace('#/\*.*?\*/#s', '', $css);
     }

@@ -154,6 +154,74 @@
         });
     }
 
+    // SchemaForm repeaters (any page): add / remove / move items.
+    // Fires "change" on the repeater so forms notice, and "wf:repeater-add" for new items.
+    function initRepeaters() {
+        var counter = 0;
+        document.addEventListener('click', function (ev) {
+            var btn = ev.target.closest('[data-repeater-add], [data-repeater-remove], [data-repeater-up], [data-repeater-down]');
+            if (!btn) return;
+            var repeater = btn.closest('[data-repeater]');
+            var items = repeater.querySelector('[data-repeater-items]');
+            var item = btn.closest('[data-repeater-item]');
+
+            if (btn.hasAttribute('data-repeater-add')) {
+                var max = parseInt(repeater.dataset.max, 10) || 50;
+                if (items.children.length >= max) { alert('Maximum ' + max + ' items.'); return; }
+                var tpl = repeater.querySelector('template[data-repeater-template]');
+                var wrapper = document.createElement('div');
+                wrapper.innerHTML = tpl.innerHTML.replace(/__INDEX__/g, 'n' + Date.now() + (counter++));
+                var node = wrapper.firstElementChild;
+                items.appendChild(node);
+                repeater.dispatchEvent(new CustomEvent('wf:repeater-add', {bubbles: true, detail: {item: node}}));
+                var first = node.querySelector('input:not([type=hidden]), textarea, select');
+                if (first) first.focus();
+            } else if (btn.hasAttribute('data-repeater-remove')) {
+                item.remove();
+            } else if (btn.hasAttribute('data-repeater-up') && item.previousElementSibling) {
+                items.insertBefore(item, item.previousElementSibling);
+            } else if (btn.hasAttribute('data-repeater-down') && item.nextElementSibling) {
+                items.insertBefore(item.nextElementSibling, item);
+            }
+            repeater.dispatchEvent(new Event('change', {bubbles: true}));
+        });
+    }
+
+    // SchemaForm colour fields: picker ⇄ hex text, and a clear button (= theme default).
+    function initColorFields() {
+        document.addEventListener('input', function (ev) {
+            var el = ev.target;
+            var group = el.closest('.input-group');
+            if (!group) return;
+            if (el.matches('[data-color-picker]')) {
+                var text = group.querySelector('[data-color-text]');
+                if (text && text.value !== el.value) {
+                    text.value = el.value;
+                    text.dispatchEvent(new Event('input', {bubbles: true}));
+                }
+            } else if (el.matches('[data-color-text]') && /^#[0-9a-f]{6}$/i.test(el.value)) {
+                var picker = group.querySelector('[data-color-picker]');
+                if (picker) picker.value = el.value;
+            }
+        });
+        document.addEventListener('click', function (ev) {
+            var btn = ev.target.closest('[data-color-clear]');
+            if (!btn) return;
+            var text = btn.closest('.input-group').querySelector('[data-color-text]');
+            text.value = '';
+            text.dispatchEvent(new Event('input', {bubbles: true}));
+        });
+    }
+
+    // "only v2" hints: highlight fields that the chosen variant doesn't show.
+    window.wfUpdateVariantHints = function (scope, variant) {
+        scope.querySelectorAll('[data-variant-hint]').forEach(function (b) {
+            var on = !variant || b.dataset.variantHint.split(' ').indexOf(variant) !== -1;
+            b.classList.toggle('text-bg-light', on);
+            b.classList.toggle('text-bg-warning', !on);
+        });
+    };
+
     document.addEventListener('DOMContentLoaded', function () {
         initConfirm();
         initSlug();
@@ -161,5 +229,7 @@
         initImagePreview();
         initPhoneList();
         initPages();
+        initRepeaters();
+        initColorFields();
     });
 })();

@@ -23,6 +23,7 @@ final class Renderer
         private readonly SchemaForm $form,
         private readonly UrlStrategy $urls,
         private readonly string $mode = 'preview',
+        private readonly ?LayoutRegistry $layouts = null,
     ) {
     }
 
@@ -35,6 +36,7 @@ final class Renderer
             new SchemaForm(),
             $urls,
             $mode,
+            LayoutRegistry::instance(),
         );
     }
 
@@ -44,9 +46,10 @@ final class Renderer
      * @param string[] $scripts Indian scripts present on the page (FontLibrary::detectScripts)
      * @return array{fonts_css:string, theme_css:string, preset_css:string, custom_css:string, classes:string}
      */
-    public function themeAssets(array $resolved, array $scripts): array
+    public function themeAssets(array $resolved, array $scripts, bool $withAltScheme = false): array
     {
         $fonts = $this->theme->fonts();
+        $themeCss = $this->theme->css($resolved) . ($withAltScheme ? $this->theme->altCss($resolved) : '');
         return [
             'fonts_css'  => $fonts->css(
                 $this->theme->fontUses($resolved),
@@ -55,7 +58,7 @@ final class Renderer
                 fn (string $path) => $this->urls->asset($path),
                 $resolved['custom_fonts']
             ),
-            'theme_css'  => $this->theme->css($resolved),
+            'theme_css'  => $themeCss,
             'preset_css' => $this->theme->presetCss($resolved['base_preset']),
             'custom_css' => $resolved['custom_css'],
             'classes'    => implode(' ', $resolved['classes']),
@@ -129,8 +132,22 @@ final class Renderer
             $css .= "\n/* section: {$type} */\n" . $this->registry->css($type);
         }
 
+        $layouts = $this->layouts ?? LayoutRegistry::instance();
+        $css .= "\n/* header, footer, site elements */\n" . $layouts->css();
+
         $resolved = $this->theme->resolve($this->decode($site['theme_json'] ?? null), $customPreset);
-        $assets = $this->themeAssets($resolved, FontLibrary::detectScripts(self::pageText($site, $info, $pages, $sections)));
+        $chrome = $this->chrome($layouts, $this->decode($site['settings_json'] ?? null), $resolved, $placeholders, $infoView, $views);
+        $assets = $this->themeAssets(
+            $resolved,
+            FontLibrary::detectScripts(self::pageText($site, $info, $pages, $sections)),
+            $chrome['e']['dark_toggle']
+        );
+
+        // Single-page sites (one menu page) get a menu of the page's own sections.
+        $menu = $this->menu($pages, (string) $page['slug']);
+        if (count($menu) <= 1) {
+            $menu = $this->anchorMenu($views) ?: $menu;
+        }
 
         $seo = $this->decode($page['seo_json'] ?? null);
         $isHome = ($page['slug'] ?? '') === 'home';
@@ -145,7 +162,12 @@ final class Renderer
                 'meta_title'       => $title,
                 'meta_description' => (string) ($seo['description'] ?? '') ?: $infoView['tagline'],
             ],
-            'menu'      => $this->menu($pages, (string) $page['slug']),
+            'menu'      => $menu,
+            'header'    => $chrome['header'],
+            'footer'    => $chrome['footer'],
+            'e'         => $chrome['e'],
+            'elements_template' => $chrome['elements_template'],
+            'site_js'   => new Markup((string) @file_get_contents(APP_ROOT . '/layouts/site.js'), 'UTF-8'),
             'home_url'  => $this->urls->page(['slug' => 'home']),
             'info'      => $infoView,
             'sections'  => $views,
@@ -158,6 +180,149 @@ final class Renderer
             'icons_css' => $this->urls->asset('assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css'),
             'year'      => date('Y'),
         ]);
+    }
+
+    private const SOCIAL = [
+        'facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'twitter-x' => 'X (Twitter)',
+        'linkedin' => 'LinkedIn', 'pinterest' => 'Pinterest', 'telegram' => 'Telegram', 'google' => 'Google',
+    ];
+
+    /**
+     * Header, footer and site elements from sites.settings_json, ready for templates.
+     * Variant: the site's choice, else the preset's default.
+     */
+    private function chrome(LayoutRegistry $layouts, array $settings, array $resolved, Placeholders $ph, array $info, array $views): array
+    {
+        $parts = [];
+        foreach (['header' => $resolved['header'], 'footer' => $resolved['footer'], 'elements' => ''] as $part => $presetDefault) {
+            $fields = $layouts->fields($part);
+            $stored = is_array($settings[$part]['settings'] ?? null) ? $settings[$part]['settings'] : [];
+            $raw = $this->form->normalize($fields, $stored);
+            $variant = $layouts->variant($part, (string) ($settings[$part]['variant'] ?? ''), $presetDefault);
+            $parts[$part] = [
+                'variant'  => $variant,
+                'template' => $layouts->template($part, $variant),
+                'raw'      => $raw,
+                'c'        => $this->prepare($fields, $raw, $ph, $info),
+            ];
+        }
+
+        // Header
+        $h = $parts['header'];
+        $first = $views[0] ?? null;
+        $overHero = $first !== null && !$first['missing'] && $first['type'] === 'hero' && $first['variant'] === 'v2';
+        $menuStyle = in_array($h['raw']['mobile_menu'] ?? '', ['slide', 'fullscreen', 'dropdown'], true) ? $h['raw']['mobile_menu'] : 'slide';
+        $header = [
+            'template' => $h['template'],
+            'variant'  => $h['variant'],
+            'h'        => $h['c'],
+            'logo_h'   => max(24, min(96, (int) ($h['raw']['logo_height'] ?? 42))),
+            'classes'  => implode(' ', array_filter([
+                'menu-' . $menuStyle,
+                !empty($h['raw']['sticky']) ? 'is-sticky' : '',
+                !empty($h['raw']['shrink']) ? 'has-shrink' : '',
+                $overHero ? 'is-over-hero' : '',
+            ])),
+        ];
+
+        // Footer
+        $f = $parts['footer'];
+        $social = [];
+        foreach ($f['raw']['social'] ?? [] as $s) {
+            $url = trim((string) ($s['url'] ?? ''));
+            $network = (string) ($s['network'] ?? '');
+            if (isset(self::SOCIAL[$network]) && UrlRules::isHttpUrl($url)) {
+                $social[] = ['url' => $url, 'icon' => $network, 'label' => self::SOCIAL[$network]];
+            }
+        }
+        $creditUrl = trim((string) ($f['raw']['credit_url'] ?? ''));
+        $footer = [
+            'template'   => $f['template'],
+            'variant'    => $f['variant'],
+            'f'          => $f['c'],
+            'social'     => $social,
+            'copyright'  => str_replace('{year}', date('Y'), (string) ($f['c']['copyright'] ?? '')),
+            'credit_url' => UrlRules::isHttpUrl($creditUrl) ? $creditUrl : '',
+        ];
+
+        // Site elements
+        $e = $parts['elements']['raw'];
+        $message = (string) ($parts['elements']['c']['whatsapp_message'] ?? '');
+        $waHref = $info['whatsapp'] ? $info['whatsapp']['href'] . ($message !== '' ? '?text=' . rawurlencode($message) : '') : '';
+        $callHref = $info['phone']['href'] ?? '';
+        $targets = [
+            'whatsapp'  => [$waHref, 'whatsapp', 'WhatsApp', true],
+            'call'      => [$callHref, 'telephone', 'Call', false],
+            'direction' => [$info['map_link'], 'geo-alt', 'Directions', true],
+        ];
+
+        $floating = [];
+        $floatingMode = (string) ($e['floating'] ?? 'whatsapp');
+        foreach (['whatsapp', 'call'] as $type) {
+            if (($floatingMode === $type || $floatingMode === 'both') && $targets[$type][0] !== '') {
+                $floating[] = ['type' => $type, 'href' => $targets[$type][0], 'icon' => $targets[$type][1], 'external' => $targets[$type][3],
+                               'label' => $type === 'whatsapp' ? 'Chat on WhatsApp' : 'Call us'];
+            }
+        }
+
+        $bar = [];
+        if (!empty($e['bottom_bar'])) {
+            foreach ($e['bottom_bar_items'] ?? [] as $item) {
+                $action = (string) ($item['action'] ?? '');
+                if (!isset($targets[$action]) || $targets[$action][0] === '') {
+                    continue; // e.g. no WhatsApp number in Business info
+                }
+                [$href, $icon, $defaultLabel, $external] = $targets[$action];
+                $label = $ph->text(trim((string) ($item['label'] ?? '')));
+                $bar[] = ['action' => $action, 'href' => $href, 'icon' => $icon, 'label' => $label !== '' ? $label : $defaultLabel, 'external' => $external];
+            }
+        }
+
+        $announcement = null;
+        $text = $ph->text(trim((string) ($e['announce_text'] ?? '')));
+        $end = (string) ($e['announce_end'] ?? '');
+        if (!empty($e['announce']) && $text !== '' && ($end === '' || $end >= date('Y-m-d'))) {
+            $link = trim((string) ($e['announce_link'] ?? ''));
+            $bg = ColorEngine::normalize((string) ($e['announce_bg'] ?? ''));
+            $color = ColorEngine::normalize((string) ($e['announce_color'] ?? '')) ?? ($bg !== null ? ColorEngine::bestText($bg) : null);
+            $announcement = [
+                'text'     => $text,
+                'href'     => UrlRules::isLink($link) ? $link : '',
+                'external' => UrlRules::isHttpUrl($link),
+                'start'    => (string) ($e['announce_start'] ?? ''),
+                'end'      => $end,
+                'style'    => ($bg !== null ? "--announce-bg: {$bg};" : '') . ($color !== null ? " --announce-color: {$color};" : ''),
+            ];
+        }
+
+        $side = ($e['floating_side'] ?? 'right') === 'left' ? 'left' : 'right';
+        return [
+            'header'            => $header,
+            'footer'            => $footer,
+            'elements_template' => $parts['elements']['template'],
+            'e'                 => [
+                'floating_items'   => $floating,
+                'floating_side'    => $side,
+                'bottom_bar_items' => $bar,
+                'announcement'     => $announcement,
+                'back_to_top'      => !empty($e['back_to_top']),
+                'back_to_top_side' => $floating && $side === 'right' ? 'left' : 'right',
+                'dark_toggle'      => !empty($e['dark_toggle']),
+            ],
+        ];
+    }
+
+    /** Menu of in-page anchors for single-page sites. */
+    private function anchorMenu(array $views): array
+    {
+        $items = [];
+        foreach ($views as $v) {
+            if ($v['missing'] || $v['type'] === 'hero') {
+                continue;
+            }
+            $items[] = ['title' => $this->registry->get($v['type'])['label'], 'url' => '#' . $v['anchor'], 'active' => false];
+        }
+        return $items;
     }
 
     private function placeholders(array $site, array $info): Placeholders
@@ -223,6 +388,9 @@ final class Renderer
     {
         $out = [];
         foreach ($fields as $f) {
+            if ($f['type'] === 'heading') {
+                continue;
+            }
             $value = $content[$f['name']];
             $out[$f['name']] = match ($f['type']) {
                 'text', 'textarea' => $ph->text((string) $value),

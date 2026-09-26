@@ -38,6 +38,9 @@ final class SchemaForm
     {
         $out = [];
         foreach ($fields as $f) {
+            if ($f['type'] === 'heading') {
+                continue; // form subheading, holds no data
+            }
             $name = $f['name'];
             $out[$name] = array_key_exists($name, $content)
                 ? $this->normalizeValue($f, $content[$name])
@@ -95,7 +98,9 @@ final class SchemaForm
         $content = [];
         $errors = [];
         foreach ($fields as $f) {
-            $content[$f['name']] = $this->cleanField($f, $input[$f['name']] ?? null, $f['name'], $errors);
+            if ($f['type'] !== 'heading') {
+                $content[$f['name']] = $this->cleanField($f, $input[$f['name']] ?? null, $f['name'], $errors);
+            }
         }
         return [$content, $errors];
     }
@@ -168,6 +173,35 @@ final class SchemaForm
 
             case 'toggle':
                 return in_array($raw, ['1', 'on', 'true', 1, true], true);
+
+            case 'color':
+                $value = is_string($raw) ? trim($raw) : '';
+                if ($value === '') {
+                    if ($required) {
+                        $errors[$path] = "{$label} is required.";
+                    }
+                    return '';
+                }
+                $hex = ColorEngine::normalize($value);
+                if ($hex === null) {
+                    $errors[$path] = "{$label}: use a colour like #2563eb.";
+                    return '';
+                }
+                return $hex;
+
+            case 'date':
+                $value = is_string($raw) ? trim($raw) : '';
+                if ($value === '') {
+                    if ($required) {
+                        $errors[$path] = "{$label} is required.";
+                    }
+                    return '';
+                }
+                if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+                    $errors[$path] = "{$label}: use a date like 2026-10-01.";
+                    return '';
+                }
+                return $value;
 
             case 'image':
                 $value = $this->plain(is_string($raw) ? $raw : '', false);
@@ -253,6 +287,11 @@ final class SchemaForm
         $content = $this->normalize($fields, $content);
         $html = '';
         foreach ($fields as $f) {
+            if ($f['type'] === 'heading') {
+                $html .= '<h4 class="wf-form-heading">' . self::h($f['label'])
+                    . (!empty($f['help']) ? ' <span class="fw-normal text-secondary">— ' . self::h($f['help']) . '</span>' : '') . '</h4>';
+                continue;
+            }
             $html .= $this->renderField($f, $content[$f['name']], "{$prefix}[{$f['name']}]", $f['name'], $errors, $variant);
         }
         return $html;
@@ -268,7 +307,7 @@ final class SchemaForm
         $hint = '';
         if (!empty($f['variants'])) {
             $active = $variant === '' || in_array($variant, $f['variants'], true);
-            $hint = ' <span class="badge ' . ($active ? 'text-bg-light' : 'text-bg-warning') . '" title="Saved for all variants, shown only in these">'
+            $hint = ' <span class="badge ' . ($active ? 'text-bg-light' : 'text-bg-warning') . '" data-variant-hint="' . self::h(implode(' ', $f['variants'])) . '" title="Saved for all variants, shown only in these">'
                 . 'only ' . self::h(implode(', ', $f['variants'])) . '</span>';
         }
 
@@ -286,6 +325,13 @@ final class SchemaForm
                 . '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="' . $id . '" name="' . self::h($name) . '" value="1"' . ($value ? ' checked' : '') . '>'
                 . '<label class="form-check-label" for="' . $id . '">' . $label . $hint . '</label></div>',
             'image'    => $this->imageControl($attrs, (string) $value, $invalid),
+            'color'    => '<div class="input-group">'
+                . '<input type="color" class="form-control form-control-color" value="' . self::h($value !== '' ? $value : ($f['placeholder'] ?? '#000000')) . '" data-color-picker aria-label="' . self::h($f['label']) . ' picker">'
+                . '<input type="text" class="form-control font-monospace' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '" maxlength="7" data-color-text'
+                . (isset($f['placeholder']) ? '' : ' placeholder="Theme default"') . '>'
+                . '<button class="btn btn-outline-secondary" type="button" data-color-clear title="Use theme default"><i class="bi bi-x-lg"></i></button>'
+                . '</div>',
+            'date'     => '<input type="date" class="form-control' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '">',
             'cta'      => $this->ctaControl($id, $name, $path, $value, $errors),
             'repeater' => $this->repeaterControl($f, $value, $name, $path, $errors, $variant),
             default    => '',

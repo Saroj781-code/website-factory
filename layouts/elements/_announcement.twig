@@ -1,0 +1,13 @@
+{% if e.announcement %}
+{% set a = e.announcement %}
+<div class="announce" data-announce data-announce-key="wf-announce-{{ site.slug }}"{% if a.start %} data-start="{{ a.start }}"{% endif %}{% if a.end %} data-end="{{ a.end }}"{% endif %}{% if a.style %} style="{{ a.style }}"{% endif %}>
+    <div class="container announce-row">
+        {% if a.href %}
+            <a href="{{ a.href }}"{% if a.external %} target="_blank" rel="noopener"{% endif %}>{{ a.text }} {{ icon('arrow-right') }}</a>
+        {% else %}
+            <span>{{ a.text }}</span>
+        {% endif %}
+        <button type="button" class="announce-close" data-announce-close aria-label="Dismiss">{{ icon('x-lg') }}</button>
+    </div>
+</div>
+{% endif %}

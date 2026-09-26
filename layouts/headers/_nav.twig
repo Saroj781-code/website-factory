@@ -1,0 +1,21 @@
+{# Main navigation. On desktop an inline menu; on mobile a drawer / full screen / dropdown (header.menu-*). #}
+{% if menu|length %}
+<nav class="site-nav" id="site-nav" aria-label="Main menu">
+    <div class="site-nav-head">
+        {% include '@headers/_brand.twig' %}
+        <button class="nav-close" type="button" data-nav-close aria-label="Close menu">{{ icon('x-lg') }}</button>
+    </div>
+    {% if split is defined and split %}
+        {% set half = (menu|length / 2)|round(0, 'ceil') %}
+        {% include '@headers/_menu.twig' with {items: menu|slice(0, half), list_class: 'nav-left'} %}
+        {% include '@headers/_menu.twig' with {items: menu|slice(half), list_class: 'nav-right'} %}
+    {% else %}
+        {% include '@headers/_menu.twig' with {items: menu} %}
+    {% endif %}
+    <div class="site-nav-actions">
+        {% if info.phone %}<a class="btn btn-primary" href="{{ info.phone.href }}">{{ icon('telephone') }}<span>{{ info.phone.display }}</span></a>{% endif %}
+        {% if info.whatsapp %}<a class="btn btn-outline" href="{{ info.whatsapp.href }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}<span>WhatsApp</span></a>{% endif %}
+    </div>
+</nav>
+<div class="nav-backdrop" data-nav-close></div>
+{% endif %}

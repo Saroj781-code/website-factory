@@ -1,0 +1,21 @@
+<footer class="site-footer site-footer--v1">
+    <div class="container footer-main">
+        {% include '@footers/_brand.twig' %}
+        {% if f.about %}<p class="footer-about">{{ f.about }}</p>{% endif %}
+        {% if menu|length > 1 %}
+        <ul class="footer-inline">
+            {% for item in menu %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}
+        </ul>
+        {% endif %}
+        <ul class="footer-inline footer-inline--contact">
+            {% if info.phone %}<li>{{ icon('telephone') }}<a href="{{ info.phone.href }}">{{ info.phone.display }}</a></li>{% endif %}
+            {% if info.whatsapp %}<li>{{ icon('whatsapp') }}<a href="{{ info.whatsapp.href }}" target="_blank" rel="noopener">WhatsApp</a></li>{% endif %}
+            {% if info.email %}<li>{{ icon('envelope') }}<a href="{{ info.email.href }}">{{ info.email.display }}</a></li>{% endif %}
+        </ul>
+        {% if f.show_hours and info.hours %}
+        <p class="footer-hours-inline">{% for hr in info.hours %}<span>{{ hr.short }} {{ hr.text }}</span>{% endfor %}</p>
+        {% endif %}
+        {% include '@footers/_social.twig' %}
+    </div>
+    {% include '@footers/_bottom.twig' %}
+</footer>

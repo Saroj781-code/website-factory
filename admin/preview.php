@@ -24,8 +24,14 @@ $page = PageRepository::findBySlug($siteId, $slug)
     ?? ($slug === PageRepository::HOME_SLUG ? $pages[0] : abort(404, "Page \"{$slug}\" not found."));
 
 // Design tab: preview the unsaved theme draft kept in the session.
-if (query('draft') === '1' && isset($_SESSION['theme_draft'][$siteId])) {
-    $site['theme_json'] = json_encode($_SESSION['theme_draft'][$siteId]);
+// Site elements tab: same for header/footer/element settings.
+if (query('draft') === '1') {
+    if (isset($_SESSION['theme_draft'][$siteId])) {
+        $site['theme_json'] = json_encode($_SESSION['theme_draft'][$siteId]);
+    }
+    if (isset($_SESSION['settings_draft'][$siteId])) {
+        $site['settings_json'] = json_encode($_SESSION['settings_draft'][$siteId]);
+    }
 }
 
 $renderer = Renderer::create(new PreviewUrls(BASE_URL, $siteId), 'preview');

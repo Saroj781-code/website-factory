@@ -1,0 +1,109 @@
+/* Always-available elements: announcement bar, floating buttons, mobile bottom bar, back-to-top. */
+
+.announce {
+    background: var(--announce-bg, var(--primary));
+    color: var(--announce-color, var(--primary-contrast));
+    font-size: .9rem;
+    font-weight: 500;
+}
+.announce[hidden] { display: none; }
+.announce-row { position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; padding-block: .4rem; padding-right: 2.75rem; text-align: center; }
+.announce a, .announce span { color: inherit; text-decoration: none; }
+.announce a:hover { text-decoration: underline; }
+.announce-close {
+    position: absolute;
+    right: var(--gutter);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    opacity: .8;
+    cursor: pointer;
+}
+
+.float-actions { position: fixed; bottom: 1rem; z-index: 60; display: flex; flex-direction: column; gap: .6rem; }
+.float-actions--right { right: 1rem; }
+.float-actions--left { left: 1rem; }
+.float-btn {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    font-size: 1.55rem;
+    text-decoration: none;
+    box-shadow: var(--shadow-lg);
+    transition: transform .2s ease;
+}
+.float-btn:hover { transform: scale(1.06); }
+.float-btn--whatsapp { background: var(--whatsapp); color: var(--whatsapp-contrast); }
+.float-btn--call { background: var(--primary); color: var(--primary-contrast); }
+
+.back-to-top {
+    position: fixed;
+    bottom: 1rem;
+    z-index: 59;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--heading);
+    font-size: 1.1rem;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s;
+}
+.back-to-top--right { right: 1rem; }
+.back-to-top--left { left: 1rem; }
+.back-to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+
+.bottom-bar { display: none; }
+@media (max-width: 767.98px) {
+    .has-bottom-bar { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+    .has-bottom-bar .float-actions { display: none; }
+    .has-bottom-bar .back-to-top { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+    .bottom-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 60;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: var(--bg);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -6px 20px var(--shadow-color);
+    }
+    .bottom-bar-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .15rem;
+        padding: .55rem .25rem;
+        font-size: .75rem;
+        font-weight: var(--weight-bold);
+        color: var(--heading);
+        text-decoration: none;
+    }
+    .bottom-bar-btn + .bottom-bar-btn { border-left: 1px solid var(--border); }
+    .bottom-bar-btn .bi { font-size: 1.3rem; color: var(--primary); }
+    .bottom-bar-btn--whatsapp .bi { color: var(--whatsapp); }
+}
+
+/* The mobile menu lives inside the header's stacking context, so hide the
+   fixed helpers while it is open instead of fighting over z-index. */
+.nav-open .bottom-bar,
+.nav-open .float-actions,
+.nav-open .back-to-top { visibility: hidden; }

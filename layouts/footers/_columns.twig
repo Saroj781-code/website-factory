@@ -1,0 +1,27 @@
+<div class="container footer-main footer-grid">
+    <div class="footer-col footer-col--brand">
+        {% include '@footers/_brand.twig' %}
+        {% if f.about %}<p class="footer-about">{{ f.about }}</p>{% endif %}
+        {% include '@footers/_social.twig' %}
+    </div>
+    {% if f.show_columns %}
+        {% if menu|length > 1 %}
+        <div class="footer-col">
+            <h2 class="footer-title">Quick links</h2>
+            <ul class="footer-list footer-links">
+                {% for item in menu %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <div class="footer-col">
+            <h2 class="footer-title">Contact</h2>
+            {% include '@footers/_contact.twig' %}
+        </div>
+        {% if f.show_hours and info.hours %}
+        <div class="footer-col">
+            <h2 class="footer-title">Opening hours</h2>
+            {% include '@footers/_hours.twig' %}
+        </div>
+        {% endif %}
+    {% endif %}
+</div>

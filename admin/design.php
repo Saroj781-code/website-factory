@@ -51,8 +51,9 @@ $describe = function (array $theme) use ($compiler, $compact, $saved, $site, $si
     }
     $text = Renderer::pageText($site, SiteRepository::info($siteId), PageRepository::forSite($siteId), SectionRepository::forSite($siteId));
     $renderer = Renderer::create(new PreviewUrls(BASE_URL, $siteId));
+    $darkToggle = !empty(SiteRepository::settings($site)['elements']['settings']['dark_toggle']);
     return [
-        'assets'   => $renderer->themeAssets($r, FontLibrary::detectScripts($text)),
+        'assets'   => $renderer->themeAssets($r, FontLibrary::detectScripts($text), $darkToggle),
         'contrast' => $compiler->contrastReport($r),
         'changed'  => $changed,
         'baseline' => $r['baseline'],

@@ -1,0 +1,12 @@
+<header class="site-header site-header--v2 {{ hv.classes }}" data-site-header style="--logo-h: {{ hv.logo_h }}px">
+    <div class="container header-row">
+        {% include '@headers/_brand.twig' %}
+        {% include '@headers/_nav.twig' %}
+        <div class="header-actions">
+            {% include '@headers/_scheme.twig' %}
+            {% if info.phone %}<a class="header-phone" href="{{ info.phone.href }}">{{ icon('telephone') }}<span>{{ info.phone.display }}</span></a>{% endif %}
+            {% if info.whatsapp %}<a class="btn btn-primary btn-sm header-wa" href="{{ info.whatsapp.href }}" target="_blank" rel="noopener" aria-label="WhatsApp">{{ icon('whatsapp') }}<span>WhatsApp</span></a>{% endif %}
+            {% include '@headers/_burger.twig' %}
+        </div>
+    </div>
+</header>

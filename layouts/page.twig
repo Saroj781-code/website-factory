@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en"{% if e.dark_toggle %} data-scheme-key="wf-scheme-{{ site.slug }}"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ page.meta_title }}</title>
     {% if page.meta_description %}<meta name="description" content="{{ page.meta_description }}">{% endif %}
     {% if mode == 'preview' %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    {% if e.dark_toggle %}
+    {# Apply the visitor's saved light/dark choice before first paint. #}
+    <script>try{var k=document.documentElement.getAttribute('data-scheme-key');if(localStorage.getItem(k)==='alt')document.documentElement.setAttribute('data-scheme','alt')}catch(e){}</script>
+    {% endif %}
     <link rel="stylesheet" href="{{ icons_css }}">
     {# Separate blocks so the Design tab can swap fonts/theme/preset/custom CSS live. #}
     <style id="wf-fonts">{{ fonts_css }}</style>
@@ -14,11 +18,12 @@
     <style id="wf-preset">{{ preset_css }}</style>
     <style id="wf-custom">{{ custom_css }}</style>
 </head>
-<body class="page-{{ page.slug }} {{ body_classes }}">
+<body class="page-{{ page.slug }} {{ body_classes }}{{ e.bottom_bar_items ? ' has-bottom-bar' : '' }}">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="page">
 
-{% include 'partials/header.twig' %}
+{% include '@elements/_announcement.twig' %}
+{% include header.template with {h: header.h, hv: header} %}
 
 <main id="main">
 {% for s in sections %}
@@ -36,23 +41,12 @@
 {% endfor %}
 </main>
 
-{% include 'partials/footer.twig' %}
+{% include footer.template with {f: footer.f, fv: footer} %}
 </div>
 
-{% if info.whatsapp %}
-<a class="wa-float" href="{{ info.whatsapp.href }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{{ icon('whatsapp') }}</a>
-{% endif %}
+{% include elements_template %}
 
-<script>
-(function () {
-    var btn = document.querySelector('.nav-toggle'), nav = document.getElementById('site-nav');
-    if (!btn || !nav) return;
-    btn.addEventListener('click', function () {
-        var open = nav.classList.toggle('is-open');
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-})();
-</script>
+<script>{{ site_js }}</script>
 {% if mode == 'preview' %}
 <script>
 // Admin preview: #wf-section-12 scrolls to and briefly highlights that section.

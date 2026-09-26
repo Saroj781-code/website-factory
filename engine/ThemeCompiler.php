@@ -436,6 +436,26 @@ final class ThemeCompiler
         return ":root {\n" . implode("\n", $lines) . "\n}\n";
     }
 
+    /**
+     * The visitor-toggle palette: a dark version of a light/tint theme, or a light
+     * version of a dark theme, built from the same brand colours.
+     * Applied when <html data-scheme="alt"> (set by the site's light/dark button).
+     */
+    public function altCss(array $resolved): string
+    {
+        $mode = $resolved['choices']['background'] === 'dark' ? 'light' : 'dark';
+        $p = $this->palette($resolved['colors'], $mode);
+        $p['link'] = ColorEngine::fixContrast($p['primary'], $p['bg']);
+        $keys = ['bg', 'surface', 'surface-2', 'text', 'heading', 'muted', 'border', 'success', 'error', 'link',
+                 'footer-bg', 'footer-text', 'page-outer', 'primary-light', 'shadow-color', 'shadow-color-strong'];
+        $lines = [];
+        foreach ($keys as $k) {
+            $lines[] = "  --{$k}: {$p[$k]};";
+        }
+        $lines[] = '  color-scheme: ' . ($mode === 'dark' ? 'dark' : 'light') . ';';
+        return ":root[data-scheme=\"alt\"] {\n" . implode("\n", $lines) . "\n}\n";
+    }
+
     /** Font id => weights the page needs, for FontLibrary::css(). */
     public function fontUses(array $resolved): array
     {

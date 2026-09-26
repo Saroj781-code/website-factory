@@ -23,9 +23,12 @@ function admin_url(string $page = '', array $query = []): string
     return url('admin/' . ltrim($page, '/'), $query);
 }
 
+/** URL of a file in assets/, with ?v=<mtime> so browsers pick up changes after an update. */
 function asset(string $path): string
 {
-    return url('assets/' . ltrim($path, '/'));
+    $path = ltrim($path, '/');
+    $file = APP_ROOT . '/assets/' . $path;
+    return url('assets/' . $path) . (is_file($file) ? '?v=' . filemtime($file) : '');
 }
 
 /** URL path of the admin folder, e.g. "/website-factory/admin/". */

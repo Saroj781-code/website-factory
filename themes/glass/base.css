@@ -21,8 +21,7 @@ body.theme-glass.bg-dark {
 .theme-glass .card,
 .theme-glass .s-services--v2 .service-row,
 .theme-glass .s-contact--v2 .contact-card,
-.theme-glass .s-about--v2 .about-stats li,
-.theme-glass .site-header {
+.theme-glass .s-about--v2 .about-stats li {
     background: var(--surface);
     background: color-mix(in srgb, var(--surface) 92%, transparent);
     border-color: color-mix(in srgb, var(--surface) 70%, transparent);
@@ -32,10 +31,29 @@ body.theme-glass.bg-dark {
     .theme-glass .card,
     .theme-glass .s-services--v2 .service-row,
     .theme-glass .s-contact--v2 .contact-card,
-    .theme-glass .s-about--v2 .about-stats li,
-    .theme-glass .site-header {
+    .theme-glass .s-about--v2 .about-stats li {
         background: color-mix(in srgb, var(--surface) 55%, transparent);
         -webkit-backdrop-filter: blur(16px) saturate(160%);
         backdrop-filter: blur(16px) saturate(160%);
+    }
+}
+
+/* Header: the frosted layer sits on ::before, so the header itself has no filter
+   (a filter would trap the fixed mobile menu inside the header). */
+.theme-glass .site-header { background: transparent; }
+.theme-glass .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+.theme-glass .site-header--v4:not(.is-scrolled)::before { display: none; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .theme-glass .site-header::before {
+        background: color-mix(in srgb, var(--surface) 60%, transparent);
+        -webkit-backdrop-filter: blur(14px) saturate(160%);
+        backdrop-filter: blur(14px) saturate(160%);
     }
 }

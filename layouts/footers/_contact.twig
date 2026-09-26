@@ -1,0 +1,14 @@
+<ul class="footer-list">
+    {% for p in info.phones %}
+    <li>{{ icon('telephone') }}<a href="{{ p.href }}">{{ p.display }}</a></li>
+    {% endfor %}
+    {% if info.whatsapp %}
+    <li>{{ icon('whatsapp') }}<a href="{{ info.whatsapp.href }}" target="_blank" rel="noopener">{{ info.whatsapp.display }}</a></li>
+    {% endif %}
+    {% if info.email %}
+    <li>{{ icon('envelope') }}<a href="{{ info.email.href }}">{{ info.email.display }}</a></li>
+    {% endif %}
+    {% if info.address %}
+    <li>{{ icon('geo-alt') }}<span>{{ info.address|nl2br }}</span></li>
+    {% endif %}
+</ul>

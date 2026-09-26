@@ -1,0 +1,23 @@
+{% if (h.topbar_phone and info.phone) or (h.topbar_email and info.email) or h.topbar_hours or h.topbar_offer %}
+<div class="topbar">
+    <div class="container topbar-row">
+        <div class="topbar-info">
+            {% if h.topbar_phone and info.phone %}<a href="{{ info.phone.href }}">{{ icon('telephone') }}<span>{{ info.phone.display }}</span></a>{% endif %}
+            {% if h.topbar_email and info.email %}<a href="{{ info.email.href }}">{{ icon('envelope') }}<span>{{ info.email.display }}</span></a>{% endif %}
+            {% if h.topbar_hours %}<span>{{ icon('clock') }}<span>{{ h.topbar_hours }}</span></span>{% endif %}
+        </div>
+        {% if h.topbar_offer %}<div class="topbar-offer">{{ icon('megaphone') }}<span>{{ h.topbar_offer }}</span></div>{% endif %}
+    </div>
+</div>
+{% endif %}
+<header class="site-header site-header--v3 {{ hv.classes }}" data-site-header style="--logo-h: {{ hv.logo_h }}px">
+    <div class="container header-row">
+        {% include '@headers/_brand.twig' %}
+        {% include '@headers/_nav.twig' %}
+        <div class="header-actions">
+            {% include '@headers/_scheme.twig' %}
+            {% include '@headers/_cta.twig' %}
+            {% include '@headers/_burger.twig' %}
+        </div>
+    </div>
+</header>

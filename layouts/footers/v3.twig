@@ -1,0 +1,21 @@
+<footer class="site-footer site-footer--v3">
+    <div class="container footer-main footer-map-grid{{ info.map_embed ? '' : ' footer-map-grid--no-map' }}">
+        <div class="footer-col">
+            {% include '@footers/_brand.twig' %}
+            {% if f.about %}<p class="footer-about">{{ f.about }}</p>{% endif %}
+            {% include '@footers/_contact.twig' %}
+            {% if f.show_hours and info.hours %}
+            <h2 class="footer-title footer-title--spaced">Opening hours</h2>
+            {% include '@footers/_hours.twig' %}
+            {% endif %}
+            {% include '@footers/_social.twig' %}
+        </div>
+        {% if info.map_embed %}
+        <div class="footer-map">
+            <iframe src="{{ info.map_embed }}" title="Map to {{ info.business }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            {% if info.map_link %}<a class="footer-directions" href="{{ info.map_link }}" target="_blank" rel="noopener">{{ icon('signpost-split') }} Get directions</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% include '@footers/_bottom.twig' %}
+</footer>

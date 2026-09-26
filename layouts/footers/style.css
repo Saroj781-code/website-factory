@@ -1,0 +1,92 @@
+/* Footers v1–v4. Colours only via tokens (footer-bg / footer-text, primary). */
+.site-footer { background: var(--footer-bg); color: var(--footer-text); }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.footer-main { padding-block: 3.5rem 2.5rem; }
+.footer-brand {
+    display: inline-block;
+    margin-bottom: .75rem;
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: var(--weight-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    color: inherit;
+}
+.footer-brand img { height: 46px; width: auto; }
+.footer-about { max-width: 38ch; opacity: .85; }
+.footer-title {
+    margin: 0 0 1rem;
+    font-family: var(--font-body);
+    font-size: .78rem;
+    font-weight: var(--weight-bold);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: inherit;
+    opacity: .7;
+}
+.footer-title--spaced { margin-top: 1.75rem; }
+.footer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
+.footer-list li { display: flex; gap: .6rem; align-items: flex-start; }
+.footer-list .bi { margin-top: .2rem; opacity: .8; }
+.footer-hours li { justify-content: space-between; gap: 1.5rem; max-width: 280px; }
+
+.social-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.social-links a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.social-links a:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); text-decoration: none; }
+
+.footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem 1.5rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    font-size: .875rem;
+    opacity: .85;
+}
+.footer-credit a { text-decoration: underline; }
+
+/* v1 — simple, centred */
+.site-footer--v1 .footer-main { text-align: center; }
+.site-footer--v1 .footer-about { margin-inline: auto; }
+.footer-inline { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.footer-inline li { display: inline-flex; align-items: center; gap: .4rem; }
+.footer-inline--contact { opacity: .9; }
+.footer-hours-inline { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; margin: 1rem 0 0; font-size: .9rem; opacity: .8; }
+.site-footer--v1 .social-links { justify-content: center; }
+.site-footer--v1 .footer-bottom { justify-content: center; text-align: center; }
+
+/* v2 / v4 — columns */
+.footer-grid { display: grid; gap: 2rem; }
+@media (min-width: 600px) {
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) {
+    .footer-grid { grid-template-columns: 1.6fr 1fr 1.3fr 1.1fr; gap: 2.5rem; }
+    .footer-grid > :only-child { grid-column: 1 / -1; }
+}
+
+/* v3 — contact + map */
+.footer-map-grid { display: grid; gap: 2rem; }
+.footer-map iframe { display: block; width: 100%; height: 320px; border: 0; border-radius: var(--radius-image); }
+.footer-directions { display: inline-flex; align-items: center; gap: .4rem; margin-top: .75rem; font-weight: var(--weight-bold); }
+@media (min-width: 900px) {
+    .footer-map-grid { grid-template-columns: 1fr 1.25fr; align-items: start; gap: 3rem; }
+    .footer-map-grid--no-map { grid-template-columns: 1fr; }
+}
+
+/* v4 — call-to-action banner on top */
+.footer-banner { background: var(--btn-bg); color: var(--primary-contrast); }
+.footer-banner-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; padding-block: 2.5rem; }
+.footer-banner-title { margin: 0 0 .35rem; font-size: var(--h3); color: inherit; }
+.footer-banner-text { margin: 0; opacity: .9; }
+.footer-banner .footer-banner-btn { background: var(--primary-contrast); color: var(--primary); border-color: var(--primary-contrast); }
+.footer-banner .footer-banner-btn:hover { text-decoration: none; filter: brightness(.95); }

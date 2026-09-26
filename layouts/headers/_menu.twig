@@ -1,0 +1,6 @@
+{# Expects `items` (menu entries) and optional `list_class`. #}
+<ul class="nav-list {{ list_class|default('') }}">
+    {% for item in items %}
+    <li><a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+    {% endfor %}
+</ul>

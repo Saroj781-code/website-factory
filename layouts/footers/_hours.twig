@@ -1,0 +1,5 @@
+{% if f.show_hours and info.hours %}
+<ul class="footer-list footer-hours">
+    {% for hr in info.hours %}<li><span>{{ hr.short }}</span><span>{{ hr.text }}</span></li>{% endfor %}
+</ul>
+{% endif %}

@@ -16,6 +16,9 @@ final class TwigFactory
     {
         $loader = new FilesystemLoader($root . '/layouts');
         $loader->addPath($root . '/sections', 'sections');
+        foreach (LayoutRegistry::PARTS as $dir) {
+            $loader->addPath($root . '/layouts/' . $dir, $dir); // @headers, @footers, @elements
+        }
 
         $twig = new Environment($loader, [
             'cache'            => $root . '/cache/twig',

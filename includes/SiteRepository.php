@@ -141,6 +141,18 @@ final class SiteRepository
         DB::update('sites', ['theme_json' => json_encode($theme, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)], ['id' => $id]);
     }
 
+    /** Header / footer / site-element settings ({header: {variant, settings}, footer: …, elements: …}). */
+    public static function settings(array $site): array
+    {
+        $data = json_decode((string) ($site['settings_json'] ?? ''), true);
+        return is_array($data) ? $data : [];
+    }
+
+    public static function saveSettings(int $id, array $settings): void
+    {
+        DB::update('sites', ['settings_json' => json_encode($settings, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)], ['id' => $id]);
+    }
+
     public static function rename(int $id, string $name): void
     {
         DB::update('sites', ['name' => $name], ['id' => $id]);

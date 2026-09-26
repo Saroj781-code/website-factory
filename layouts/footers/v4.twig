@@ -1,0 +1,20 @@
+<footer class="site-footer site-footer--v4">
+    {% if f.banner_heading or f.banner_cta.enabled %}
+    <div class="footer-banner">
+        <div class="container footer-banner-row">
+            <div>
+                {% if f.banner_heading %}<h2 class="footer-banner-title">{{ f.banner_heading }}</h2>{% endif %}
+                {% if f.banner_text %}<p class="footer-banner-text">{{ f.banner_text }}</p>{% endif %}
+            </div>
+            {% if f.banner_cta.enabled %}
+            <a class="btn footer-banner-btn" {{ cta_attrs(f.banner_cta) }}>
+                {%- if f.banner_cta.type == 'whatsapp' %}{{ icon('whatsapp') }}{% elseif f.banner_cta.type == 'call' %}{{ icon('telephone') }}{% endif -%}
+                <span>{{ f.banner_cta.label }}</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% include '@footers/_columns.twig' %}
+    {% include '@footers/_bottom.twig' %}
+</footer>

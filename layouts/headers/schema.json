@@ -1,0 +1,26 @@
+{
+    "label": "Header",
+    "description": "Top bar of every page: logo, menu and quick actions.",
+    "variants": {
+        "v1": "Logo + menu + button",
+        "v2": "Logo + menu + phone + WhatsApp",
+        "v3": "Top bar + header",
+        "v4": "Transparent over hero",
+        "v5": "Centered logo",
+        "v6": "Split menu"
+    },
+    "fields": [
+        { "name": "h_behaviour", "type": "heading", "label": "Behaviour" },
+        { "name": "sticky", "type": "toggle", "label": "Sticky — stays on top while scrolling", "default": true },
+        { "name": "shrink", "type": "toggle", "label": "Shrink on scroll", "default": true },
+        { "name": "mobile_menu", "type": "select", "label": "Mobile menu style", "options": { "slide": "Slide-in panel", "fullscreen": "Full screen", "dropdown": "Dropdown" }, "default": "slide" },
+        { "name": "logo_height", "type": "number", "label": "Logo height (px)", "min": 24, "max": 96, "default": 42 },
+        { "name": "h_button", "type": "heading", "label": "Header button" },
+        { "name": "cta", "type": "cta", "label": "Button", "default": { "label": "Call now", "type": "call", "value": "" }, "variants": ["v1", "v3", "v4", "v5", "v6"] },
+        { "name": "h_topbar", "type": "heading", "label": "Top bar", "help": "v3 only" },
+        { "name": "topbar_phone", "type": "toggle", "label": "Show phone", "default": true, "variants": ["v3"] },
+        { "name": "topbar_email", "type": "toggle", "label": "Show email", "default": false, "variants": ["v3"] },
+        { "name": "topbar_hours", "type": "text", "label": "Hours text", "max": 60, "placeholder": "Mon–Sat 9 AM – 9 PM", "variants": ["v3"] },
+        { "name": "topbar_offer", "type": "text", "label": "Offer text", "max": 100, "placeholder": "Flat 20% off this week!", "variants": ["v3"] }
+    ]
+}

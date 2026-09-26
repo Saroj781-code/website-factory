@@ -79,6 +79,21 @@ site + page + sections + Business info + theme
   - public IPs only; the connection is pinned to the checked IP, and each redirect is checked again
   - `image/*` only, 2 MB and 5 s limits
 
+### Header, footer & site elements
+
+- **Packages:** `layouts/headers/`, `layouts/footers/` and `layouts/elements/` use the same package format as sections (`schema.json` + `{variant}.twig` + `style.css`). Files starting with `_` are shared partials, e.g. `_nav.twig`.
+  - Headers: v1 logo + menu + button, v2 phone + WhatsApp, v3 top bar, v4 transparent over a hero, v5 centered logo, v6 split menu.
+  - Footers: v1 simple, v2 four columns, v3 map + contact, v4 CTA banner + columns.
+- **`sites.settings_json`:** `{header: {variant, settings}, footer: {…}, elements: {settings}}`. An empty variant means the preset's default (`header` / `footer` in the preset's `tokens.json`).
+- **Header & footer tab (`admin/site-elements.php`):** uses a session draft plus a preview reload, like the Design tab.
+- **Menu:** comes from pages with `in_menu`. A single-page site gets a menu of its own sections (`#about`, `#services` …).
+- **Mobile menu styles:** slide / fullscreen / dropdown.
+- **Site elements:** floating WhatsApp/Call button, mobile bottom bar, announcement bar, back-to-top, and the visitor light/dark toggle.
+  - The announcement bar's dates are checked at render time and again in the visitor's browser, because exported sites are static.
+  - The light/dark toggle uses `ThemeCompiler::altCss()`: the other palette is built from the same brand colours, and the choice is kept in `localStorage`.
+- **`layouts/site.js`:** the site runtime, inlined into every page (menu, sticky/shrink header, back-to-top, light/dark toggle, announcement, scroll reveal). Plain ES5, and nothing is hidden when JS is off.
+- **New SchemaForm field types:** `color`, `date`, and `heading` (a form subheading that holds no data).
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:
