@@ -23,6 +23,11 @@ $slug = query('page', PageRepository::HOME_SLUG);
 $page = PageRepository::findBySlug($siteId, $slug)
     ?? ($slug === PageRepository::HOME_SLUG ? $pages[0] : abort(404, "Page \"{$slug}\" not found."));
 
+// Design tab: preview the unsaved theme draft kept in the session.
+if (query('draft') === '1' && isset($_SESSION['theme_draft'][$siteId])) {
+    $site['theme_json'] = json_encode($_SESSION['theme_draft'][$siteId]);
+}
+
 $renderer = Renderer::create(new PreviewUrls(BASE_URL, $siteId), 'preview');
 echo $renderer->render(
     $site,

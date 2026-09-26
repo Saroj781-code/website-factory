@@ -1,12 +1,6 @@
 /* v1 — text left, image right (stacked on mobile) */
 .s-hero--v1 .hero-grid { display: grid; gap: 2.5rem; align-items: center; }
-.s-hero--v1 .hero-media img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-}
+.s-hero--v1 .hero-media img { aspect-ratio: 4 / 3; }
 @media (min-width: 900px) {
     .s-hero--v1 .hero-grid { grid-template-columns: 1.1fr 1fr; gap: 4rem; }
     .s-hero--v1 .hero-grid--text-only { grid-template-columns: minmax(0, 760px); }

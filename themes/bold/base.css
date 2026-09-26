@@ -1,0 +1,9 @@
+/* Bold: thick outlines, offset shadows, highlighted labels. */
+.theme-bold .eyebrow { background: var(--accent); color: var(--accent-contrast); padding: .2rem .6rem; letter-spacing: .12em; }
+.theme-bold .card { border: 2px solid var(--secondary); box-shadow: 6px 6px 0 var(--secondary); }
+.theme-bold .btn-primary { box-shadow: 4px 4px 0 var(--secondary); }
+.theme-bold .btn-primary:hover { box-shadow: 6px 6px 0 var(--secondary); }
+.theme-bold .icon-box { border: 2px solid var(--secondary); }
+.theme-bold .media-img { border: 3px solid var(--secondary); }
+.theme-bold .site-header { border-bottom: 3px solid var(--secondary); }
+.theme-bold .s-about--v2 .about-stats strong { color: var(--primary); }

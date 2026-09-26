@@ -1,0 +1,6 @@
+/* Minimal: hairlines instead of fills, quiet labels. */
+.theme-minimal .card { background: transparent; border-color: var(--border); }
+.theme-minimal .eyebrow { color: var(--muted); letter-spacing: .2em; font-weight: 500; }
+.theme-minimal .s-about--v2, .theme-minimal .s-contact--v2 { background: transparent; border-block: 1px solid var(--border); }
+.theme-minimal .site-header { border-bottom-color: var(--heading); }
+.theme-minimal .service-price { color: var(--heading); }

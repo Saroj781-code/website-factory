@@ -31,11 +31,48 @@ final class Renderer
         return new self(
             TwigFactory::create(APP_ROOT, APP_ENV === 'local'),
             SectionRegistry::instance(),
-            new ThemeCompiler(APP_ROOT . '/themes'),
+            ThemeCompiler::instance(),
             new SchemaForm(),
             $urls,
             $mode,
         );
+    }
+
+    /**
+     * Everything the <head> needs for a theme: the CSS blocks and the <body> classes.
+     * Also used by the Design tab to swap styles in the preview without a reload.
+     * @param string[] $scripts Indian scripts present on the page (FontLibrary::detectScripts)
+     * @return array{fonts_css:string, theme_css:string, preset_css:string, custom_css:string, classes:string}
+     */
+    public function themeAssets(array $resolved, array $scripts): array
+    {
+        $fonts = $this->theme->fonts();
+        return [
+            'fonts_css'  => $fonts->css(
+                $this->theme->fontUses($resolved),
+                $scripts,
+                $resolved['tokens']['font-devanagari'],
+                fn (string $path) => $this->urls->asset($path),
+                $resolved['custom_fonts']
+            ),
+            'theme_css'  => $this->theme->css($resolved),
+            'preset_css' => $this->theme->presetCss($resolved['base_preset']),
+            'custom_css' => $resolved['custom_css'],
+            'classes'    => implode(' ', $resolved['classes']),
+        ];
+    }
+
+    /** All user-visible text of a page, for script detection. */
+    public static function pageText(array $site, array $info, array $pages, array $sections): string
+    {
+        $parts = [(string) $site['name'], (string) ($info['tagline'] ?? ''), (string) ($info['address'] ?? '')];
+        foreach ($pages as $p) {
+            $parts[] = (string) $p['title'];
+        }
+        foreach ($sections as $s) {
+            $parts[] = (string) ($s['content_json'] ?? '');
+        }
+        return implode(' ', $parts);
     }
 
     /**
@@ -45,7 +82,7 @@ final class Renderer
      * @param array $page     the page being rendered
      * @param array $sections section rows of that page, in order
      */
-    public function render(array $site, array $info, array $pages, array $page, array $sections): string
+    public function render(array $site, array $info, array $pages, array $page, array $sections, ?array $customPreset = null): string
     {
         $placeholders = $this->placeholders($site, $info);
         $infoView = $this->prepareInfo($site, $info, $placeholders);
@@ -92,6 +129,9 @@ final class Renderer
             $css .= "\n/* section: {$type} */\n" . $this->registry->css($type);
         }
 
+        $resolved = $this->theme->resolve($this->decode($site['theme_json'] ?? null), $customPreset);
+        $assets = $this->themeAssets($resolved, FontLibrary::detectScripts(self::pageText($site, $info, $pages, $sections)));
+
         $seo = $this->decode($page['seo_json'] ?? null);
         $isHome = ($page['slug'] ?? '') === 'home';
         $title = (string) ($seo['title'] ?? '') ?: ($isHome ? $site['name'] . ($infoView['tagline'] !== '' ? ' — ' . $infoView['tagline'] : '') : $page['title'] . ' | ' . $site['name']);
@@ -109,7 +149,11 @@ final class Renderer
             'home_url'  => $this->urls->page(['slug' => 'home']),
             'info'      => $infoView,
             'sections'  => $views,
-            'theme_css' => new Markup($this->theme->compile($this->decode($site['theme_json'] ?? null)), 'UTF-8'),
+            'theme_css'    => new Markup($assets['theme_css'], 'UTF-8'),
+            'fonts_css'    => new Markup($assets['fonts_css'], 'UTF-8'),
+            'preset_css'   => new Markup($assets['preset_css'], 'UTF-8'),
+            'custom_css'   => new Markup($assets['custom_css'], 'UTF-8'), // sanitized by CssSanitizer
+            'body_classes' => $assets['classes'],
             'css'       => new Markup($css, 'UTF-8'),
             'icons_css' => $this->urls->asset('assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css'),
             'year'      => date('Y'),

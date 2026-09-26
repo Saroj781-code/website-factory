@@ -1,0 +1,27 @@
+/* Creative: gradient headline accents and soft colour blobs. */
+.theme-creative .s-hero h1,
+.theme-creative .section-head h2 {
+    background: linear-gradient(120deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.theme-creative .s-hero--v2 h1 { background: none; color: var(--on-overlay); }
+.theme-creative .eyebrow {
+    padding: .3rem .8rem;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    letter-spacing: .08em;
+}
+.theme-creative .s-hero--v1::before {
+    content: "";
+    position: absolute;
+    inset: -20% 40% auto -10%;
+    height: 520px;
+    background: radial-gradient(closest-side, var(--accent-100), transparent);
+    z-index: -1;
+}
+.theme-creative .page { position: relative; z-index: 0; }
+.theme-creative .icon-box { background: linear-gradient(135deg, var(--primary), var(--accent)); color: var(--primary-contrast); }
+.theme-creative .card { border-color: transparent; }

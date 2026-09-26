@@ -1,0 +1,14 @@
+[
+    { "name": "Ocean",      "primary": "#0284c7", "secondary": "#0c4a6e", "accent": "#f59e0b" },
+    { "name": "Royal",      "primary": "#4f46e5", "secondary": "#1e1b4b", "accent": "#f472b6" },
+    { "name": "Forest",     "primary": "#15803d", "secondary": "#14352a", "accent": "#eab308" },
+    { "name": "Saffron",    "primary": "#ea580c", "secondary": "#431407", "accent": "#16a34a" },
+    { "name": "Ruby",       "primary": "#be123c", "secondary": "#1f1720", "accent": "#f59e0b" },
+    { "name": "Teal",       "primary": "#0f766e", "secondary": "#10302e", "accent": "#fb7185" },
+    { "name": "Plum",       "primary": "#9333ea", "secondary": "#2e1065", "accent": "#22d3ee" },
+    { "name": "Gold",       "primary": "#a16207", "secondary": "#1c1917", "accent": "#b91c1c" },
+    { "name": "Slate",      "primary": "#334155", "secondary": "#0f172a", "accent": "#0ea5e9" },
+    { "name": "Mint",       "primary": "#059669", "secondary": "#064e3b", "accent": "#6366f1" },
+    { "name": "Coral",      "primary": "#e5484d", "secondary": "#2b2d42", "accent": "#2a9d8f" },
+    { "name": "Midnight",   "primary": "#2563eb", "secondary": "#020617", "accent": "#22c55e" }
+]

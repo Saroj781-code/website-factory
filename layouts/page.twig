@@ -7,13 +7,16 @@
     {% if page.meta_description %}<meta name="description" content="{{ page.meta_description }}">{% endif %}
     {% if mode == 'preview' %}<meta name="robots" content="noindex, nofollow">{% endif %}
     <link rel="stylesheet" href="{{ icons_css }}">
-    <style>
-{{ theme_css }}
-{{ css }}
-    </style>
+    {# Separate blocks so the Design tab can swap fonts/theme/preset/custom CSS live. #}
+    <style id="wf-fonts">{{ fonts_css }}</style>
+    <style id="wf-theme">{{ theme_css }}</style>
+    <style id="wf-base">{{ css }}</style>
+    <style id="wf-preset">{{ preset_css }}</style>
+    <style id="wf-custom">{{ custom_css }}</style>
 </head>
-<body class="page-{{ page.slug }}">
+<body class="page-{{ page.slug }} {{ body_classes }}">
 <a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
 
 {% include 'partials/header.twig' %}
 
@@ -34,6 +37,7 @@
 </main>
 
 {% include 'partials/footer.twig' %}
+</div>
 
 {% if info.whatsapp %}
 <a class="wa-float" href="{{ info.whatsapp.href }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{{ icon('whatsapp') }}</a>

@@ -31,7 +31,8 @@ Enable `extension=intl` in `php.ini` so Hindi/Odia names get readable Latin slug
 | `layouts/` | Page shell: `page.twig`, `partials/header.twig`, `partials/footer.twig`, `base.css`. |
 | `themes/` | Theme presets: `themes/{name}/tokens.json` (colours, fonts, sizes). |
 | `blueprints/` | Defaults, e.g. `default-pages.json` (pages created per website type). |
-| `assets/` | Admin CSS/JS, vendor libraries, fonts. |
+| `assets/` | Admin CSS/JS, vendor libraries, self-hosted fonts (`assets/fonts/`). |
+| `tools/` | CLI scripts, e.g. `fetch-fonts.php` (not web-accessible). |
 | `stock/` | Stock images. |
 | `uploads/` | User uploads (script execution disabled). |
 | `exports/` | Generated site exports. |
@@ -56,6 +57,27 @@ site + page + sections + Business info + theme
 - **Renderer is pure:** it takes loaded rows and touches no database.
 - **`UrlStrategy`:** decides how links are built. `PreviewUrls` is used for the admin preview; an export strategy comes in a later phase.
 - **Preview:** `admin/preview.php?site=ID&page=slug` works only for a logged-in admin, and can be framed only by the admin itself.
+
+### Design system (themes)
+
+- **Presets:** `themes/{name}/tokens.json` holds each preset's Basic `choices`, brand `colors`, token `overrides` and default header/footer variants. An optional `themes/{name}/base.css` adds the preset's flourishes. There are 9 presets: modern, minimal, premium, corporate, bold, warm, creative, glass, dark. `themes/palettes.json` has the 12 ready palettes.
+- **`sites.theme_json`:** `{preset, choices, colors, overrides, custom_css, custom_fonts}`. Only values that differ from the preset are stored.
+- **Resolution order:** defaults → preset → Basic choices → palette derived from the 3 brand colours + background mode → preset overrides → site overrides.
+  - `ThemeCompiler` emits about 90 CSS variables: colours with 50–900 shades, fonts, a type scale that computes H1–H6, radius per element, shadows, button metrics and animation.
+  - It also emits `<body>` classes: `btn-style-*`, `icons-*`, `images-*`, `layout-*`, `anim-*`.
+  - Sections and layouts use only these variables.
+- **`ColorEngine`:** shades, hover/light/dark colours, and WCAG contrast. Auto-fix keeps the hue and only changes lightness.
+- **Fonts:**
+  - Self-hosted in `assets/fonts/{family}/` (woff2 + LICENSE). The manifest is `assets/fonts/fonts.json`, written by `php tools/fetch-fonts.php`.
+  - A page loads only its heading/body fonts in the weights it uses.
+  - Mukta / Noto Sans Devanagari and Noto Sans Oriya load (through `unicode-range`) only when the page has Hindi/Odia text.
+- **Design tab (`admin/design.php`):**
+  - Edits go to a session draft that the preview shows live (`preview.php?draft=1`); the theme CSS is swapped in place without a reload.
+  - "Save design" writes `theme_json`.
+- **Logo colours:** `LogoColors` uses GD, and reads colours from SVG text. Remote logos are fetched with `SafeFetcher`:
+  - http/https only, standard ports only
+  - public IPs only; the connection is pinned to the checked IP, and each redirect is checked again
+  - `image/*` only, 2 MB and 5 s limits
 
 ### Adding a section type
 
@@ -141,4 +163,4 @@ sections/gallery/
 - **CSRF:** token on every form, including logout and the editor's JSON calls.
 - **Theme tokens:** every value is validated, so `theme_json` can't inject CSS.
 - **Links and images:** URLs are checked, and `javascript:` / `data:` are rejected.
-- **Blocked from the browser via `.htaccess`:** `config.php`, `composer.*`, `vendor/`, `cache/`, `includes/`, `engine/`, `database/`, `exports/`, `sections/`, `layouts/`, `themes/`, `blueprints/`, `admin/partials/`.
+- **Blocked from the browser via `.htaccess`:** `config.php`, `composer.*`, `vendor/`, `cache/`, `includes/`, `engine/`, `database/`, `exports/`, `sections/`, `layouts/`, `themes/`, `blueprints/`, `tools/`, `admin/partials/`.

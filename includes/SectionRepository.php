@@ -16,6 +16,15 @@ final class SectionRepository
         );
     }
 
+    /** Every section of a site (all pages) — used for whole-site checks like script detection. */
+    public static function forSite(int $siteId): array
+    {
+        return DB::all(
+            'SELECT s.* FROM sections s JOIN pages p ON p.id = s.page_id WHERE p.site_id = ? ORDER BY p.sort, s.sort',
+            [$siteId]
+        );
+    }
+
     public static function forPage(int $pageId): array
     {
         return DB::all('SELECT * FROM sections WHERE page_id = ? ORDER BY sort, id', [$pageId]);

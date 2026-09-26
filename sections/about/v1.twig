@@ -1,7 +1,7 @@
 <div class="container about-grid{{ c.image ? '' : ' about-grid--text-only' }}">
     {% if c.image %}
     <div class="about-media">
-        <img src="{{ c.image }}" alt="{{ c.image_alt }}" loading="lazy">
+        <img class="media-img" src="{{ c.image }}" alt="{{ c.image_alt }}" loading="lazy">
     </div>
     {% endif %}
     <div class="about-text">

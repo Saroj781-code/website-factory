@@ -10,6 +10,7 @@ $tabs = [
     'details' => ['Details', 'bi-sliders', admin_url('sites.php', ['action' => 'edit', 'id' => $siteId])],
     'info'    => ['Business info', 'bi-shop', admin_url('site-info.php', ['site' => $siteId])],
     'pages'   => ['Pages', 'bi-files', admin_url('pages.php', ['site' => $siteId])],
+    'design'  => ['Design', 'bi-palette', admin_url('design.php', ['site' => $siteId])],
 ];
 ?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">

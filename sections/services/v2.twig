@@ -6,9 +6,9 @@
         {% for item in c.items %}
         <li class="service-row">
             {% if item.image %}
-                <img class="service-thumb" src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
+                <img class="service-thumb media-img" src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
             {% elseif item.icon %}
-                <div class="service-icon">{{ icon(item.icon) }}</div>
+                <div class="icon-box">{{ icon(item.icon) }}</div>
             {% endif %}
             <div class="service-body">
                 <h3>{{ item.title }}</h3>

@@ -130,6 +130,17 @@ final class SiteRepository
         );
     }
 
+    public static function theme(array $site): array
+    {
+        $data = json_decode((string) ($site['theme_json'] ?? ''), true);
+        return is_array($data) ? $data : [];
+    }
+
+    public static function saveTheme(int $id, array $theme): void
+    {
+        DB::update('sites', ['theme_json' => json_encode($theme, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)], ['id' => $id]);
+    }
+
     public static function rename(int $id, string $name): void
     {
         DB::update('sites', ['name' => $name], ['id' => $id]);

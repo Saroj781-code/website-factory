@@ -1,0 +1,41 @@
+/* Glass: frosted translucent surfaces on a soft brand gradient.
+   Fallbacks: no color-mix → solid surface; no backdrop-filter → near-opaque surface. */
+body.theme-glass {
+    background:
+        radial-gradient(60rem 40rem at 10% -10%, var(--primary-100), transparent 60%),
+        radial-gradient(50rem 36rem at 100% 20%, var(--accent-100), transparent 60%),
+        radial-gradient(40rem 30rem at 30% 110%, var(--primary-50), transparent 60%),
+        var(--bg);
+    background-attachment: fixed;
+}
+body.theme-glass.bg-dark {
+    background:
+        radial-gradient(60rem 40rem at 10% -10%, var(--primary-900), transparent 60%),
+        radial-gradient(50rem 36rem at 100% 20%, var(--accent-900), transparent 60%),
+        var(--bg);
+}
+.theme-glass .page,
+.theme-glass .s-about--v2,
+.theme-glass .s-contact--v2 { background: transparent; }
+
+.theme-glass .card,
+.theme-glass .s-services--v2 .service-row,
+.theme-glass .s-contact--v2 .contact-card,
+.theme-glass .s-about--v2 .about-stats li,
+.theme-glass .site-header {
+    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border-color: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .theme-glass .card,
+    .theme-glass .s-services--v2 .service-row,
+    .theme-glass .s-contact--v2 .contact-card,
+    .theme-glass .s-about--v2 .about-stats li,
+    .theme-glass .site-header {
+        background: color-mix(in srgb, var(--surface) 55%, transparent);
+        -webkit-backdrop-filter: blur(16px) saturate(160%);
+        backdrop-filter: blur(16px) saturate(160%);
+    }
+}

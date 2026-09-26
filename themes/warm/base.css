@@ -1,0 +1,5 @@
+/* Warm: cosy rounded imagery and a hand-drawn feel to labels. */
+.theme-warm .eyebrow { font-family: var(--font-heading); text-transform: none; letter-spacing: 0; font-size: 1rem; font-style: italic; color: var(--primary); }
+.theme-warm .card { border-color: var(--primary-100); }
+.theme-warm .media-img { border: 6px solid var(--surface); box-shadow: var(--shadow-lg); }
+.theme-warm .s-about--v2 { background: var(--primary-50); }

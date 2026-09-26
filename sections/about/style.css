@@ -1,11 +1,6 @@
 /* v1 — image left, text right */
 .s-about--v1 .about-grid { display: grid; gap: 2.5rem; align-items: center; }
-.s-about--v1 .about-media img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: var(--radius);
-}
+.s-about--v1 .about-media img { aspect-ratio: 1 / 1; }
 @media (min-width: 900px) {
     .s-about--v1 .about-grid { grid-template-columns: 1fr 1.1fr; gap: 4rem; }
     .s-about--v1 .about-grid--text-only { grid-template-columns: minmax(0, 760px); justify-content: center; }

@@ -1,0 +1,8 @@
+/* Corporate: accent top rule on cards, left-aligned section heads on desktop. */
+.theme-corporate .card { border-top: 3px solid var(--primary); }
+.theme-corporate .eyebrow { color: var(--accent); }
+@media (min-width: 900px) {
+    .theme-corporate .section-head { text-align: left; margin-left: 0; }
+    .theme-corporate .section-head + * + .btn-group--center,
+    .theme-corporate .s-services .btn-group--center { justify-content: flex-start; }
+}

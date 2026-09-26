@@ -5,7 +5,7 @@
     <div class="services-grid services-grid--{{ c.columns }}">
         {% for item in c.items %}
         <article class="card service-card">
-            {% if item.icon %}<div class="service-icon">{{ icon(item.icon) }}</div>{% endif %}
+            {% if item.icon %}<div class="icon-box">{{ icon(item.icon) }}</div>{% endif %}
             <h3>{{ item.title }}</h3>
             {% if item.description %}<p>{{ item.description }}</p>{% endif %}
             {% if item.price %}<p class="service-price">{{ item.price }}</p>{% endif %}

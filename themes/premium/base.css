@@ -1,0 +1,15 @@
+/* Premium: gold hairlines, letter-spaced labels, framed imagery. */
+.theme-premium .eyebrow { letter-spacing: .28em; font-size: .72rem; color: var(--primary); }
+.theme-premium .section-head h2::after,
+.theme-premium .about-text h2::after {
+    content: "";
+    display: block;
+    width: 56px;
+    height: 2px;
+    margin: .9rem auto 0;
+    background: var(--accent);
+}
+.theme-premium .about-text h2::after { margin-left: 0; }
+.theme-premium .card { border-color: var(--primary-200); }
+.theme-premium .s-hero--v1 h1 { font-style: italic; }
+.theme-premium .site-footer { border-top: 3px solid var(--accent); }

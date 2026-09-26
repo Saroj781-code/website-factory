@@ -1,0 +1,7 @@
+/* Dark: neon edges and glow. */
+.theme-dark .card { border-color: var(--border); background: linear-gradient(180deg, var(--surface), var(--bg)); }
+.theme-dark .btn-primary { box-shadow: 0 0 24px var(--primary-light); }
+.theme-dark .s-hero h1 { text-shadow: 0 0 40px var(--primary-light); }
+.theme-dark .eyebrow { color: var(--accent); }
+.theme-dark .icon-box { box-shadow: 0 0 0 1px var(--primary-800) inset; }
+.theme-dark .site-header { background: color-mix(in srgb, var(--bg) 88%, transparent); }
