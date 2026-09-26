@@ -7,7 +7,7 @@
 .s-timings .week-time span { white-space: nowrap; } /* one slot never splits; slots stack */
 .s-timings .week-time { display: grid; justify-items: end; gap: .1rem; text-align: right; font-variant-numeric: tabular-nums; }
 .s-timings .week-row.is-closed .week-time { color: var(--error); font-weight: var(--weight-bold); }
-.s-timings .week-row.is-today { background: var(--primary-50); border-top-color: transparent; }
+.s-timings .week-row.is-today { background: var(--tint); border-top-color: transparent; }
 .s-timings .week-row.is-today + .week-row { border-top-color: transparent; }
 .s-timings .week-row.is-today .week-today { display: inline-block; }
 .s-timings .timings-note { margin: 1rem 0 0; font-size: .85rem; color: var(--muted); text-align: center; }

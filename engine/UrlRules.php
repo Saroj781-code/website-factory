@@ -67,6 +67,25 @@ final class UrlRules
         return in_array($host, $googleHosts, true) && str_starts_with($path, '/maps') ? $value : '';
     }
 
+    /**
+     * YouTube (watch, youtu.be, shorts, embed) or Vimeo link → privacy-friendly embed URL
+     * (autoplays after the visitor's click) and a thumbnail. Null if not recognised.
+     * @return array{provider: string, id: string, embed: string, thumb: string}|null
+     */
+    public static function video(string $value): ?array
+    {
+        $value = trim($value);
+        if (preg_match('#^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})#', $value, $m)) {
+            return ['provider' => 'youtube', 'id' => $m[1],
+                    'embed' => "https://www.youtube-nocookie.com/embed/{$m[1]}?autoplay=1&rel=0",
+                    'thumb' => "https://i.ytimg.com/vi/{$m[1]}/hqdefault.jpg"];
+        }
+        if (preg_match('#^https?://(?:www\.|player\.)?vimeo\.com/(?:video/)?(\d{6,12})#', $value, $m)) {
+            return ['provider' => 'vimeo', 'id' => $m[1], 'embed' => "https://player.vimeo.com/video/{$m[1]}?autoplay=1&dnt=1", 'thumb' => ''];
+        }
+        return null;
+    }
+
     /** Digits (and a leading +) only, for tel: links. */
     public static function phoneDigits(string $value): string
     {

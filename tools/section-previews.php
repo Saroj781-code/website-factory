@@ -32,7 +32,7 @@ use Engine\SectionRegistry;
 use Engine\StaticUrls;
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const SERVER = 'http://localhost:8099';
+define('SERVER', getenv('WF_PREVIEW_SERVER') ?: 'http://localhost:8099'); // where the static copy is served
 
 $siteId = (int) ($argv[1] ?? 0);
 $only = (string) ($argv[2] ?? '');
@@ -106,11 +106,12 @@ foreach ($registry->all() as $type => $def) {
         $html = preg_replace('#<footer.*?</footer>#s', '', $html);
         $html = str_replace('</head>', '<base href="../"><style>.float-actions,.bottom-bar,.back-to-top,.holiday-banner,.announce{display:none!important}*{animation:none!important;transition:none!important}.reveal{opacity:1!important;transform:none!important}</style></head>', $html);
         $file = "{$type}-{$variant}.html";
-        file_put_contents("{$tmp}/{$file}", $html);
+        // Headless screenshots don't always trigger lazy loading: load every image up front.
+        file_put_contents("{$tmp}/{$file}", str_replace([' loading="lazy"', ' decoding="async"'], '', $html));
 
         $png = "{$tmp}/{$type}-{$variant}.png";
         @unlink($png);
-        $cmd = '"' . CHROME . '" --headless=new --disable-gpu --hide-scrollbars --window-size=1280,800 --virtual-time-budget=4000'
+        $cmd = '"' . CHROME . '" --headless=new --disable-gpu --hide-scrollbars --window-size=1280,800 --virtual-time-budget=8000'
             . ' --screenshot=' . escapeshellarg($png) . ' ' . escapeshellarg(SERVER . "/_previews/{$file}");
         exec($cmd . ' 2>&1', $out, $code);
         if (!is_file($png)) {

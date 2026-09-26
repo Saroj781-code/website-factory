@@ -1,0 +1,12 @@
+{# One comparison. The range input is the real control (keyboard, screen readers); script.js moves the split. #}
+<figure class="ba">
+    <div class="ba-frame" data-ba style="--pos: 50%">
+        {{ image(it.after, {alt: (it.title ? it.title ~ ' — ' : '') ~ c.after_label, class: 'ba-img', sizes: sizes, loading: 'eager'}) }}
+        <div class="ba-before" aria-hidden="true">{{ image(it.before, {alt: '', class: 'ba-img', sizes: sizes, loading: 'eager'}) }}</div>
+        <span class="ba-tag ba-tag--before" aria-hidden="true">{{ c.before_label }}</span>
+        <span class="ba-tag ba-tag--after" aria-hidden="true">{{ c.after_label }}</span>
+        <span class="ba-handle" aria-hidden="true">{{ icon('arrow-left-right') }}</span>
+        <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Compare {{ c.before_label|lower }} and {{ c.after_label|lower }}{{ it.title ? ': ' ~ it.title }}">
+    </div>
+    {% if it.title %}<figcaption>{{ it.title }}</figcaption>{% endif %}
+</figure>

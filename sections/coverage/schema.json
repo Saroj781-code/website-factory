@@ -1,0 +1,17 @@
+{
+    "label": "Coverage areas",
+    "description": "Areas / PIN codes you serve, with a quick “Do you come to my area?” search and a WhatsApp fallback.",
+    "variants": {
+        "v1": "Area chips + search",
+        "v2": "Map + area list"
+    },
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Service areas" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "We come to you" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400, "default": "Home service available in these areas of {city}." },
+        { "name": "areas", "type": "textarea", "label": "Areas (one per line, or separated by commas)", "required": true, "max": 3000, "rows": 5, "default": "Badambadi\nCDA Sector 6\nCDA Sector 9\nLink Road\nMarkat Nagar\nBuxi Bazar\nChandni Chowk\nTulsipur" },
+        { "name": "show_search", "type": "toggle", "label": "Show “check your area” search", "default": true },
+        { "name": "not_listed", "type": "text", "label": "Not-listed message", "max": 120, "default": "Area not listed? Ask us — we may still come." },
+        { "name": "cta", "type": "cta", "label": "Button", "default": { "label": "Ask on WhatsApp", "type": "whatsapp", "value": "" } }
+    ]
+}

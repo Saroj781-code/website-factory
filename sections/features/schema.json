@@ -1,0 +1,45 @@
+{
+    "label": "Features",
+    "description": "Why choose us: short points with icons — as a grid, or next to a photo.",
+    "variants": {
+        "v1": "Icon grid",
+        "v2": "Photo + feature list"
+    },
+    "hide_if_empty": ["items"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Why choose us" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "The {business} difference" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        { "name": "image", "type": "image", "label": "Photo", "variants": ["v2"] },
+        { "name": "image_alt", "type": "text", "label": "Photo description (alt text)", "max": 150, "variants": ["v2"] },
+        { "name": "columns", "type": "select", "label": "Features per row (desktop)", "options": { "2": "2", "3": "3", "4": "4" }, "default": "3", "variants": ["v1"] },
+        {
+            "name": "items", "type": "repeater", "label": "Features", "item_label": "feature", "max_items": 12,
+            "fields": [
+                {
+                    "name": "icon", "type": "select", "label": "Icon", "default": "check2-circle",
+                    "options": {
+                        "": "No icon", "check2-circle": "Check", "star": "Star", "stars": "Sparkles", "gem": "Gem", "heart": "Heart",
+                        "flower1": "Flower", "droplet": "Drop", "brush": "Brush", "scissors": "Scissors", "palette": "Palette", "magic": "Magic",
+                        "shield-check": "Shield", "patch-check": "Verified", "award": "Award", "trophy": "Trophy", "clock": "Clock",
+                        "hourglass-split": "Hourglass", "calendar-check": "Appointment", "people": "People", "emoji-smile": "Smile",
+                        "hand-thumbs-up": "Thumbs up", "lightning-charge": "Lightning", "truck": "Delivery", "geo-alt": "Location",
+                        "cup-hot": "Hot drink", "egg-fried": "Food", "wifi": "Wi-Fi", "tools": "Tools", "house-door": "House",
+                        "car-front": "Car", "heart-pulse": "Health", "capsule": "Medicine", "gift": "Gift", "camera": "Camera", "graph-up-arrow": "Growth"
+                    }
+                },
+                { "name": "title", "type": "text", "label": "Title", "required": true, "max": 80 },
+                { "name": "text", "type": "textarea", "label": "Text", "max": 240, "rows": 2 }
+            ],
+            "default": [
+                { "icon": "patch-check", "title": "Trained experts", "text": "Every stylist is certified and trained every year." },
+                { "icon": "shield-check", "title": "Hygiene first", "text": "Sterilised tools and fresh towels for every client." },
+                { "icon": "gem", "title": "Premium products", "text": "Only salon-grade, skin-safe products." },
+                { "icon": "calendar-check", "title": "On-time appointments", "text": "Book on WhatsApp — no waiting." },
+                { "icon": "emoji-smile", "title": "Happy clients", "text": "Thousands of 5-star reviews and counting." },
+                { "icon": "stars", "title": "Bridal specialists", "text": "Complete bridal packages, at the salon or at home." }
+            ]
+        },
+        { "name": "cta", "type": "cta", "label": "Button", "default": { "label": "", "type": "whatsapp", "value": "" } }
+    ]
+}

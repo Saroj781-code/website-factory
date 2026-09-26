@@ -1,0 +1,10 @@
+<div class="container">
+    {% if c.eyebrow or c.heading %}
+    <div class="section-head">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        {% if c.heading %}<h2>{{ c.heading }}</h2>{% endif %}
+    </div>
+    {% endif %}
+    {% if not c.items %}{% include '@sections/_shared/empty.twig' with {message: 'Add some numbers.'} %}{% endif %}
+    {% include '@sections/stats/_numbers.twig' %}
+</div>

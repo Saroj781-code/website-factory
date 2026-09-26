@@ -7,6 +7,34 @@ Chosen to avoid recognisable faces and brand logos.
 
 Downloaded 2026-09-26 as 1920px-wide JPEG (`images.pexels.com/photos/{id}/pexels-photo-{id}.jpeg?auto=compress&cs=tinysrgb&w=1920`).
 
+## salon/
+
+Downloaded 2026-09-27, same format as above.
+
+| File | Pexels photo | Photographer | License |
+|---|---|---|---|
+| salon-interior.jpg | https://www.pexels.com/photo/beauty-salon-interior-design-7750114/ | Max Vakhtbovych | Pexels License |
+| wash-station.jpg | https://www.pexels.com/photo/backwash-chairs-in-modern-beauty-salon-7195805/ | Max Vakhtbovych | Pexels License |
+| reception.jpg | https://www.pexels.com/photo/reception-desk-in-beauty-studio-7195809/ | Max Vakhtbovych | Pexels License |
+| styling-chair.jpg | https://www.pexels.com/photo/black-leather-barber-chair-in-front-of-mirror-3993293/ | cottonbro studio | Pexels License |
+| hair-tools.jpg | https://www.pexels.com/photo/top-view-of-a-set-of-hairdressers-tools-on-white-surface-8468134/ | Nataliya Vaitkevich | Pexels License |
+| hairbrushes.jpg | https://www.pexels.com/photo/pink-hairbrush-next-to-a-black-round-hairbrush-7755143/ | RDNE Stock project | Pexels License |
+| manicure.jpg | https://www.pexels.com/photo/doing-manicure-with-nail-polish-6954964/ | Kaboompics | Pexels License |
+| nail-art.jpg | https://www.pexels.com/photo/person-applying-manicure-4530187/ | ArtHouse Studio | Pexels License |
+| nails-dark.jpg | https://www.pexels.com/photo/person-with-black-and-white-manicure-3738369/ | Polina Tankilevitch | Pexels License |
+| spa-stones.jpg | https://www.pexels.com/photo/stacking-stones-beside-star-anise-6560301/ | Anna Tarazevich | Pexels License |
+| skincare-pastel.jpg | https://www.pexels.com/photo/flat-lay-of-beauty-products-5632335/ | Kaboompics | Pexels License |
+| makeup-brushes.jpg | https://www.pexels.com/photo/stack-of-makeup-brushes-22481931/ | Nerea Martinez | Pexels License |
+| brushes-eyeshadow.jpg | https://www.pexels.com/photo/makeup-brushes-with-eyeshadows-on-beige-surface-7446413/ | Karen Laårk Boshoff | Pexels License |
+| bridal-mehndi.jpg | https://www.pexels.com/photo/intricate-henna-designs-on-bridal-hands-30370332/ | Firman Dasmir | Pexels License |
+| mehndi-bangles.jpg | https://www.pexels.com/photo/intricate-mehndi-design-on-bridal-hands-38230058/ | Arpan Adhikary | Pexels License |
+| blue-hair-back.jpg | https://www.pexels.com/photo/faceless-woman-with-bright-blue-hair-5395140/ | Luis Quintero | Pexels License |
+| blue-hair-back-before.jpg | Made from blue-hair-back.jpg (desaturated with GD) — **demo only**, not a real before photo | Luis Quintero (original) | Pexels License (modification allowed) |
+| towels.jpg | https://www.pexels.com/photo/rolled-white-and-yellow-towels-5833316/ | tom analogicus | Pexels License |
+| hair-dryer.jpg | https://www.pexels.com/photo/pink-hair-dryer-on-black-textile-3993328/ | cottonbro studio | Pexels License |
+| pedicure.jpg | https://www.pexels.com/photo/close-up-of-woman-doing-pedicure-17056222/ | Andrea Mosti | Pexels License |
+| logos/*.svg | Fictional brand wordmarks (Lumière Botanics, Kesar & Co., Aarav Naturals, Velvet Studio, Nila Organics) made for demos — not real brands | Website Factory | Free to use |
+
 ## restaurant/
 
 | File | Pexels photo | Photographer | License |

@@ -1,0 +1,11 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not info.branches %}{% include '@sections/_shared/empty.twig' with {message: 'Add branches in Business info.'} %}{% endif %}
+    <div class="branch-list">
+        {% for b in info.branches %}
+        <article class="branch-row{{ c.show_maps and b.map_embed ? '' : ' branch-row--nomap' }}">{% include '@sections/branches/_branch.twig' %}</article>
+        {% endfor %}
+    </div>
+</div>

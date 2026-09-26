@@ -74,6 +74,6 @@
 .s-pricing--v2 .plan-price strong { font-size: 1.5rem; color: var(--primary); }
 .s-pricing--v2 .plan-price s { color: var(--muted); font-size: .85rem; }
 .s-pricing--v2 .plan-flag { margin-bottom: .4rem; }
-.s-pricing--v2 .is-popular { background: var(--primary-50); }
+.s-pricing--v2 .is-popular { background: var(--tint); }
 .s-pricing--v2 td { font-weight: var(--weight-bold); color: var(--heading); }
 .s-pricing--v2 .plan-actions td, .s-pricing--v2 .plan-actions th { border-bottom: 0; }

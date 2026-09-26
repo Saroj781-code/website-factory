@@ -1,0 +1,9 @@
+.s-custom-html .custom-html > :first-child { margin-top: 0; }
+.s-custom-html .custom-html.is-centered { text-align: center; }
+.s-custom-html .custom-html img { height: auto; border-radius: var(--radius-image); }
+.s-custom-html .custom-html iframe { display: block; width: 100%; max-width: 100%; min-height: 320px; border: 0; border-radius: var(--radius-image); }
+.s-custom-html .custom-html iframe[src*="youtube"] { height: auto; aspect-ratio: 16 / 9; min-height: 0; }
+.s-custom-html .custom-html table { width: 100%; border-collapse: collapse; }
+.s-custom-html .custom-html th, .s-custom-html .custom-html td { padding: .6rem .75rem; border-bottom: 1px solid var(--border); text-align: left; }
+.s-custom-html .custom-html blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 4px solid var(--primary); color: var(--muted); }
+.s-custom-html .custom-html--full { padding-inline: var(--gutter); }

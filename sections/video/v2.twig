@@ -1,0 +1,9 @@
+<div class="container video-split">
+    <div>
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+    </div>
+    <div class="video-wrap">
+        {% include '@sections/video/_player.twig' with {sizes: '(min-width: 900px) 55vw, 100vw'} %}
+    </div>
+</div>

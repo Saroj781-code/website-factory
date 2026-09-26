@@ -1,0 +1,30 @@
+.s-instagram .insta-handle { display: inline-flex; gap: .4rem; align-items: center; margin: .5rem 0 0; font-weight: var(--weight-bold); color: var(--primary); }
+.s-instagram .insta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 900px) { .s-instagram .insta-grid { grid-template-columns: repeat(6, 1fr); gap: .6rem; } }
+.s-instagram .insta-post { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: calc(var(--radius-image) * .6); background: var(--surface-2); }
+.s-instagram .insta-img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.s-instagram .insta-over {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: .35rem;
+    padding: .75rem;
+    text-align: center;
+    font-size: .8rem;
+    color: var(--on-overlay);
+    background: color-mix(in srgb, var(--overlay) 55%, transparent);
+    opacity: 0;
+    transition: opacity .25s;
+}
+.s-instagram .insta-over .bi { font-size: 1.5rem; }
+.s-instagram .insta-post:hover .insta-over, .s-instagram .insta-post:focus-visible .insta-over { opacity: 1; }
+.s-instagram .insta-post:hover .insta-img { transform: scale(1.06); }
+.s-instagram .insta-follow { margin-top: .5rem; }
+
+/* v2 — sideways strip, edge to edge */
+.s-instagram--v2 .insta-strip { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: var(--gutter); }
+.s-instagram--v2 .insta-strip::-webkit-scrollbar { display: none; }
+.s-instagram--v2 .insta-grid { display: flex; gap: .75rem; width: max-content; }
+.s-instagram--v2 .insta-grid li { width: min(62vw, 260px); scroll-snap-align: start; }

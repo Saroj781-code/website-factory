@@ -1,0 +1,15 @@
+{
+    "label": "Branches",
+    "description": "All your locations from Business info → Branches, each with address, phone, hours, directions and a click-to-load map.",
+    "variants": {
+        "v1": "Branch cards",
+        "v2": "List with maps"
+    },
+    "requires_info": ["branches"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Our branches" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Find {business} near you" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        { "name": "show_maps", "type": "toggle", "label": "Show a map for each branch", "default": true, "help": "Maps load only when tapped." }
+    ]
+}

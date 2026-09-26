@@ -1,0 +1,26 @@
+{
+    "label": "Before / after",
+    "description": "Drag a slider to compare before and after photos (works with touch and keyboard).",
+    "variants": {
+        "v1": "One big comparison",
+        "v2": "Grid of comparisons"
+    },
+    "hide_if_empty": ["items"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Transformations" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "See the difference" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        {
+            "name": "items", "type": "repeater", "label": "Comparisons", "item_label": "comparison", "max_items": 6,
+            "help": "Use photos with the same size and framing. v1 shows the first one.",
+            "fields": [
+                { "name": "before", "type": "image", "label": "Before photo", "required": true },
+                { "name": "after", "type": "image", "label": "After photo", "required": true },
+                { "name": "title", "type": "text", "label": "Caption", "max": 80, "placeholder": "Global colour + gloss" }
+            ]
+        },
+        { "name": "before_label", "type": "text", "label": "“Before” label", "max": 20, "default": "Before" },
+        { "name": "after_label", "type": "text", "label": "“After” label", "max": 20, "default": "After" },
+        { "name": "cta", "type": "cta", "label": "Button", "default": { "label": "Book this look", "type": "whatsapp", "value": "" } }
+    ]
+}

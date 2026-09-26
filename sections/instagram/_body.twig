@@ -1,0 +1,27 @@
+{% set profile = (info.social|filter(x => x.icon == 'instagram')|first).url ?? '' %}
+<div class="container">
+    <div class="section-head insta-head">
+        {% include '@sections/_shared/head.twig' with {intro: ''} %}
+        {% if c.handle %}<p class="insta-handle">{{ icon('instagram') }} {{ c.handle }}</p>{% endif %}
+    </div>
+    {% if not c.posts %}{% include '@sections/_shared/empty.twig' with {message: 'Add a few post photos.'} %}{% endif %}
+</div>
+<div class="{{ s.variant == 'v2' ? 'insta-strip' : 'container' }}">
+    <ul class="insta-grid">
+        {% for p in c.posts %}
+        {% set href = p.link starts with 'https://' ? p.link : profile %}
+        <li>
+            {% if href %}<a class="insta-post" href="{{ href }}" target="_blank" rel="noopener">{% else %}<div class="insta-post">{% endif %}
+                {{ image(p.image, {alt: p.caption, class: 'insta-img', sizes: s.variant == 'v2' ? '260px' : '(min-width: 900px) 25vw, 50vw'}) }}
+                <span class="insta-over" aria-hidden="true">{{ icon('instagram') }}{% if p.caption %}<span>{{ p.caption }}</span>{% endif %}</span>
+                {% if href %}<span class="sr-only">Open on Instagram</span>{% endif %}
+            {% if href %}</a>{% else %}</div>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% if profile %}
+<div class="btn-group btn-group--center">
+    <a class="btn btn-primary insta-follow" href="{{ profile }}" target="_blank" rel="noopener">{{ icon('instagram') }}<span>Follow {{ c.handle ?: 'us' }}</span></a>
+</div>
+{% endif %}

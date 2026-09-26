@@ -4,6 +4,13 @@
    layout-*, anim-*) switch the variants chosen in the Design tab. */
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Soft brand tints that follow the page background, so they also work in dark mode
+   (the --primary-50…900 scale is fixed light-to-dark and doesn't flip). */
+:root {
+    --tint: color-mix(in srgb, var(--primary) 8%, var(--bg));
+    --tint-2: color-mix(in srgb, var(--primary) 18%, var(--bg));
+    --tint-accent: color-mix(in srgb, var(--accent) 16%, var(--bg));
+}
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 80px; }
 body {
     margin: 0;

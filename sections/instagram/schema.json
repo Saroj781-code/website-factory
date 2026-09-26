@@ -1,0 +1,22 @@
+{
+    "label": "Instagram",
+    "description": "A grid of your best Instagram posts (chosen by you — no live feed or login needed) and a Follow button.",
+    "variants": {
+        "v1": "Photo grid",
+        "v2": "Scrolling strip"
+    },
+    "hide_if_empty": ["posts"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Instagram" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Follow our work" },
+        { "name": "handle", "type": "text", "label": "Instagram handle", "max": 40, "placeholder": "@yourbusiness", "help": "The Follow button uses the Instagram link from Business info → Social links." },
+        {
+            "name": "posts", "type": "repeater", "label": "Posts", "item_label": "post", "max_items": 12,
+            "fields": [
+                { "name": "image", "type": "image", "label": "Photo", "required": true },
+                { "name": "link", "type": "text", "label": "Post link (optional)", "max": 300, "placeholder": "https://www.instagram.com/p/…" },
+                { "name": "caption", "type": "text", "label": "Short caption", "max": 120 }
+            ]
+        }
+    ]
+}

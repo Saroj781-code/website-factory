@@ -1,0 +1,28 @@
+{
+    "label": "Stats",
+    "description": "Big numbers that count up when they scroll into view (years, customers, rating…).",
+    "variants": {
+        "v1": "Colour band",
+        "v2": "Cards"
+    },
+    "hide_if_empty": ["items"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60 },
+        { "name": "heading", "type": "text", "label": "Heading", "max": 120, "help": "Optional." },
+        {
+            "name": "items", "type": "repeater", "label": "Numbers", "item_label": "number", "max_items": 6,
+            "fields": [
+                { "name": "value", "type": "text", "label": "Number", "required": true, "max": 12, "placeholder": "5000", "help": "Digits (a decimal point is fine, e.g. 4.9)." },
+                { "name": "prefix", "type": "text", "label": "Before the number", "max": 4, "placeholder": "₹" },
+                { "name": "suffix", "type": "text", "label": "After the number", "max": 6, "placeholder": "+" },
+                { "name": "label", "type": "text", "label": "Label", "required": true, "max": 50 }
+            ],
+            "default": [
+                { "value": "12", "prefix": "", "suffix": "+", "label": "Years of experience" },
+                { "value": "8000", "prefix": "", "suffix": "+", "label": "Happy clients" },
+                { "value": "4.9", "prefix": "", "suffix": "★", "label": "Google rating" },
+                { "value": "15", "prefix": "", "suffix": "", "label": "Expert stylists" }
+            ]
+        }
+    ]
+}

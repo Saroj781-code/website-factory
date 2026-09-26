@@ -30,7 +30,7 @@
     <div class="contact-extra{{ c.show_map and info.map_embed ? '' : ' contact-extra--hours-only' }}">
         {% if c.show_map and info.map_embed %}
         <div class="contact-map">
-            <iframe src="{{ info.map_embed }}" title="Map to {{ info.business }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            {% include '@sections/_shared/map_facade.twig' %}
         </div>
         {% endif %}
         {% if c.show_hours and info.hours %}

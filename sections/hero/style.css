@@ -101,12 +101,12 @@
 .s-hero--v4 .hero-dot[aria-current="true"]::before { width: 1.3rem; opacity: 1; }
 
 /* v5 — big type on a soft glow, trust badges (no photo: the fastest hero) */
-.s-hero--v5 { overflow: hidden; background: var(--primary-50); --s-bg: var(--primary-50); padding-block: calc(var(--space-section) * 1.35); }
+.s-hero--v5 { overflow: hidden; background: var(--tint); --s-bg: var(--tint); padding-block: calc(var(--space-section) * 1.35); }
 .s-hero--v5 .hero-glow {
     position: absolute;
     inset: -30% -10% auto;
     height: 90%;
-    background: radial-gradient(closest-side, var(--primary-200), transparent), radial-gradient(closest-side at 80% 30%, var(--accent-100), transparent);
+    background: radial-gradient(closest-side, var(--tint-2), transparent), radial-gradient(closest-side at 80% 30%, var(--tint-accent), transparent);
     opacity: .8;
     pointer-events: none;
 }

@@ -1,0 +1,18 @@
+{
+    "label": "Video",
+    "description": "A YouTube or Vimeo video. Click-to-play: nothing from YouTube loads until the visitor taps play (fast and private).",
+    "variants": {
+        "v1": "Big centred video",
+        "v2": "Text + video side by side"
+    },
+    "hide_if_empty": [],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Watch" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "A day at {business}" },
+        { "name": "intro", "type": "textarea", "label": "Text", "max": 500 },
+        { "name": "video_url", "type": "text", "label": "YouTube or Vimeo link", "required": true, "max": 300, "placeholder": "https://www.youtube.com/watch?v=… or https://youtu.be/…" },
+        { "name": "poster", "type": "image", "label": "Cover image (optional)", "help": "Empty = the video's own thumbnail (loaded from YouTube)." },
+        { "name": "video_title", "type": "text", "label": "Video title (for screen readers)", "max": 120 },
+        { "name": "cta", "type": "cta", "label": "Button", "variants": ["v2"], "default": { "label": "", "type": "whatsapp", "value": "" } }
+    ]
+}

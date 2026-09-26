@@ -1,0 +1,6 @@
+{% if info.whatsapp %}
+<a class="btn btn-primary news-btn" href="{{ info.whatsapp.href }}?text={{ c.message|url_encode }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}<span>{{ c.button ?: 'Join on WhatsApp' }}</span></a>
+{% elseif s.preview %}
+<p class="empty-hint">{{ icon('info-circle') }} Add a WhatsApp number in Business info for the join button.</p>
+{% endif %}
+{% if c.note %}<p class="news-note">{{ icon('shield-lock') }} {{ c.note }}</p>{% endif %}

@@ -1,0 +1,14 @@
+{# Area chips + optional search (script.js). Expects c, s. #}
+{% set areas = c.areas|replace({',': "\n"})|split("\n")|map(a => a|trim)|filter(a => a) %}
+{% if c.show_search and areas|length > 5 %}
+<div class="area-search">
+    <label class="sr-only" for="area-q-{{ s.id }}">Check your area</label>
+    {{ icon('search') }}
+    <input id="area-q-{{ s.id }}" type="search" placeholder="Type your area…" autocomplete="off" data-area-search>
+</div>
+<p class="area-result" data-area-result aria-live="polite" hidden></p>
+{% endif %}
+<ul class="area-chips" data-area-list>
+    {% for a in areas %}<li>{{ icon('check2') }}{{ a }}</li>{% endfor %}
+</ul>
+{% if c.not_listed %}<p class="area-note">{{ c.not_listed }}</p>{% endif %}

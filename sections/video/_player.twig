@@ -1,0 +1,14 @@
+{# Click-to-play facade: the poster is a normal image; the iframe is created by site.js on click. #}
+{% set v = video(c.video_url) %}
+{% if v %}
+<button type="button" class="video-facade" data-embed-src="{{ v.embed }}" data-embed-title="{{ c.video_title ?: c.heading }}" data-embed-allow="autoplay; encrypted-media; picture-in-picture; fullscreen" aria-label="Play video: {{ c.video_title ?: c.heading }}">
+    {% if c.poster %}
+        {{ image(c.poster, {alt: '', class: 'video-poster', sizes: sizes}) }}
+    {% elseif v.thumb %}
+        <img class="video-poster" src="{{ v.thumb }}" alt="" width="480" height="360" loading="lazy" decoding="async">
+    {% endif %}
+    <span class="video-play" aria-hidden="true">{{ icon('play-fill') }}</span>
+</button>
+{% elseif s.preview %}
+<p class="empty-hint">{{ icon('info-circle') }} Paste a YouTube or Vimeo link.</p>
+{% endif %}

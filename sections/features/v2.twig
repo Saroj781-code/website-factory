@@ -1,0 +1,23 @@
+<div class="container feature-split{{ c.image ? '' : ' feature-split--text' }}">
+    {% if c.image %}
+    <div class="feature-photo">
+        {{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '(min-width: 900px) 45vw, 100vw'}) }}
+    </div>
+    {% endif %}
+    <div>
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+        {% if not c.items %}{% include '@sections/_shared/empty.twig' with {message: 'Add a few features.'} %}{% endif %}
+        <ul class="feature-list">
+            {% for f in c.items %}
+            <li>
+                {% if f.icon %}<span class="feature-dot">{{ icon(f.icon) }}</span>{% endif %}
+                <div>
+                    <h3>{{ f.title }}</h3>
+                    {% if f.text %}<p>{{ f.text }}</p>{% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+    </div>
+</div>

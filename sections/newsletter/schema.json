@@ -1,0 +1,17 @@
+{
+    "label": "Newsletter / offers list",
+    "description": "Invite visitors to get offers and updates. For now it opens WhatsApp with a ready message (email sign-up arrives with leads in Phase 6).",
+    "variants": {
+        "v1": "Centred band",
+        "v2": "Card with photo"
+    },
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Stay in touch" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Get offers before anyone else" },
+        { "name": "text", "type": "textarea", "label": "Text", "max": 300, "default": "Join our WhatsApp list for monthly offers and festive packages. No spam — one message a month." },
+        { "name": "button", "type": "text", "label": "Button text", "max": 40, "default": "Join on WhatsApp" },
+        { "name": "message", "type": "text", "label": "Ready message sent on WhatsApp", "max": 200, "default": "Hi {business}, please add me to your offers list." },
+        { "name": "note", "type": "text", "label": "Small print", "max": 120, "default": "Reply STOP anytime to leave." },
+        { "name": "image", "type": "image", "label": "Photo", "variants": ["v2"] }
+    ]
+}

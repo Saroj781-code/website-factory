@@ -42,6 +42,7 @@
 .s-contact--v2 .contact-card span { color: var(--muted); overflow-wrap: anywhere; }
 .s-contact--v2 .contact-extra { display: grid; gap: var(--gap); margin-top: var(--gap); }
 .s-contact--v2 .contact-extra .contact-hours { background: var(--bg); }
+.s-contact--v2 .contact-map .facade { min-height: 340px; }
 .s-contact--v2 .contact-map iframe {
     display: block;
     width: 100%;

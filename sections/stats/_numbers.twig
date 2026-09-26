@@ -1,0 +1,9 @@
+{# Final values are in the HTML (no JS = correct numbers); script.js counts up to them. #}
+<dl class="stat-list stat-list--{{ c.items|length }}">
+    {% for st in c.items %}
+    <div class="stat">
+        <dt class="stat-label">{{ st.label }}</dt>
+        <dd class="stat-value">{{ st.prefix }}<span data-count="{{ st.value|replace({',': ''}) }}">{{ st.value }}</span>{{ st.suffix }}</dd>
+    </div>
+    {% endfor %}
+</dl>

@@ -12,7 +12,7 @@
         </div>
         {% if info.map_embed %}
         <div class="footer-map">
-            <iframe src="{{ info.map_embed }}" title="Map to {{ info.business }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            {% include '@sections/_shared/map_facade.twig' %}
             {% if info.map_link %}<a class="footer-directions" href="{{ info.map_link }}" target="_blank" rel="noopener">{{ icon('signpost-split') }} Get directions</a>{% endif %}
         </div>
         {% endif %}

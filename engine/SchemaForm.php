@@ -260,6 +260,19 @@ final class SchemaForm
                 }
                 return $items;
 
+            case 'html':
+                $raw = is_string($raw) ? trim($raw) : '';
+                $max = (int) ($f['max'] ?? 20000);
+                if (strlen($raw) > $max) {
+                    $errors[$path] = "{$label} is too long (max " . number_format($max) . ' characters).';
+                    return '';
+                }
+                $value = $raw === '' ? '' : Sanitizer::customHtml($raw);
+                if ($required && $value === '') {
+                    $errors[$path] = "{$label} is required.";
+                }
+                return $value;
+
             case 'items':
                 $raw = is_array($raw) ? $raw : [];
                 $value = ItemPresenter::normalizeConfig($raw);
@@ -394,6 +407,8 @@ final class SchemaForm
             'date'     => '<input type="date" class="form-control' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '">',
             'cta'      => $this->ctaControl($id, $name, $path, $value, $errors),
             'items'    => $this->itemsControl($f, $id, $name, $path, $value, $errors),
+            'html'     => '<textarea class="form-control font-monospace small' . $invalid . '"' . $attrs . ' rows="' . (int) ($f['rows'] ?? 12) . '" spellcheck="false">' . self::h($value) . '</textarea>'
+                . '<div class="form-text">Cleaned on save: no scripts or forms; iframes only from YouTube and Google Maps.</div>',
             'repeater' => $this->repeaterControl($f, $value, $name, $path, $errors, $variant),
             default    => '',
         };

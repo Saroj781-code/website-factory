@@ -30,6 +30,8 @@ final class TwigExtension extends AbstractExtension
             new TwigFunction('image', [$this, 'image']),
             // {{ image_url(img, 1600) }} → URL of the largest variant up to that width (lightbox, backgrounds).
             new TwigFunction('image_url', [$this, 'imageUrl']),
+            // {% set v = video(c.video_url) %} → {provider, id, embed, thumb} or null
+            new TwigFunction('video', [UrlRules::class, 'video']),
         ];
     }
 
@@ -72,9 +74,9 @@ final class TwigExtension extends AbstractExtension
             $attrs['height'] = $img->height;
         }
         if (!empty($opts['eager'])) {
-            $attrs['fetchpriority'] = 'high';
-        } else {
-            $attrs['loading'] = 'lazy';
+            $attrs['fetchpriority'] = 'high'; // above the fold: load first
+        } elseif (($opts['loading'] ?? '') !== 'eager') {
+            $attrs['loading'] = 'lazy'; // {loading: 'eager'} = normal loading, no priority boost
         }
         $attrs['decoding'] = 'async';
         $html = '<img';

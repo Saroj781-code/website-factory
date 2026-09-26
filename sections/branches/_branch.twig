@@ -1,0 +1,16 @@
+{# One branch. Expects b (Renderer branch view), c. #}
+<div class="branch-info">
+    <h3 class="branch-name">{{ icon('shop') }} {{ b.name }}</h3>
+    {% if b.address %}<p class="branch-line">{{ icon('geo-alt') }}<span>{{ b.address }}</span></p>{% endif %}
+    {% if b.hours %}<p class="branch-line">{{ icon('clock') }}<span>{{ b.hours }}</span></p>{% endif %}
+    <div class="branch-actions">
+        {% if b.phone %}<a class="btn btn-sm btn-primary" href="{{ b.phone.href }}">{{ icon('telephone') }}<span>{{ b.phone.display }}</span></a>{% endif %}
+        {% if b.map_link %}<a class="btn btn-sm btn-outline" href="{{ b.map_link }}" target="_blank" rel="noopener">{{ icon('signpost-split') }}<span>Directions</span></a>{% endif %}
+    </div>
+</div>
+{% if c.show_maps and b.map_embed %}
+<button type="button" class="facade branch-map" data-embed-src="{{ b.map_embed }}" data-embed-title="Map: {{ b.name }}">
+    <span class="facade-pattern" aria-hidden="true"></span>
+    <span class="facade-body">{{ icon('geo-alt-fill') }}<span class="btn btn-primary btn-sm">Show map</span></span>
+</button>
+{% endif %}

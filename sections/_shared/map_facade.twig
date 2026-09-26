@@ -1,0 +1,5 @@
+{# Click-to-load Google map for any template (site.js swaps in the iframe on click). Expects info. #}
+<button type="button" class="facade map-facade-mini" data-embed-src="{{ info.map_embed }}" data-embed-title="Map: {{ info.business }}">
+    <span class="facade-pattern" aria-hidden="true"></span>
+    <span class="facade-body">{{ icon('geo-alt-fill') }}<span class="btn btn-primary btn-sm">Show map</span><span class="facade-note">Loads Google Maps</span></span>
+</button>

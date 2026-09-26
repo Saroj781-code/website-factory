@@ -1,0 +1,13 @@
+{
+    "label": "Custom HTML",
+    "description": "Your own HTML block (cleaned on save: no scripts or forms; iframes only from YouTube and Google Maps).",
+    "variants": {
+        "v1": "Inside the page width",
+        "v2": "Full width"
+    },
+    "hide_if_empty": [],
+    "fields": [
+        { "name": "html", "type": "html", "label": "HTML", "max": 20000, "rows": 14, "default": "<h2>Your heading</h2>\n<p>Write or paste HTML here.</p>" },
+        { "name": "centered", "type": "toggle", "label": "Centre the content", "default": false }
+    ]
+}

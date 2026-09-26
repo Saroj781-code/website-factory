@@ -568,6 +568,7 @@ final class Renderer
             $out[$f['name']] = match ($f['type']) {
                 'text', 'textarea' => $ph->text((string) $value),
                 'richtext'         => new Markup($ph->html((string) $value), 'UTF-8'), // sanitized on save
+                'html'             => new Markup($ph->html((string) $value), 'UTF-8'), // Sanitizer::customHtml on save
                 'image'            => $this->image((string) $value),
                 'gallery'          => array_values(array_filter(array_map(fn ($v) => $this->image((string) $v), (array) $value))),
                 'cta'              => $this->cta($value, $ph, $info),

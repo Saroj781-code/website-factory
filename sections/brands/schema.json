@@ -1,0 +1,16 @@
+{
+    "label": "Brands",
+    "description": "Logos of brands you use, sell or work with — a neat strip or a slowly moving marquee.",
+    "variants": {
+        "v1": "Logo grid",
+        "v2": "Moving marquee"
+    },
+    "hide_if_empty": ["logos"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60 },
+        { "name": "heading", "type": "text", "label": "Heading", "max": 120, "default": "Brands we trust" },
+        { "name": "logos", "type": "gallery", "label": "Logos", "max_items": 24, "help": "Transparent PNG or SVG logos look best. The media alt text is used as the brand name." },
+        { "name": "grayscale", "type": "toggle", "label": "Show logos in grey (colour on hover)", "default": true },
+        { "name": "speed", "type": "select", "label": "Marquee speed", "options": { "slow": "Slow", "normal": "Normal", "fast": "Fast" }, "default": "normal", "variants": ["v2"] }
+    ]
+}

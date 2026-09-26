@@ -16,7 +16,7 @@
 .s-faq summary::-webkit-details-marker { display: none; }
 .s-faq summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: var(--radius-card); }
 .s-faq .faq-icon { position: relative; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: 50%; background: var(--primary-light); }
-.s-faq .faq-icon::before, .s-faq .faq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: .7rem; height: 2px; margin: -1px 0 0 -.35rem; background: var(--primary-dark); transition: transform .25s ease; }
+.s-faq .faq-icon::before, .s-faq .faq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: .7rem; height: 2px; margin: -1px 0 0 -.35rem; background: var(--primary); transition: transform .25s ease; }
 .s-faq .faq-icon::after { transform: rotate(90deg); }
 .s-faq .faq-item[open] .faq-icon::after { transform: rotate(0); }
 .s-faq .faq-answer { padding: 0 1.25rem 1.15rem; color: var(--text); }
@@ -24,7 +24,7 @@
 /* v2 — two columns with a help card */
 .s-faq--v2 .faq-split { display: grid; gap: 2.5rem; }
 .s-faq--v2 .faq-list { max-width: none; }
-.s-faq--v2 .faq-help { margin-top: 1.75rem; padding: 1.5rem; border-radius: var(--radius-card); background: var(--primary-50); }
+.s-faq--v2 .faq-help { margin-top: 1.75rem; padding: 1.5rem; border-radius: var(--radius-card); background: var(--tint); }
 .s-faq--v2 .faq-help > .bi { font-size: 1.75rem; color: var(--primary); }
 .s-faq--v2 .faq-help h3 { margin: .5rem 0 .35rem; font-size: 1.15rem; }
 .s-faq--v2 .faq-help p { margin: 0; color: var(--muted); }

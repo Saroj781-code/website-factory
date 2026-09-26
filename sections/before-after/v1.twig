@@ -1,0 +1,12 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not c.items %}{% include '@sections/_shared/empty.twig' with {message: 'Add a before and an after photo.'} %}{% endif %}
+    {% if c.items %}
+    <div class="ba-single">
+        {% include '@sections/before-after/_compare.twig' with {it: c.items|first, sizes: '(min-width: 900px) 860px, 100vw'} %}
+    </div>
+    {% endif %}
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta], center: true} %}
+</div>

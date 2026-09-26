@@ -29,6 +29,7 @@
 .footer-list li { display: flex; gap: .6rem; align-items: flex-start; }
 .footer-list .bi { margin-top: .2rem; opacity: .8; }
 .footer-hours li { justify-content: space-between; gap: 1.5rem; max-width: 280px; }
+.footer-hours li > span:last-child { text-align: right; }
 
 .social-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
 .social-links a {
@@ -77,6 +78,7 @@
 /* v3 — contact + map */
 .footer-map-grid { display: grid; gap: 2rem; }
 .footer-map iframe { display: block; width: 100%; height: 320px; border: 0; border-radius: var(--radius-image); }
+.footer-map .facade { min-height: 320px; }
 .footer-directions { display: inline-flex; align-items: center; gap: .4rem; margin-top: .75rem; font-weight: var(--weight-bold); }
 @media (min-width: 900px) {
     .footer-map-grid { grid-template-columns: 1fr 1.25fr; align-items: start; gap: 3rem; }

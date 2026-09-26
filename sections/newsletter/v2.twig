@@ -1,0 +1,11 @@
+<div class="container">
+    <div class="news-card{{ c.image ? '' : ' news-card--text' }}">
+        <div class="news-body">
+            {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+            <h2>{{ c.heading }}</h2>
+            {% if c.text %}<p class="lead">{{ c.text }}</p>{% endif %}
+            {% include '@sections/newsletter/_join.twig' %}
+        </div>
+        {% if c.image %}<div class="news-photo">{{ image(c.image, {alt: '', class: 'news-img', sizes: '(min-width: 900px) 40vw, 100vw'}) }}</div>{% endif %}
+    </div>
+</div>

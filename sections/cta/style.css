@@ -38,7 +38,7 @@
     display: grid;
     overflow: hidden;
     border-radius: var(--radius-card);
-    background: var(--primary-50);
+    background: var(--tint);
     border: 1px solid var(--border);
 }
 .s-cta--v2 .cta-photo { min-height: 220px; }

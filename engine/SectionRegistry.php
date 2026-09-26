@@ -12,7 +12,7 @@ namespace Engine;
  */
 final class SectionRegistry
 {
-    public const FIELD_TYPES = ['text', 'textarea', 'richtext', 'number', 'select', 'toggle', 'image', 'gallery', 'cta', 'repeater', 'color', 'date', 'heading', 'items'];
+    public const FIELD_TYPES = ['text', 'textarea', 'richtext', 'number', 'select', 'toggle', 'image', 'gallery', 'cta', 'repeater', 'color', 'date', 'heading', 'items', 'html'];
     public const CTA_TYPES = ['whatsapp' => 'WhatsApp', 'call' => 'Call', 'link' => 'Link', 'scroll' => 'Scroll to section'];
 
     private const NAME_PATTERN = '/^[a-z][a-z0-9_]*$/';

@@ -187,6 +187,16 @@ site + page + sections + Business info + theme
 - **Static copy for checks:** `php tools/render-static.php <site-id>` writes `cache/static/{slug}/` (pages + used files). Serve it like normal hosting (gzip, cache headers) with `php -S localhost:8099 -t cache/static/{slug} tools/static-server.php`, then run Lighthouse. This is the start of the Phase 5 exporter.
 - **Stock photos:** `stock/{business-type}/`, sources and licences in `stock/CREDITS.md` (Pexels License; no recognisable faces or brand logos).
 
+### Section library, part 2 (Phase 4C-2)
+
+- **New sections:** features (icon grid / photo + list), stats (count-up, final value always ends up on screen), before-after (drag compare; the real control is an `<input type=range>`), branches (from Business info → Branches, click-to-load map each), brands (logo grid / marquee that pauses on hover and stops for reduced motion), coverage areas (chips + "check your area" search + WhatsApp fallback), video (YouTube / Vimeo click-to-play facade, `youtube-nocookie`), instagram (posts you pick — no API or login), newsletter (WhatsApp "join" button until leads arrive in Phase 6), custom HTML.
+- **Custom HTML:** new SchemaForm field type `html`, cleaned on save by `Sanitizer::customHtml()` (HTMLPurifier): no scripts, event handlers, forms or `javascript:` links; limited inline styles; iframes only from YouTube and Google Maps (`Sanitizer::IFRAME_PATTERN`).
+- **Video links:** `UrlRules::video()` / Twig `video()` understands youtube.com/watch, youtu.be, /shorts, /embed and vimeo.com links.
+- **No third-party loads before a click:** the footer v3 map and the contact v2 map are now click-to-load too (`_shared/map_facade.twig`). No template contains an `<iframe>` any more.
+- **Dark-mode-safe tints:** `--tint`, `--tint-2`, `--tint-accent` (in `base.css`) mix the brand colour with the current background; use them instead of the fixed `--primary-50…` scale for soft backgrounds.
+- **Opening hours text:** a slot ("11:00 AM – 3:30 PM") never wraps inside; lines break only between slots (no-break spaces + a word joiner after the dash).
+- `image()` takes `loading: 'eager'` for images that must not be lazy (before/after pair) without a priority boost.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

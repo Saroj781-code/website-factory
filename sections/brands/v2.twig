@@ -1,0 +1,21 @@
+<div class="container">
+    {% if c.eyebrow or c.heading %}
+    <div class="section-head">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        {% if c.heading %}<h2>{{ c.heading }}</h2>{% endif %}
+    </div>
+    {% endif %}
+    {% if not c.logos %}{% include '@sections/_shared/empty.twig' with {message: 'Add brand logos.'} %}{% endif %}
+</div>
+{% if c.logos %}
+{# Two copies side by side scroll as one endless strip; the copy is hidden from screen readers. #}
+<div class="marquee marquee--{{ c.speed }}{{ c.grayscale ? ' is-gray' }}">
+    <div class="marquee-track">
+        {% for copy in [0, 1] %}
+        <ul class="marquee-list"{% if copy %} aria-hidden="true"{% endif %}>
+            {% for l in c.logos %}<li>{{ image(l, {class: 'logo-img', sizes: '160px'}) }}</li>{% endfor %}
+        </ul>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}

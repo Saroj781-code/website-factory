@@ -1,0 +1,12 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not c.items %}{% include '@sections/_shared/empty.twig' with {message: 'Add a before and an after photo.'} %}{% endif %}
+    <div class="ba-grid">
+        {% for it in c.items %}
+            {% include '@sections/before-after/_compare.twig' with {it: it, sizes: '(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw'} %}
+        {% endfor %}
+    </div>
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta], center: true} %}
+</div>

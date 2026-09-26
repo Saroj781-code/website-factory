@@ -9,8 +9,8 @@
     height: 100%;
     font-family: var(--font-heading);
     font-size: 2.25rem;
-    color: var(--primary-dark);
-    background: linear-gradient(135deg, var(--primary-100), var(--accent-100));
+    color: var(--primary);
+    background: linear-gradient(135deg, var(--tint-2), var(--tint-accent));
 }
 .s-team .team-img { width: 100%; height: 100%; object-fit: cover; }
 .s-team .team-cta { margin-top: .9rem; }

@@ -1,0 +1,8 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    <div class="video-wrap">
+        {% include '@sections/video/_player.twig' with {sizes: '(min-width: 1000px) 960px, 100vw'} %}
+    </div>
+</div>

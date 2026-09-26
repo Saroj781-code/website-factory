@@ -58,8 +58,12 @@ final class BusinessHours
             return 'Closed';
         }
         // Non-breaking spaces inside a slot: a line may only break between slots (after ", ").
-        return implode(', ', array_map(fn ($s) => self::time12($s[0]) . self::NBSP . '–' . self::NBSP . self::time12($s[1]), $day['slots']));
+        // A dash allows a break after it even before a no-break space, so a word joiner follows it.
+        return implode(', ', array_map(fn ($s) => self::time12($s[0]) . self::NBSP . '–' . self::WJ . self::NBSP . self::time12($s[1]), $day['slots']));
     }
+
+    /** Word joiner: invisible, forbids a line break on either side. */
+    public const WJ = "\u{2060}";
 
     /** No-break space: keeps "9:00 AM" and "9:00 AM – 1:00 PM" on one line. */
     public const NBSP = "\u{00A0}";

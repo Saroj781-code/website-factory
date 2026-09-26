@@ -1,0 +1,40 @@
+.s-video .video-wrap { width: 100%; max-width: 960px; margin-inline: auto; } /* width: the player has no content width of its own */
+.s-video .video-facade {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-image);
+    background: var(--overlay);
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+}
+.s-video .video-facade.is-loaded { cursor: auto; }
+.s-video .video-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease, filter .3s; }
+.s-video .video-facade:hover .video-poster { transform: scale(1.03); filter: brightness(.85); }
+.s-video .video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 4.75rem;
+    height: 4.75rem;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--primary-contrast);
+    font-size: 2.25rem;
+    box-shadow: 0 0 0 .6rem color-mix(in srgb, var(--primary) 30%, transparent), var(--shadow-lg);
+    transition: transform .25s ease;
+}
+.s-video .video-play .bi { margin-left: .2rem; }
+.s-video .video-facade:hover .video-play, .s-video .video-facade:focus-visible .video-play { transform: translate(-50%, -50%) scale(1.08); }
+.s-video .video-facade:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+/* v2 — side by side */
+.s-video--v2 .video-split { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 900px) { .s-video--v2 .video-split { grid-template-columns: 1fr 1.35fr; gap: 3.5rem; } }

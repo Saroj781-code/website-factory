@@ -1,0 +1,13 @@
+<div class="container area-split{{ info.map_embed ? '' : ' area-split--nomap' }}">
+    <div>
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+        {% include '@sections/coverage/_areas.twig' %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+    </div>
+    {% if info.map_embed %}
+    <button type="button" class="facade area-map" data-embed-src="{{ info.map_embed }}" data-embed-title="Map: {{ info.business }}">
+        <span class="facade-pattern" aria-hidden="true"></span>
+        <span class="facade-body">{{ icon('geo-alt-fill') }}<span class="btn btn-primary btn-sm">Show map</span><span class="facade-note">Loads Google Maps</span></span>
+    </button>
+    {% endif %}
+</div>
