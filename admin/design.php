@@ -30,7 +30,7 @@ $fonts = $compiler->fonts();
 
 /** Keep only what differs from the preset, so presets can evolve under unchanged sites. */
 $compact = function (array $theme) use ($compiler): array {
-    $r = $compiler->resolve($theme);
+    $r = $compiler->resolve($theme, ThemePresetRepository::layerFor($theme));
     $theme['choices'] = array_diff_assoc($theme['choices'], $r['preset_choices']);
     $theme['colors'] = array_diff_assoc($theme['colors'], $r['preset_colors']);
     return $theme;
@@ -38,7 +38,7 @@ $compact = function (array $theme) use ($compiler): array {
 
 /** Everything the UI needs about a theme besides the form values. */
 $describe = function (array $theme) use ($compiler, $compact, $saved, $site, $siteId): array {
-    $r = $compiler->resolve($theme);
+    $r = $compiler->resolve($theme, ThemePresetRepository::layerFor($theme));
     $changed = [];
     foreach ($r['choices'] as $k => $v) {
         if ($v !== $r['preset_choices'][$k]) $changed[] = "choices.{$k}";
@@ -90,6 +90,49 @@ if (is_post()) {
             SiteRepository::saveTheme($siteId, $compact($theme));
             unset($_SESSION['theme_draft'][$siteId]);
             json_response(['ok' => true, 'message' => 'Design saved.']);
+
+        case 'save_preset':
+            if (!ThemePresetRepository::available()) {
+                json_response(['ok' => false, 'error' => 'Run database/migrations/002_theme_presets.sql in phpMyAdmin first.'], 422);
+            }
+            $name = trim(preg_replace('/\s+/', ' ', input('preset_name')) ?? '');
+            if ($name === '' || mb_strlen($name) > 100) {
+                json_response(['ok' => false, 'error' => 'Give the preset a name (max 100 characters).'], 422);
+            }
+            [$theme, $errors] = $compiler->sanitize((array) ($_POST['theme'] ?? []));
+            if ($errors) {
+                json_response(['ok' => false, 'error' => 'Fix the invalid values first: ' . implode(' ', $errors)], 422);
+            }
+            // Flatten everything the current look depends on into one layer on top of its base preset.
+            $layer = ThemePresetRepository::layerFor($theme);
+            $r = $compiler->resolve($theme, $layer);
+            $stored = [
+                'choices'      => $r['choices'],
+                'colors'       => $r['colors'],
+                'overrides'    => array_merge($layer['theme']['overrides'] ?? [], $r['overrides']),
+                'custom_css'   => $r['custom_css'], // already includes a saved preset's own CSS
+                'custom_fonts' => $r['custom_fonts'],
+            ];
+            $layouts = Engine\LayoutRegistry::instance();
+            $siteSettings = SiteRepository::settings($site);
+            $variants = [
+                'header' => $layouts->variant('header', (string) ($siteSettings['header']['variant'] ?? ''), $r['header']),
+                'footer' => $layouts->variant('footer', (string) ($siteSettings['footer']['variant'] ?? ''), $r['footer']),
+            ];
+            $newId = ThemePresetRepository::create($name, $r['base_preset'], $stored, $variants, $siteId);
+            json_response(['ok' => true, 'message' => "Preset \"{$name}\" saved.", 'preset' => 'custom-' . $newId,
+                           'reload' => admin_url('design.php', ['site' => $siteId, 'draft' => 1])]);
+
+        case 'delete_preset':
+            $presetId = input_int('preset_id');
+            if (!ThemePresetRepository::find($presetId)) {
+                json_response(['ok' => false, 'error' => 'Preset not found.'], 404);
+            }
+            if ($used = ThemePresetRepository::usage($presetId)) {
+                json_response(['ok' => false, 'error' => "This preset is used by {$used} site(s). Switch them to another preset first."], 422);
+            }
+            ThemePresetRepository::delete($presetId);
+            json_response(['ok' => true, 'reload' => admin_url('design.php', ['site' => $siteId, 'draft' => 1])]);
 
         case 'logo_colors':
             try {
@@ -158,13 +201,37 @@ if (query('draft') === '1' && isset($_SESSION['theme_draft'][$siteId])) {
     unset($_SESSION['theme_draft'][$siteId]);
     $theme = $saved;
 }
-$resolved = $compiler->resolve($theme);
+$resolved = $compiler->resolve($theme, ThemePresetRepository::layerFor($theme));
 $state = $describe($theme);
 $presets = $compiler->presets();
 $presetViews = [];
 foreach ($presets as $id => $p) {
-    $presetViews[$id] = ['preset' => $p, 'tokens' => $compiler->resolve(['preset' => $id])['tokens']];
+    $presetViews[$id] = ['name' => $p['name'], 'description' => $p['description'], 'custom' => 0,
+                         'tokens' => $compiler->resolve(['preset' => $id])['tokens']];
 }
+$customViews = [];
+foreach (ThemePresetRepository::all() as $row) {
+    $cid = 'custom-' . $row['id'];
+    $layer = ThemePresetRepository::layerFor(['preset' => $cid]);
+    $customViews[$cid] = ['name' => $row['name'], 'description' => 'Saved preset, based on ' . ucfirst($row['base_preset']), 'custom' => (int) $row['id'],
+                          'tokens' => $compiler->resolve(['preset' => $cid], $layer)['tokens']];
+}
+
+/** Preset card: a mini page in the preset's real colours, radius and heading font. */
+$presetCard = function (string $id, array $view) use ($resolved, $fonts): string {
+    $t = $view['tokens'];
+    $style = sprintf(
+        "--p-bg: %s; --p-surface: %s; --p-heading: %s; --p-text: %s; --p-primary: %s; --p-contrast: %s; --p-accent: %s; --p-border: %s; --p-radius: %s; --p-btn-radius: %s; --p-font: '%s'",
+        $t['bg'], $t['surface'], $t['heading'], $t['muted'], $t['primary'], $t['primary-contrast'], $t['accent'], $t['border'], $t['radius-card'], $t['radius-button'], $fonts->name($t['font-heading'])
+    );
+    $delete = $view['custom']
+        ? '<span class="wf-preset-delete" role="button" tabindex="0" data-delete-preset="' . $view['custom'] . '" title="Delete this saved preset"><i class="bi bi-x-lg"></i></span>'
+        : '';
+    return '<div class="wf-preset-wrap"><button type="button" class="wf-preset' . ($id === $resolved['preset'] ? ' is-active' : '') . '" data-preset="' . e($id) . '" title="' . e($view['description']) . '" style="' . e($style) . '">'
+        . '<span class="wf-preset-canvas"><span class="wf-preset-card"><span class="wf-preset-aa">Aa</span><span class="wf-preset-line"></span><span class="wf-preset-btn">Button</span></span>'
+        . '<span class="wf-preset-dots"><i style="background: var(--p-primary)"></i><i style="background: var(--p-accent)"></i><i style="background: var(--p-heading)"></i></span></span>'
+        . '<span class="wf-preset-name">' . e($view['name']) . '</span></button>' . $delete . '</div>';
+};
 $fontOptions = $fonts->selectable();
 foreach ($resolved['custom_fonts'] as $cf) {
     $fontOptions[$cf['id']] = $cf['name'] . ' (custom)';
@@ -220,22 +287,21 @@ require __DIR__ . '/partials/site_tabs.php';
                         <div class="tab-pane fade show active" id="design-basic" role="tabpanel">
                             <h3 class="h6 d-flex align-items-center">Preset
                                 <span class="ms-2 small fw-normal text-secondary">Start here — everything below can be changed.</span></h3>
-                            <div class="wf-presets mb-4">
-                                <?php foreach ($presetViews as $id => ['preset' => $p, 'tokens' => $t]): ?>
-                                    <button type="button" class="wf-preset<?= $id === $resolved['base_preset'] ? ' is-active' : '' ?>" data-preset="<?= e($id) ?>" title="<?= e($p['description']) ?>"
-                                            style="--p-bg: <?= e($t['bg']) ?>; --p-surface: <?= e($t['surface']) ?>; --p-heading: <?= e($t['heading']) ?>; --p-text: <?= e($t['muted']) ?>; --p-primary: <?= e($t['primary']) ?>; --p-contrast: <?= e($t['primary-contrast']) ?>; --p-accent: <?= e($t['accent']) ?>; --p-border: <?= e($t['border']) ?>; --p-radius: <?= e($t['radius-card']) ?>; --p-btn-radius: <?= e($t['radius-button']) ?>; --p-font: '<?= e($fonts->name($t['font-heading'])) ?>'">
-                                        <span class="wf-preset-canvas">
-                                            <span class="wf-preset-card">
-                                                <span class="wf-preset-aa">Aa</span>
-                                                <span class="wf-preset-line"></span>
-                                                <span class="wf-preset-btn">Button</span>
-                                            </span>
-                                            <span class="wf-preset-dots"><i style="background: var(--p-primary)"></i><i style="background: var(--p-accent)"></i><i style="background: var(--p-heading)"></i></span>
-                                        </span>
-                                        <span class="wf-preset-name"><?= e($p['name']) ?></span>
-                                    </button>
-                                <?php endforeach; ?>
+                            <div class="wf-presets mb-3">
+                                <?php foreach ($presetViews as $id => $view): ?><?= $presetCard($id, $view) ?><?php endforeach; ?>
                             </div>
+                            <h3 class="h6 d-flex align-items-center">My presets
+                                <button type="button" class="btn btn-sm btn-outline-primary ms-auto" data-save-preset<?= ThemePresetRepository::available() ? '' : ' disabled' ?>><i class="bi bi-bookmark-plus"></i> Save current as preset</button></h3>
+                            <?php if (!ThemePresetRepository::available()): ?>
+                                <p class="small text-warning-emphasis">Run <code>database/migrations/002_theme_presets.sql</code> in phpMyAdmin to enable saved presets.</p>
+                            <?php elseif (!$customViews): ?>
+                                <p class="small text-secondary">No saved presets yet. Style this site, then "Save current as preset" to reuse the look on other sites.</p>
+                            <?php else: ?>
+                                <div class="wf-presets mb-3">
+                                    <?php foreach ($customViews as $id => $view): ?><?= $presetCard($id, $view) ?><?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                            <div class="mb-4"></div>
 
                             <h3 class="h6">Brand colors</h3>
                             <div class="row g-2 mb-2">
@@ -378,7 +444,7 @@ require __DIR__ . '/partials/site_tabs.php';
                                     </h4>
                                     <div id="adv-css" class="accordion-collapse collapse" data-bs-parent="#adv">
                                         <div class="accordion-body px-0">
-                                            <textarea class="form-control font-monospace small" name="theme[custom_css]" rows="8" spellcheck="false" placeholder=".s-hero h1 { letter-spacing: -.03em; }"><?= e($resolved['custom_css']) ?></textarea>
+                                            <textarea class="form-control font-monospace small" name="theme[custom_css]" rows="8" spellcheck="false" placeholder=".s-hero h1 { letter-spacing: -.03em; }"><?= e($resolved['theme']['custom_css']) /* this site's CSS only; a saved preset's CSS is added on render */ ?></textarea>
                                             <div class="form-text">Use theme variables like <code>var(--primary)</code>. &lt;script&gt;, @import and javascript: are removed.</div>
                                         </div>
                                     </div>
@@ -437,6 +503,29 @@ require __DIR__ . '/partials/site_tabs.php';
                 <button type="button" class="btn btn-primary" data-preset-keep="1">Keep overrides</button>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- Save as preset -->
+<div class="modal fade" id="savePresetModal" tabindex="-1" aria-labelledby="savePresetTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" data-save-preset-form onsubmit="return false">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="savePresetTitle">Save as preset</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="preset-name">Preset name</label>
+                <input class="form-control" id="preset-name" maxlength="100" placeholder="e.g. Cafe warm gold" required>
+                <p class="form-text mb-0">Saves the current colours, fonts, styles, custom CSS and this site's header/footer variants.
+                    It will appear under "My presets" in every site's Design tab and in the New site form.</p>
+                <div class="text-danger small mt-2" data-save-preset-error></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-bookmark-plus"></i> Save preset</button>
+            </div>
+        </form>
     </div>
 </div>
 

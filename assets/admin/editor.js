@@ -170,12 +170,15 @@
 
     listWrap.addEventListener('click', function (ev) {
         var open = ev.target.closest('[data-open]');
+        var openStyle = ev.target.closest('[data-open-style]');
         var vis = ev.target.closest('[data-visibility]');
         var dup = ev.target.closest('[data-duplicate]');
         var del = ev.target.closest('[data-delete]');
 
         if (open) {
             openSection(parseInt(open.dataset.open, 10));
+        } else if (openStyle) {
+            openSection(parseInt(openStyle.dataset.openStyle, 10), 'style');
         } else if (vis) {
             update(itemId(vis), 'visibility', vis.dataset.visibility);
         } else if (dup) {
@@ -234,15 +237,25 @@
         panel.innerHTML = html;
         dirty = false;
         panel.querySelectorAll('[data-rte]').forEach(initRichtext);
+        if (window.wfApplyShowIf) window.wfApplyShowIf(panel);
     }
 
-    function openSection(id) {
-        if (id === activeId && panel.querySelector('[data-section-form]')) return;
+    function showTab(which) {
+        var btn = panel.querySelector('[data-bs-target^="#sec-' + which + '-"]');
+        if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
+    }
+
+    function openSection(id, tab) {
+        if (id === activeId && panel.querySelector('[data-section-form]')) {
+            if (tab) showTab(tab);
+            return;
+        }
         if (dirty && !window.confirm('You have unsaved changes in the open section. Discard them?')) return;
         get({action: 'form', section: id}).then(function (res) {
             activeId = id;
             markActive();
             showForm(res.html);
+            if (tab) showTab(tab);
             panel.closest('.wf-form-card').scrollIntoView({behavior: 'smooth', block: 'start'});
             reloadPreview(id);
         }).catch(fail);

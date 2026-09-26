@@ -32,6 +32,7 @@ require __DIR__ . '/ClientRepository.php';
 require __DIR__ . '/SiteRepository.php';
 require __DIR__ . '/PageRepository.php';
 require __DIR__ . '/SectionRepository.php';
+require __DIR__ . '/ThemePresetRepository.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

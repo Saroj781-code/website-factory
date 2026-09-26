@@ -264,6 +264,44 @@
         });
     });
 
+    // Save as preset / delete a saved preset.
+    var savePresetEl = document.getElementById('savePresetModal');
+    var saveBtn = root.querySelector('[data-save-preset]');
+    if (saveBtn && savePresetEl) {
+        saveBtn.addEventListener('click', function () {
+            savePresetEl.querySelector('[data-save-preset-error]').textContent = '';
+            bootstrap.Modal.getOrCreateInstance(savePresetEl).show();
+            setTimeout(function () { savePresetEl.querySelector('#preset-name').focus(); }, 300);
+        });
+        savePresetEl.querySelector('[data-save-preset-form]').addEventListener('submit', function () {
+            var fd = formData('save_preset');
+            fd.append('preset_name', savePresetEl.querySelector('#preset-name').value);
+            post(fd).then(function (res) {
+                if (!res.ok) throw new Error(res.error);
+                // Keep the current (unsaved) design: the draft stays in the session and the page reloads into it.
+                dirty = false;
+                location.href = res.reload;
+            }).catch(function (err) {
+                savePresetEl.querySelector('[data-save-preset-error]').textContent = err.message;
+            });
+        });
+    }
+    root.querySelectorAll('[data-delete-preset]').forEach(function (el) {
+        el.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var name = el.parentElement.querySelector('.wf-preset-name').textContent;
+            if (!window.confirm('Delete the saved preset "' + name + '"? Sites using it must be switched first.')) return;
+            var fd = new FormData();
+            fd.append('action', 'delete_preset');
+            fd.append('preset_id', el.dataset.deletePreset);
+            post(fd).then(function (res) {
+                if (!res.ok) throw new Error(res.error);
+                dirty = false;
+                location.href = res.reload;
+            }).catch(function (err) { toast(err.message, 'danger'); });
+        });
+    });
+
     // Logo colours.
     var swatches = root.querySelector('[data-logo-swatches]');
     var logoStatus = root.querySelector('[data-logo-status]');

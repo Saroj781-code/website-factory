@@ -55,12 +55,8 @@
                     <div class="dropdown">
                         <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions"><i class="bi bi-three-dots-vertical"></i></button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><h6 class="dropdown-header">Visible on</h6></li>
-                            <?php foreach (SectionRepository::VISIBILITY as $key => $label): ?>
-                                <li><button type="button" class="dropdown-item<?= $s['visibility'] === $key ? ' active' : '' ?>" data-visibility="<?= e($key) ?>"><?= e($label) ?></button></li>
-                            <?php endforeach; ?>
-                            <li><hr class="dropdown-divider"></li>
                             <?php if ($installed): ?>
+                                <li><button type="button" class="dropdown-item" data-open-style="<?= $id ?>"><i class="bi bi-brush me-1"></i> Style…</button></li>
                                 <li><button type="button" class="dropdown-item" data-duplicate><i class="bi bi-copy me-1"></i> Duplicate</button></li>
                             <?php endif; ?>
                             <li><button type="button" class="dropdown-item text-danger" data-delete data-name="<?= e($def['label'] ?? $s['type']) ?>"><i class="bi bi-trash me-1"></i> Delete</button></li>

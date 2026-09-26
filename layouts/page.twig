@@ -16,6 +16,7 @@
     <style id="wf-theme">{{ theme_css }}</style>
     <style id="wf-base">{{ css }}</style>
     <style id="wf-preset">{{ preset_css }}</style>
+    <style id="wf-sections">{{ sections_css }}</style>
     <style id="wf-custom">{{ custom_css }}</style>
 </head>
 <body class="page-{{ page.slug }} {{ body_classes }}{{ e.bottom_bar_items ? ' has-bottom-bar' : '' }}">
@@ -31,7 +32,9 @@
         {% if mode == 'preview' %}<!-- section {{ s.id }}: "{{ s.type }}/{{ s.variant }}" is not installed — skipped -->{% endif %}
     {% else %}
     <section id="{{ s.anchor }}" class="{{ s.classes }}" data-section-id="{{ s.id }}">
+        {{ s.divider_top }}
         {% include s.template with {c: s.c, info: info, site: site, s: s} only %}
+        {{ s.divider_bottom }}
     </section>
     {% endif %}
 {% else %}

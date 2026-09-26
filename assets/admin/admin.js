@@ -222,7 +222,27 @@
         });
     };
 
+    // SchemaForm "show_if": {"bg_type": ["color", "pattern"]} shows a field only for those values
+    // of a sibling field in the same form. Hidden fields keep their values.
+    window.wfApplyShowIf = function (scope) {
+        (scope || document).querySelectorAll('[data-show-if]').forEach(function (wrap) {
+            var rules = JSON.parse(wrap.dataset.showIf);
+            var form = wrap.closest('form') || document;
+            // "style[bg_color]" → "style"; "header[settings][x]" → "header[settings]"
+            var prefix = (wrap.querySelector('[name]') || {name: ''}).name.replace(/\[[^\[\]]*\]$/, '');
+            var visible = Object.keys(rules).every(function (field) {
+                var input = form.querySelector('[name="' + prefix + '[' + field + ']"]');
+                return input && rules[field].indexOf(input.value) !== -1;
+            });
+            wrap.classList.toggle('d-none', !visible);
+        });
+    };
+    document.addEventListener('change', function (ev) {
+        if (ev.target.closest('form')) window.wfApplyShowIf(ev.target.closest('form'));
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
+        window.wfApplyShowIf(document);
         initConfirm();
         initSlug();
         initAutosubmit();

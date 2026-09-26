@@ -47,7 +47,14 @@ a { color: var(--link); text-underline-offset: .15em; }
 .layout-boxed .page { max-width: var(--boxed-width); margin: 0 auto; box-shadow: var(--shadow-lg); }
 
 .container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
-.s { padding-block: var(--space-section); position: relative; }
+.s { padding-block: var(--space-section); position: relative; --s-bg: var(--bg); }
+
+/* Shape dividers (Section Style tab): the shape has the section's own colour and
+   reaches into the neighbouring section, so edges join without a seam. */
+.s-divider { position: absolute; left: 0; right: 0; z-index: 2; height: clamp(28px, 5vw, 72px); line-height: 0; pointer-events: none; }
+.s-divider svg { display: block; width: 100%; height: 100%; }
+.s-divider--top { bottom: calc(100% - 1px); color: var(--s-divider-top, var(--s-bg)); }
+.s-divider--bottom { top: calc(100% - 1px); color: var(--s-divider-bottom, var(--s-bg)); transform: scaleY(-1); }
 
 .eyebrow {
     display: inline-block;

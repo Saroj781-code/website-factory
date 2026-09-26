@@ -35,9 +35,10 @@ $renderList = function (int $activeId = 0) use ($pageId, $registry): string {
     return (string) ob_get_clean();
 };
 
-/** Schema form of one section as HTML. */
-$renderForm = function (array $section, array $content, array $errors = []) use ($registry, $form): string {
+/** Content + Style form of one section as HTML. $style null = the stored style. */
+$renderForm = function (array $section, array $content, array $errors = [], ?array $style = null) use ($registry, $form): string {
     $definition = $registry->get($section['type']);
+    $style ??= $form->normalize(Engine\SectionStyle::fields(), SectionRepository::style($section));
     ob_start();
     require __DIR__ . '/partials/section_form.php';
     return (string) ob_get_clean();
@@ -87,14 +88,32 @@ if (is_post()) {
                 json_response(['ok' => false, 'error' => 'This section type is not installed.'], 422);
             }
             [$content, $errors] = $form->clean($definition['fields'], $_POST['content'] ?? []);
+
+            // Style tab: style_json + visibility + scoped custom CSS.
+            [$style, $styleErrors] = $form->clean(Engine\SectionStyle::fields(), $_POST['style'] ?? []);
+            $styleErrors += Engine\SectionStyle::validate($style);
+            foreach ($styleErrors as $path => $message) {
+                $errors["style.{$path}"] = $message;
+            }
+            $visibility = input('visibility', 'all');
+            if (!array_key_exists($visibility, SectionRepository::VISIBILITY)) {
+                $visibility = 'all';
+            }
+            $rawCss = is_string($_POST['custom_css'] ?? null) ? $_POST['custom_css'] : '';
+            if (strlen($rawCss) > Engine\CssSanitizer::MAX_LENGTH) {
+                $errors['custom_css'] = 'Custom CSS is too long (max 20,000 characters).';
+            }
+            $customCss = Engine\CssSanitizer::clean($rawCss);
+
             if ($errors) {
+                $posted = ['visibility' => $visibility, 'custom_css' => $rawCss] + $section;
                 json_response([
                     'ok'        => false,
                     'error'     => 'Please fix the highlighted fields.',
-                    'form_html' => $renderForm($section, $content, $errors),
+                    'form_html' => $renderForm($posted, $content, $errors, $style),
                 ], 422);
             }
-            SectionRepository::saveContent($id, $content);
+            SectionRepository::saveAll($id, $content, $style, $visibility, $customCss);
             json_response(['ok' => true, 'list_html' => $renderList($id), 'message' => 'Saved.']);
 
         case 'update':

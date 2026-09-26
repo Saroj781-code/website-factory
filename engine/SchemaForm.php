@@ -337,7 +337,9 @@ final class SchemaForm
             default    => '',
         };
 
-        $html = '<div class="mb-3 wf-field wf-field-' . $f['type'] . '" data-field="' . self::h($path) . '">';
+        $showIf = !empty($f['show_if']) && is_array($f['show_if'])
+            ? ' data-show-if="' . self::h(json_encode($f['show_if'])) . '"' : '';
+        $html = '<div class="mb-3 wf-field wf-field-' . $f['type'] . '" data-field="' . self::h($path) . '"' . $showIf . '>';
         if ($f['type'] !== 'toggle') {
             $html .= '<label class="form-label fw-semibold small" for="' . $id . '">' . $label . $hint . '</label>';
         }

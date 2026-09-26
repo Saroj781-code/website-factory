@@ -218,7 +218,7 @@ final class ThemeCompiler
 
         // The preset layer: a system preset, or a saved preset on top of its base preset.
         $baseId = $theme['preset'];
-        $layer = ['choices' => [], 'colors' => [], 'overrides' => []];
+        $layer = ['choices' => [], 'colors' => [], 'overrides' => [], 'custom_css' => ''];
         if (str_starts_with($baseId, 'custom-') && $customPreset !== null) {
             [$saved] = $this->sanitize($customPreset['theme'] ?? []);
             $baseId = (string) ($customPreset['base_preset'] ?? self::DEFAULT_PRESET);
@@ -243,8 +243,9 @@ final class ThemeCompiler
             'preset'         => $theme['preset'],
             'base_preset'    => $preset['id'],
             'preset_name'    => $customPreset['name'] ?? $preset['name'],
-            'header'         => $preset['header'] ?? 'v1',
-            'footer'         => $preset['footer'] ?? 'v1',
+            // A saved preset remembers the header/footer variants it was saved with.
+            'header'         => ($customPreset['header'] ?? '') ?: ($preset['header'] ?? 'v1'),
+            'footer'         => ($customPreset['footer'] ?? '') ?: ($preset['footer'] ?? 'v1'),
             'choices'        => $choices,
             'colors'         => $colors,
             'preset_choices' => $presetChoices,
@@ -254,7 +255,8 @@ final class ThemeCompiler
             'pristine'       => $pristine,
             'tokens'         => $tokens,
             'classes'        => $this->classes($tokens, $choices, $preset['id']),
-            'custom_css'     => $theme['custom_css'],
+            // Saved preset CSS first, then the site's own (theme.custom_css holds only the site's).
+            'custom_css'     => trim($layer['custom_css'] . "\n" . $theme['custom_css']),
             'custom_fonts'   => $theme['custom_fonts'],
             'theme'          => $theme,
         ];

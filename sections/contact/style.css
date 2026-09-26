@@ -23,7 +23,7 @@
 }
 
 /* v2 — info cards + map */
-.s-contact--v2 { background: var(--surface); }
+.s-contact--v2 { background: var(--surface); --s-bg: var(--surface); }
 .s-contact--v2 .contact-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

@@ -11,8 +11,8 @@
     min-height: min(80vh, 720px);
     display: grid;
     align-items: center;
-    overflow: hidden;
     background: var(--overlay);
+    --s-bg: var(--overlay);
     color: var(--on-overlay);
 }
 .s-hero--v2 .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

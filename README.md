@@ -94,6 +94,22 @@ site + page + sections + Business info + theme
 - **`layouts/site.js`:** the site runtime, inlined into every page (menu, sticky/shrink header, back-to-top, light/dark toggle, announcement, scroll reveal). Plain ES5, and nothing is hidden when JS is off.
 - **New SchemaForm field types:** `color`, `date`, and `heading` (a form subheading that holds no data).
 
+### Section Style tab & saved presets
+
+- **Section editor tabs:** every section now has **Content | Style**. The Style tab saves to three places:
+  - `sections.style_json`: background (colour, gradient, image + overlay, CSS pattern), padding, content width, alignment, top/bottom shape dividers (wave, curve, angle, zig-zag), heading/text/accent colours, menu label / hide from menu, and extra CSS classes.
+  - `sections.visibility`: which devices show the section (all / desktop / mobile).
+  - `sections.custom_css`: extra CSS for this section only.
+- **Scoping:** `Engine\SectionStyle` compiles the style to CSS scoped to `[data-section-id="N"]`, mostly as section-level variables (`--text`, `--primary` …). Custom CSS is scoped with `CssSanitizer::scope()`.
+- **Automatic contrast:** on a dark colour, gradient or image background, headings and text switch to a readable colour unless set by hand. Cards keep the theme's colours.
+- **Dividers:** each divider is filled with its own section's colour (`--s-bg` / `--s-divider-*`) and reaches into the neighbouring section, so edges join without a seam. The first section on a page never gets a top divider.
+- **Saved presets:** "Save current as preset" in the Design tab stores the resolved look in `theme_presets` (migration 002):
+  - what it stores: choices, colours, overrides, custom CSS and fonts, plus the site's header/footer variants
+  - how sites use it: they refer to it as `preset: "custom-N"`
+  - where it shows up: under "My presets" in every Design tab and in the New site form
+  - deleting: a preset can't be deleted while a site uses it
+- **SchemaForm `show_if`:** `"show_if": {"bg_type": ["gradient"]}` shows a field only for those values of a sibling field.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

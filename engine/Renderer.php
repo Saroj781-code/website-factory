@@ -93,6 +93,10 @@ final class Renderer
         $views = [];
         $usedTypes = [];
         $anchors = [];
+        $resolved = $this->theme->resolve($this->decode($site['theme_json'] ?? null), $customPreset);
+        $sectionsCss = '';
+        $styleFields = SectionStyle::fields();
+
         foreach ($sections as $row) {
             if (!(int) $row['is_enabled']) {
                 continue;
@@ -108,21 +112,31 @@ final class Renderer
             $stored = json_decode((string) ($row['content_json'] ?? ''), true);
             $content = $this->form->normalize($definition['fields'], is_array($stored) ? $stored : []);
 
+            // Section Style tab (style_json + custom_css), scoped to this section.
+            $style = $this->form->normalize($styleFields, $this->decode($row['style_json'] ?? null));
+            $isFirst = !array_filter($views, fn ($v) => !$v['missing']);
+            $compiled = SectionStyle::compile((int) $row['id'], $style, (string) ($row['custom_css'] ?? ''), $resolved['tokens'], $this->urls, $isFirst);
+            $sectionsCss .= $compiled['css'] !== '' ? $compiled['css'] . "\n" : '';
+
             // First section of a type gets the type as its id (#contact), later ones #contact-2 …
             $anchors[$type] = ($anchors[$type] ?? 0) + 1;
             $views[] = [
-                'missing'  => false,
-                'id'       => (int) $row['id'],
-                'anchor'   => $anchors[$type] === 1 ? $type : $type . '-' . $anchors[$type],
-                'type'     => $type,
-                'variant'  => $variant,
-                'template' => $this->registry->template($type, $variant),
-                'classes'  => trim("s s-{$type} s-{$type}--{$variant} " . match ((string) ($row['visibility'] ?? 'all')) {
+                'missing'        => false,
+                'id'             => (int) $row['id'],
+                'anchor'         => $anchors[$type] === 1 ? $type : $type . '-' . $anchors[$type],
+                'type'           => $type,
+                'variant'        => $variant,
+                'template'       => $this->registry->template($type, $variant),
+                'classes'        => trim(implode(' ', array_merge(["s s-{$type} s-{$type}--{$variant}", match ((string) ($row['visibility'] ?? 'all')) {
                     'desktop' => 'only-desktop',
                     'mobile'  => 'only-mobile',
                     default   => '',
-                }),
-                'c'        => $this->prepare($definition['fields'], $content, $placeholders, $infoView),
+                }], $compiled['classes']))),
+                'divider_top'    => new Markup($compiled['divider_top'], 'UTF-8'),
+                'divider_bottom' => new Markup($compiled['divider_bottom'], 'UTF-8'),
+                'menu_label'     => trim((string) $style['menu_label']),
+                'menu_hide'      => !empty($style['menu_hide']),
+                'c'              => $this->prepare($definition['fields'], $content, $placeholders, $infoView),
             ];
             $usedTypes[$type] = true;
         }
@@ -135,7 +149,6 @@ final class Renderer
         $layouts = $this->layouts ?? LayoutRegistry::instance();
         $css .= "\n/* header, footer, site elements */\n" . $layouts->css();
 
-        $resolved = $this->theme->resolve($this->decode($site['theme_json'] ?? null), $customPreset);
         $chrome = $this->chrome($layouts, $this->decode($site['settings_json'] ?? null), $resolved, $placeholders, $infoView, $views);
         $assets = $this->themeAssets(
             $resolved,
@@ -177,6 +190,7 @@ final class Renderer
             'custom_css'   => new Markup($assets['custom_css'], 'UTF-8'), // sanitized by CssSanitizer
             'body_classes' => $assets['classes'],
             'css'       => new Markup($css, 'UTF-8'),
+            'sections_css' => new Markup($sectionsCss, 'UTF-8'), // built from validated values + CssSanitizer
             'icons_css' => $this->urls->asset('assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css'),
             'year'      => date('Y'),
         ]);
@@ -317,10 +331,14 @@ final class Renderer
     {
         $items = [];
         foreach ($views as $v) {
-            if ($v['missing'] || $v['type'] === 'hero') {
+            if ($v['missing'] || $v['menu_hide'] || ($v['type'] === 'hero' && $v['menu_label'] === '')) {
                 continue;
             }
-            $items[] = ['title' => $this->registry->get($v['type'])['label'], 'url' => '#' . $v['anchor'], 'active' => false];
+            $items[] = [
+                'title'  => $v['menu_label'] !== '' ? $v['menu_label'] : $this->registry->get($v['type'])['label'],
+                'url'    => '#' . $v['anchor'],
+                'active' => false,
+            ];
         }
         return $items;
     }

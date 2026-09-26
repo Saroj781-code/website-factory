@@ -10,6 +10,18 @@ $action = query('action', 'list');
 $errors = [];
 $site = null;
 
+/** Design presets for the New site form: ['System' => [id => name], 'My presets' => [custom-N => name]]. */
+$designPresetOptions = function (): array {
+    $options = ['System' => [], 'My presets' => []];
+    foreach (Engine\ThemeCompiler::instance()->presets() as $id => $p) {
+        $options['System'][$id] = $p['name'];
+    }
+    foreach (ThemePresetRepository::all() as $row) {
+        $options['My presets']['custom-' . $row['id']] = $row['name'];
+    }
+    return $options;
+};
+
 if (is_post()) {
     csrf_verify();
     $id = input_int('id');
@@ -37,6 +49,13 @@ if (is_post()) {
         if ($existing) {
             $data['status'] = input('status');
             $rules['status'] = 'required|in:' . Options::keys(Options::SITE_STATUSES);
+        } else {
+            // New sites can start from a system or saved design preset.
+            $designPreset = input('design_preset');
+            $presetOptions = $designPresetOptions();
+            if (!isset($presetOptions['System'][$designPreset]) && !isset($presetOptions['My presets'][$designPreset])) {
+                $designPreset = Engine\ThemeCompiler::DEFAULT_PRESET;
+            }
         }
         $errors = Validator::validate($data, $rules, ['client_id' => 'Client', 'name' => 'Business name']);
 
@@ -60,6 +79,7 @@ if (is_post()) {
                 flash('success', 'Site updated.');
             } else {
                 ['id' => $id, 'slug' => $savedSlug] = SiteRepository::create($data);
+                SiteRepository::saveTheme($id, ['preset' => $designPreset]);
                 flash('success', 'Site created as Draft, with default pages for its website type.');
             }
             if ($savedSlug !== $requestedSlug) {
@@ -294,6 +314,18 @@ require __DIR__ . '/partials/header.php';
                             <?= select_options(Options::SITE_STATUSES, $site['status']) ?>
                         </select>
                         <?= field_error($errors, 'status') ?>
+                    </div>
+                <?php else: ?>
+                    <div class="col-md-6">
+                        <label class="form-label" for="design_preset">Design preset</label>
+                        <select class="form-select" id="design_preset" name="design_preset">
+                            <?php foreach ($designPresetOptions() as $group => $options): if (!$options) continue; ?>
+                                <optgroup label="<?= e($group) ?>">
+                                    <?= select_options($options, input('design_preset', Engine\ThemeCompiler::DEFAULT_PRESET)) ?>
+                                </optgroup>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="form-text">Can be changed any time in the Design tab.</div>
                     </div>
                 <?php endif; ?>
                 <div class="col-12">

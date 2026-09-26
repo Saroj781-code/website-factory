@@ -52,7 +52,7 @@ if (is_post()) {
 // ---------------------------------------------------------------------
 unset($_SESSION['settings_draft'][$siteId]); // always start from what is saved
 $settings = $saved;
-$resolved = ThemeCompiler::instance()->resolve(SiteRepository::theme($site));
+$resolved = ThemeCompiler::instance()->resolve(SiteRepository::theme($site), ThemePresetRepository::layerFor(SiteRepository::theme($site)));
 $presetDefaults = ['header' => $resolved['header'], 'footer' => $resolved['footer']];
 $pages = PageRepository::forSite($siteId);
 $previewUrl = admin_url('preview.php', ['site' => $siteId, 'page' => $pages[0]['slug'] ?? 'home', 'draft' => 1]);

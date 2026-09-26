@@ -50,6 +50,23 @@ final class SectionRepository
         DB::update('sections', ['content_json' => self::encode($content)], ['id' => $id]);
     }
 
+    /** Content tab + Style tab in one go. */
+    public static function saveAll(int $id, array $content, array $style, string $visibility, string $customCss): void
+    {
+        DB::update('sections', [
+            'content_json' => self::encode($content),
+            'style_json'   => self::encode($style),
+            'visibility'   => $visibility,
+            'custom_css'   => $customCss !== '' ? $customCss : null,
+        ], ['id' => $id]);
+    }
+
+    public static function style(array $section): array
+    {
+        $data = json_decode((string) ($section['style_json'] ?? ''), true);
+        return is_array($data) ? $data : [];
+    }
+
     /** @param array $data subset of variant, is_enabled, visibility */
     public static function update(int $id, array $data): void
     {
