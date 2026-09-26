@@ -1,0 +1,37 @@
+{% set rows = [] %}
+{% if c.source == 'library' %}
+    {% for it in c.library.items %}
+        {% set rows = rows|merge([{name: it.name, role: it.extra_text.role ?? '', qualification: it.extra_text.qualification ?? '', experience: it.extra_text.experience ?? '', bio: it.short, photo: it.image, cta: it.cta}]) %}
+    {% endfor %}
+{% else %}
+    {% for r in c.items %}
+        {% set rows = rows|merge([{name: r.name, role: r.role, qualification: r.qualification, experience: r.experience, bio: r.bio, photo: r.photo, cta: null}]) %}
+    {% endfor %}
+{% endif %}
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not rows %}{% include '@sections/_shared/empty.twig' with {message: 'No team members yet.'} %}{% endif %}
+    <div class="team-{{ s.variant == 'v2' ? 'list' : 'grid' }}">
+        {% for p in rows %}
+        <article class="team-card">
+            <div class="team-photo{{ p.photo ? '' : ' team-photo--initials' }}">
+                {% if p.photo %}
+                    {{ image(p.photo, {alt: p.name, class: 'team-img', sizes: s.variant == 'v2' ? '112px' : '(min-width: 1000px) 25vw, (min-width: 640px) 33vw, 50vw'}) }}
+                {% else %}
+                    <span class="team-initials" aria-hidden="true">{{ p.name|split(' ')|slice(0, 2)|map(w => w|first)|join|upper }}</span>
+                {% endif %}
+            </div>
+            <div class="team-body">
+                <h3 class="team-name">{{ p.name }}</h3>
+                {% if p.role %}<p class="team-role">{{ p.role }}</p>{% endif %}
+                {% if p.qualification %}<p class="team-qual">{{ icon('mortarboard') }} {{ p.qualification }}</p>{% endif %}
+                {% if p.experience %}<span class="chip chip-primary">{{ icon('award') }} {{ p.experience }}</span>{% endif %}
+                {% if p.bio %}<p class="team-bio">{{ p.bio }}</p>{% endif %}
+                {% if p.cta and p.cta.enabled %}<a class="btn btn-sm btn-outline team-cta" {{ cta_attrs(p.cta) }}>{{ icon(p.cta.icon) }}<span>{{ p.cta.label }}</span></a>{% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</div>

@@ -1,0 +1,12 @@
+<div class="container">
+    {% if not info.map_embed %}{% include '@sections/_shared/empty.twig' with {message: 'Add an address or Google Maps embed URL in Business info.'} %}{% endif %}
+    {% if info.map_embed %}
+    <div class="map-split">
+        <div class="map-info">
+            {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+            {% include '@sections/map/_card.twig' %}
+        </div>
+        {% include '@sections/map/_facade.twig' %}
+    </div>
+    {% endif %}
+</div>

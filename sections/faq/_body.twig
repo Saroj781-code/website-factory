@@ -1,0 +1,56 @@
+{# Both variants. Answers from the Content tab are sanitized HTML; typed answers are plain text. #}
+{% set rows = [] %}
+{% if c.source == 'library' %}
+    {% for it in c.library.items %}{% set rows = rows|merge([{q: it.name, html: it.long, text: it.long|striptags|trim}]) %}{% endfor %}
+{% else %}
+    {% for r in c.items %}{% set rows = rows|merge([{q: r.question, html: '', text: r.answer}]) %}{% endfor %}
+{% endif %}
+
+{% set list %}
+<div class="faq-list">
+    {% for r in rows %}
+    <details class="faq-item"{% if loop.first and c.open_first %} open{% endif %}>
+        <summary><span>{{ r.q }}</span><span class="faq-icon" aria-hidden="true"></span></summary>
+        <div class="faq-answer prose">{% if r.html|length %}{{ r.html }}{% else %}<p>{{ r.text|nl2br }}</p>{% endif %}</div>
+    </details>
+    {% endfor %}
+</div>
+{% endset %}
+
+<div class="container">
+    {% if s.variant == 'v2' %}
+    <div class="faq-split">
+        <div class="faq-aside">
+            {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+            {% if c.help_title or c.help_text %}
+            <div class="faq-help">
+                {{ icon('chat-dots') }}
+                {% if c.help_title %}<h3>{{ c.help_title }}</h3>{% endif %}
+                {% if c.help_text %}<p>{{ c.help_text }}</p>{% endif %}
+                {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+            </div>
+            {% endif %}
+        </div>
+        <div>
+            {% if not rows %}{% include '@sections/_shared/empty.twig' with {message: 'No questions yet.'} %}{% endif %}
+            {{ list }}
+        </div>
+    </div>
+    {% else %}
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not rows %}{% include '@sections/_shared/empty.twig' with {message: 'No questions yet.'} %}{% endif %}
+    {{ list }}
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta], center: true} %}
+    {% endif %}
+</div>
+
+{% if c.schema and rows %}
+{# JSON-LD: json_encode with HEX_TAG/AMP so no "<" or "&" can end the script block. #}
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    'mainEntity': rows|map(r => {'@type': 'Question', 'name': r.q, 'acceptedAnswer': {'@type': 'Answer', 'text': r.text}})
+}|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_UNESCAPED_SLASHES'))|raw }}</script>
+{% endif %}

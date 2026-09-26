@@ -55,7 +55,14 @@ final class Renderer
     {
         $fonts = $this->theme->fonts();
         $themeCss = $this->theme->css($resolved) . ($withAltScheme ? $this->theme->altCss($resolved) : '');
+        $t = $resolved['tokens'];
         return [
+            'font_preloads' => $fonts->preloads(
+                [$t['font-heading'], (int) $t['weight-heading']],
+                [$t['font-body'], (int) $t['weight-body']],
+                fn (string $path) => $this->urls->asset($path),
+                $resolved['custom_fonts']
+            ),
             'fonts_css'  => $fonts->css(
                 $this->theme->fontUses($resolved),
                 $scripts,
@@ -128,6 +135,22 @@ final class Renderer
             $style = $this->form->normalize($styleFields, $this->decode($row['style_json'] ?? null));
             $isFirst = !array_filter($views, fn ($v) => !$v['missing']);
             $compiled = SectionStyle::compile((int) $row['id'], $style, (string) ($row['custom_css'] ?? ''), $resolved['tokens'], fn (string $v) => $this->backgroundUrl($v), $isFirst);
+            $prepared = $this->prepare($definition['fields'], $content, $placeholders, $infoView);
+
+            // "expire": {"list": "offers", "date": "ends"} — drop entries whose end date has passed
+            // (India time). site.js repeats this in the browser for exported pages.
+            if (($exp = $definition['expire'] ?? null) && is_array($prepared[$exp['list']] ?? null)) {
+                $prepared[$exp['list']] = array_values(array_filter(
+                    $prepared[$exp['list']],
+                    fn ($o) => ($o[$exp['date']] ?? '') === '' || $o[$exp['date']] >= $infoView['date']
+                ));
+            }
+
+            // Sections fed by the Content tab ("hide_if_empty": ["library"]) are left out of the
+            // real site while that list is empty; the admin preview shows a hint instead.
+            if ($this->mode !== 'preview' && $this->isEmptyList($definition, $prepared, $infoView)) {
+                continue;
+            }
             $sectionsCss .= $compiled['css'] !== '' ? $compiled['css'] . "\n" : '';
 
             // First section of a type gets the type as its id (#contact), later ones #contact-2 …
@@ -149,13 +172,17 @@ final class Renderer
                 'first'          => $isFirst, // first visible section: its images load eagerly
                 'menu_label'     => trim((string) $style['menu_label']),
                 'menu_hide'      => !empty($style['menu_hide']),
-                'c'              => $this->prepare($definition['fields'], $content, $placeholders, $infoView),
+                'preview'        => $this->mode === 'preview',
+                'c'              => $prepared,
             ];
             $usedTypes[$type] = true;
         }
 
         $css = (string) @file_get_contents(APP_ROOT . '/layouts/base.css');
+        $sectionsJs = '';
         foreach (array_keys($usedTypes) as $type) {
+            $js = $this->registry->js($type);
+            $sectionsJs .= $js !== '' ? "\n/* section: {$type} */\n" . $js : '';
             $css .= "\n/* section: {$type} */\n" . $this->registry->css($type);
         }
 
@@ -163,6 +190,17 @@ final class Renderer
         $css .= "\n/* header, footer, site elements */\n" . $layouts->css();
 
         $chrome = $this->chrome($layouts, $this->decode($site['settings_json'] ?? null), $resolved, $placeholders, $infoView, $views);
+        // Exported pages carry only the CSS of the variants they use.
+        if ($this->mode !== 'preview') {
+            $keep = ['site-header' => [$chrome['header']['variant']], 'site-footer' => [$chrome['footer']['variant']]];
+            foreach ($views as $v) {
+                if (!$v['missing']) {
+                    $keep['s-' . $v['type']][] = $v['variant'];
+                }
+            }
+            $css = CssPrune::byVariants($css, $keep);
+        }
+
         $assets = $this->themeAssets(
             $resolved,
             FontLibrary::detectScripts(self::pageText($site, $info, $pages, $sections)),
@@ -179,7 +217,8 @@ final class Renderer
         $isHome = ($page['slug'] ?? '') === 'home';
         $title = (string) ($seo['title'] ?? '') ?: ($isHome ? $site['name'] . ($infoView['tagline'] !== '' ? ' — ' . $infoView['tagline'] : '') : $page['title'] . ' | ' . $site['name']);
 
-        return $this->twig->render('page.twig', [
+        TwigExtension::resetIcons();
+        $html = $this->twig->render('page.twig', [
             'mode'      => $this->mode,
             'site'      => ['id' => (int) $site['id'], 'name' => (string) $site['name'], 'slug' => (string) $site['slug']],
             'page'      => [
@@ -194,19 +233,23 @@ final class Renderer
             'e'         => $chrome['e'],
             'elements_template' => $chrome['elements_template'],
             'site_js'   => new Markup((string) @file_get_contents(APP_ROOT . '/layouts/site.js'), 'UTF-8'),
+            'sections_js' => new Markup($sectionsJs, 'UTF-8'), // script.js of the section types on this page (no "</script" allowed)
             'home_url'  => $this->urls->page(['slug' => 'home']),
             'info'      => $infoView,
             'sections'  => $views,
             'theme_css'    => new Markup($assets['theme_css'], 'UTF-8'),
             'fonts_css'    => new Markup($assets['fonts_css'], 'UTF-8'),
+            'font_preloads' => $assets['font_preloads'],
             'preset_css'   => new Markup($assets['preset_css'], 'UTF-8'),
             'custom_css'   => new Markup($assets['custom_css'], 'UTF-8'), // sanitized by CssSanitizer
             'body_classes' => $assets['classes'],
             'css'       => new Markup($css, 'UTF-8'),
             'sections_css' => new Markup($sectionsCss, 'UTF-8'), // built from validated values + CssSanitizer
-            'icons_css' => $this->urls->asset('assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css'),
             'year'      => date('Y'),
         ]);
+
+        // Every icon() used on the page, once, as <symbol>s at the top of <body>.
+        return str_replace('<!--wf-icon-sprite-->', TwigExtension::iconSprite(), $html);
     }
 
     private const SOCIAL = [
@@ -329,6 +372,32 @@ final class Renderer
                 'dark_toggle'      => !empty($e['dark_toggle']),
             ],
         ];
+    }
+
+    /**
+     * Nothing to show on the real site:
+     *  - "hide_if_empty": fields (an items list, or a repeater) with no entries. Items fields in
+     *    sections with a "source" select (manual / library) only count when the library is chosen.
+     *  - "requires_info": Business info values that are empty (e.g. no map / no opening hours).
+     */
+    private function isEmptyList(array $definition, array $c, array $info): bool
+    {
+        foreach ($definition['hide_if_empty'] ?? [] as $field) {
+            $value = $c[$field] ?? null;
+            if (is_array($value) && isset($value['items'])) {
+                if ($value['items'] === [] && (!isset($c['source']) || $c['source'] === 'library')) {
+                    return true;
+                }
+            } elseif ($value === [] && (!isset($c['source']) || $c['source'] !== 'library')) {
+                return true;
+            }
+        }
+        foreach ($definition['requires_info'] ?? [] as $key) {
+            if (empty($info[$key])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Menu of in-page anchors for single-page sites. */
@@ -477,6 +546,10 @@ final class Renderer
             'map_link'  => $query !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query) : '',
             'hours'     => $hours,
             'hours_week' => $week,
+            'hours_data' => json_encode(BusinessHours::compact($week)), // for the browser's "Open now" check
+            'open'      => BusinessHours::status($week, $holiday !== null),
+            'today'     => strtolower(BusinessHours::now()->format('D')),
+            'date'      => BusinessHours::now()->format('Y-m-d'), // India date, for offer end dates
             'holiday'   => $holiday,
             'social'    => $social,
             'branches'  => $branches,

@@ -1,0 +1,10 @@
+<div class="container">
+    <div class="cta-band">
+        <div class="cta-text">
+            {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+            <h2>{{ c.heading }}</h2>
+            {% if c.text %}<p>{{ c.text }}</p>{% endif %}
+        </div>
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+    </div>
+</div>

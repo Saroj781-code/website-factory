@@ -1,0 +1,23 @@
+{% set o = c.offers|first %}
+<div class="container">
+    {% if not o %}{% include '@sections/_shared/empty.twig' with {message: 'No running offers — add one, or check the last-day dates.'} %}{% endif %}
+    {% if o %}
+    <div class="offer-banner{{ o.image ? '' : ' offer-banner--text' }}" data-ends="{{ o.ends }}">
+        <div class="offer-banner-body">
+            {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+            {% if o.badge %}<span class="offer-big-badge">{{ o.badge }}</span>{% endif %}
+            <h2>{{ o.title }}</h2>
+            {% if o.text %}<p class="lead">{{ o.text }}</p>{% elseif c.intro %}<p class="lead">{{ c.intro }}</p>{% endif %}
+            {% if o.ends and c.show_countdown %}
+            <div class="countdown-boxes" data-countdown-boxes="{{ o.ends }}" aria-hidden="true">
+                <span><strong data-cd="d">–</strong>days</span><span><strong data-cd="h">–</strong>hrs</span><span><strong data-cd="m">–</strong>min</span><span><strong data-cd="s">–</strong>sec</span>
+            </div>
+            {% endif %}
+            {% include '@sections/offers/_bits.twig' with {big: true} %}
+        </div>
+        {% if o.image %}
+        <div class="offer-banner-photo">{{ image(o.image, {alt: '', class: 'offer-img', sizes: '(min-width: 900px) 45vw, 100vw'}) }}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>

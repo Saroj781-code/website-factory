@@ -28,6 +28,32 @@
             if (alt) root.removeAttribute('data-scheme'); else root.setAttribute('data-scheme', 'alt');
             store('localStorage', root.getAttribute('data-scheme-key'), alt ? 'base' : 'alt');
         }
+        // Click-to-load embeds (map, video): the iframe is created only when asked for.
+        var facade = t.closest('[data-embed-src]');
+        if (facade) {
+            var f = d.createElement('iframe');
+            f.src = facade.getAttribute('data-embed-src');
+            f.title = facade.getAttribute('data-embed-title') || '';
+            f.className = 'embed-frame';
+            f.setAttribute('allowfullscreen', '');
+            f.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+            if (facade.hasAttribute('data-embed-allow')) f.setAttribute('allow', facade.getAttribute('data-embed-allow'));
+            var box = d.createElement('div');
+            box.className = facade.className + ' is-loaded';
+            box.appendChild(f);
+            facade.parentNode.replaceChild(box, facade);
+            f.focus();
+            return;
+        }
+        // Copy a coupon code.
+        var copy = t.closest('[data-copy]');
+        if (copy && navigator.clipboard) {
+            navigator.clipboard.writeText(copy.getAttribute('data-copy')).then(function () {
+                var old = copy.innerHTML;
+                copy.textContent = 'Copied!';
+                setTimeout(function () { copy.innerHTML = old; }, 1600);
+            });
+        }
         if (t.closest('[data-announce-close]')) {
             var bar = t.closest('[data-announce]');
             bar.hidden = true;
@@ -44,7 +70,7 @@
         if (backTop) backTop.classList.toggle('is-visible', y > 600);
     }
     window.addEventListener('scroll', onScroll, {passive: true});
-    onScroll();
+    requestAnimationFrame(onScroll); // not synchronously: reading the scroll position here would force an early layout
 
     // Dates are judged in India time (Asia/Kolkata), not the visitor's timezone.
     function indiaToday() {
@@ -68,6 +94,77 @@
         if ((start && today < start) || (end && today > end) || read('sessionStorage', ann.getAttribute('data-announce-key'))) ann.hidden = true;
     }
 
+    // Offers: hide those whose end date has passed; hide the section when none are left.
+    [].forEach.call(d.querySelectorAll('[data-ends]'), function (el) {
+        if (el.getAttribute('data-ends') && today > el.getAttribute('data-ends')) {
+            var list = el.parentNode;
+            list.removeChild(el);
+            if (!list.querySelector('[data-ends]')) {
+                var sec = list.closest('section');
+                if (sec) sec.hidden = true;
+            }
+        }
+    });
+
+    // "Open now" badges and today's row in timetables, re-checked in India time so an exported
+    // (static) page never shows a stale status. Same rules as Engine\BusinessHours::status().
+    var statusEls = d.querySelectorAll('[data-open-status]');
+    var dayRows = d.querySelectorAll('[data-hours-day]');
+    if (statusEls.length || dayRows.length) {
+        var KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+        var NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        var now = (function () {
+            try {
+                var p = {};
+                new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Kolkata', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})
+                    .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+                return {day: KEYS.indexOf(p.weekday.toLowerCase().slice(0, 3)), time: p.hour + ':' + p.minute};
+            } catch (e) {
+                var t = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000);
+                return {day: (t.getDay() + 6) % 7, time: ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2)};
+            }
+        })();
+        var t12 = function (hm) {
+            var h = +hm.slice(0, 2);
+            return (h % 12 || 12) + ':' + hm.slice(3) + (h < 12 ? ' AM' : ' PM'); // no-break space, as on the server
+        };
+        [].forEach.call(dayRows, function (row) {
+            var isToday = row.getAttribute('data-hours-day') === KEYS[now.day];
+            row.classList.toggle('is-today', isToday);
+            var big = isToday && row.closest('section') && row.closest('section').querySelector('[data-today-hours]');
+            var time = row.querySelector('.week-time');
+            if (big && time) {
+                var parts = [].map.call(time.querySelectorAll('span'), function (s) { return s.textContent.trim(); });
+                big.textContent = parts.length ? parts.join('\n') : time.textContent.trim();
+            }
+        });
+        [].forEach.call(statusEls, function (el) {
+            var hours, state = 'closed', label = 'Closed now', i, j, slots;
+            try { hours = JSON.parse(el.getAttribute('data-hours')); } catch (e) { return; }
+            var until = el.getAttribute('data-holiday-until');
+            if (el.getAttribute('data-holiday') === '1' && (!until || today <= until)) {
+                state = 'holiday'; label = 'Closed today';
+            } else {
+                slots = hours[KEYS[now.day]] || [];
+                for (i = 0; i < slots.length; i++) {
+                    if (now.time >= slots[i][0] && now.time < slots[i][1]) { state = 'open'; label = 'Open now · closes at ' + t12(slots[i][1]); }
+                }
+                for (i = 0; state !== 'open' && i < 7; i++) {
+                    slots = hours[KEYS[(now.day + i) % 7]] || [];
+                    for (j = 0; j < slots.length; j++) {
+                        if (i > 0 || slots[j][0] > now.time) {
+                            label = 'Closed now · opens ' + (i === 0 ? '' : i === 1 ? 'tomorrow ' : NAMES[(now.day + i) % 7] + ' ') + 'at ' + t12(slots[j][0]);
+                            i = 7; break;
+                        }
+                    }
+                }
+            }
+            el.setAttribute('data-state', state);
+            var text = el.querySelector('[data-open-label]');
+            if (text) text.textContent = label;
+        });
+    }
+
     // Scroll reveal (skipped when animations are off or the visitor prefers reduced motion).
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!b.classList.contains('anim-off') && !reduced && 'IntersectionObserver' in window) {
@@ -79,6 +176,7 @@
             });
         }, {rootMargin: '0px 0px -6% 0px'});
         [].forEach.call(targets, function (el) {
+            if (el.closest('main > .s:first-child')) return; // above the fold: show at once (faster first paint)
             if (rich) {
                 var i = [].indexOf.call(el.parentNode.children, el);
                 el.style.transitionDelay = Math.min(i, 6) * 90 + 'ms';

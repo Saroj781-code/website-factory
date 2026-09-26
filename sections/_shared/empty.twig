@@ -1,0 +1,4 @@
+{# Admin preview only: shown when a Content-tab list has no items (the exported site hides the whole section). #}
+{% if s.preview %}
+<div class="container"><p class="empty-hint">{{ icon('info-circle') }} {{ message }}</p></div>
+{% endif %}

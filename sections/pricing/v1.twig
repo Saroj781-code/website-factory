@@ -1,0 +1,40 @@
+{% set plans = c.library.items %}
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not plans %}{% include '@sections/_shared/empty.twig' with {message: 'No plans yet — add them in the Content tab (Plans).'} %}{% endif %}
+    <div class="plan-grid plan-grid--{{ min(plans|length, 4) }}">
+        {% for p in plans %}
+        {% set hot = p.extra.highlighted ?? false %}
+        <article class="plan-card{{ hot ? ' is-popular' }}">
+            {% if hot and c.popular_label %}<span class="plan-flag">{{ icon('star-fill') }} {{ c.popular_label }}</span>{% endif %}
+            <h3 class="plan-name">{{ p.name }}</h3>
+            {% if p.short %}<p class="plan-short">{{ p.short }}</p>{% endif %}
+            {% if p.price_label %}
+            <p class="plan-price">
+                <strong>{{ p.price_label }}</strong>
+                {% set per = p.extra_text.validity ?? '' %}{% if per %}<span class="plan-per">{{ per }}</span>{% endif %}
+                {% if p.mrp_label %}<span class="plan-mrp"><s>{{ p.mrp_label }}</s> · save {{ p.discount_percent }}%</span>{% endif %}
+            </p>
+            {% endif %}
+            {% if (p.extra_text.speed ?? '') or (p.extra_text.data ?? '') %}
+            <ul class="plan-specs">
+                {% for key, ico in {speed: 'speedometer2', data: 'hdd-network'} %}
+                    {% set v = p.extra_text[key] ?? '' %}
+                    {% if v %}<li>{{ icon(ico) }}<span>{{ v }}</span></li>{% endif %}
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% set ott = (p.extra_text.ott ?? '')|split(',')|map(o => o|trim)|filter(o => o) %}
+            {% if ott %}<div class="plan-ott">{% for o in ott %}<span class="chip">{{ o }}</span>{% endfor %}</div>{% endif %}
+            {% if p.long|length %}<div class="plan-features prose">{{ p.long }}</div>{% endif %}
+            {% if p.cta.enabled %}
+            <a class="btn {{ hot ? 'btn-primary' : 'btn-outline' }} plan-btn" {{ cta_attrs(p.cta) }}>{{ icon(p.cta.icon) }}<span>{{ p.cta.label }}</span></a>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% if plans and c.note %}<p class="plan-note">{{ c.note }}</p>{% endif %}
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta], center: true} %}
+</div>

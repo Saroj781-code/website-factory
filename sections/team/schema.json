@@ -1,0 +1,34 @@
+{
+    "label": "Team",
+    "description": "Your people — photo cards (salon, restaurant) or a detailed list with qualifications (clinic). Typed here or from the Content tab.",
+    "variants": {
+        "v1": "Photo cards",
+        "v2": "List with qualifications"
+    },
+    "hide_if_empty": ["library", "items"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Our team" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Meet the people behind {business}" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        {
+            "name": "source", "type": "select", "label": "Team comes from", "default": "manual",
+            "options": { "manual": "Typed here (this section only)", "library": "Content tab (Team)" }
+        },
+        { "name": "library", "type": "items", "label": "Which people", "item_type": "team", "show_if": { "source": ["library"] } },
+        {
+            "name": "items", "type": "repeater", "label": "People", "item_label": "person", "max_items": 24, "show_if": { "source": ["manual"] },
+            "fields": [
+                { "name": "name", "type": "text", "label": "Name", "required": true, "max": 80 },
+                { "name": "role", "type": "text", "label": "Role", "max": 80, "placeholder": "Head Chef" },
+                { "name": "qualification", "type": "text", "label": "Qualification", "max": 120, "placeholder": "MBBS, MD" },
+                { "name": "experience", "type": "text", "label": "Experience", "max": 40, "placeholder": "12 years" },
+                { "name": "bio", "type": "textarea", "label": "Short bio", "max": 300, "rows": 2 },
+                { "name": "photo", "type": "image", "label": "Photo" }
+            ],
+            "default": [
+                { "name": "Rakesh Kumar", "role": "Head Chef", "qualification": "", "experience": "18 years", "bio": "Trained in Delhi's best dhabas; the man behind our dal makhani." },
+                { "name": "Sunita Das", "role": "Manager", "qualification": "", "experience": "9 years", "bio": "Makes sure every guest leaves happy." }
+            ]
+        }
+    ]
+}

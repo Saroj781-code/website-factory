@@ -1,0 +1,11 @@
+{# Mon–Sun rows; site.js marks today's row (India time). Expects info. #}
+<ul class="week-list">
+    {% for h in info.hours %}
+    <li class="week-row{{ h.closed ? ' is-closed' }}{{ h.key == info.today ? ' is-today' }}" data-hours-day="{{ h.key }}">
+        <span class="week-day">{{ h.day }}<span class="week-today">Today</span></span>
+        <span class="week-time">
+            {% if h.closed %}Closed{% elseif h.slots %}{% for sl in h.slots %}<span>{{ h.text|split(', ')[loop.index0] ?? '' }}</span>{% endfor %}{% else %}{{ h.text }}{% endif %}
+        </span>
+    </li>
+    {% endfor %}
+</ul>

@@ -1,0 +1,17 @@
+{
+    "label": "Timings",
+    "description": "Opening hours from Business info with a live “Open now” badge, today highlighted and holiday notice.",
+    "variants": {
+        "v1": "Week timetable",
+        "v2": "Today card + week list"
+    },
+    "requires_info": ["hours"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Timings" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "When to visit us" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        { "name": "show_status", "type": "toggle", "label": "Show “Open now / Closed” badge", "default": true },
+        { "name": "show_contact", "type": "toggle", "label": "Show call, WhatsApp and directions buttons", "default": true },
+        { "name": "note", "type": "text", "label": "Note", "max": 160, "default": "Kitchen closes 30 minutes before closing time." }
+    ]
+}

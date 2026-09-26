@@ -1,0 +1,45 @@
+{% set groups = c.library.categories %}
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not groups %}{% include '@sections/_shared/empty.twig' with {message: 'No dishes yet — add them in the Content tab (Menu).'} %}{% endif %}
+    {% if c.show_jump and groups|length > 1 %}
+    <nav class="jump-bar jump-bar--center" aria-label="Menu categories">
+        {% for g in groups %}<a href="#{{ s.anchor }}-{{ g.slug }}">{{ g.name ?: 'More dishes' }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+    {% for g in groups %}
+    <div class="menu-group" id="{{ s.anchor }}-{{ g.slug }}">
+        {% if groups|length > 1 %}<h3 class="menu-group-title"><span>{{ g.name ?: 'More dishes' }}</span></h3>{% endif %}
+        <div class="dish-grid">
+            {% for it in g.items %}
+            <article class="dish-card{{ it.out_of_stock ? ' is-out' }}">
+                <div class="dish-photo">
+                    {% if it.image %}
+                        {{ image(it.image, {alt: it.name, class: 'dish-img', sizes: '(min-width: 1100px) 360px, (min-width: 640px) 45vw, 100vw'}) }}
+                    {% else %}
+                        <span class="dish-photo-empty" aria-hidden="true">{{ icon('egg-fried') }}</span>
+                    {% endif %}
+                    {% if it.discount_percent %}<span class="badge-sale">{{ it.discount_percent }}% off</span>{% endif %}
+                </div>
+                <div class="dish-body">
+                    <div class="dish-title">
+                        {% if it.extra.diet ?? false %}<span class="diet-mark diet-mark--{{ it.extra.diet }}" role="img" aria-label="{{ it.extra_text.diet }}" title="{{ it.extra_text.diet }}"></span>{% endif %}
+                        <h4>{{ it.name }}</h4>
+                    </div>
+                    {% if it.short %}<p class="menu-desc">{{ it.short }}</p>{% endif %}
+                    {% include '@sections/menu/_dish_meta.twig' with {c: c|merge({show_order: false})} %}
+                    <div class="dish-foot">
+                        {% if it.price_label %}<span class="price">{{ it.price_label }}{% if it.mrp_label %}<s class="price-mrp">{{ it.mrp_label }}</s>{% endif %}</span>{% endif %}
+                        {% if c.show_order and it.cta.enabled %}<a class="btn btn-primary btn-sm" {{ cta_attrs(it.cta) }}>{{ icon(it.cta.icon) }}<span>{{ it.cta.label }}</span></a>{% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    {% if groups and c.note %}<p class="menu-note">{{ c.note }}</p>{% endif %}
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta], center: true} %}
+</div>

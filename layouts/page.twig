@@ -13,8 +13,9 @@
     {# Apply the visitor's saved light/dark choice before first paint. #}
     <script>try{var k=document.documentElement.getAttribute('data-scheme-key');if(localStorage.getItem(k)==='alt')document.documentElement.setAttribute('data-scheme','alt')}catch(e){}</script>
     {% endif %}
-    <link rel="stylesheet" href="{{ icons_css }}">
-    {# Separate blocks so the Design tab can swap fonts/theme/preset/custom CSS live. #}
+    {% for href in font_preloads %}<link rel="preload" href="{{ href }}" as="font" type="font/woff2" crossorigin>
+    {% endfor %}
+    {% if not info.favicons %}<link rel="icon" href="data:,">{% endif %}    {# Separate blocks so the Design tab can swap fonts/theme/preset/custom CSS live. #}
     <style id="wf-fonts">{{ fonts_css }}</style>
     <style id="wf-theme">{{ theme_css }}</style>
     <style id="wf-base">{{ css }}</style>
@@ -23,6 +24,7 @@
     <style id="wf-custom">{{ custom_css }}</style>
 </head>
 <body class="page-{{ page.slug }} {{ body_classes }}{{ e.bottom_bar_items ? ' has-bottom-bar' : '' }}">
+<!--wf-icon-sprite-->
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="page">
 
@@ -53,7 +55,7 @@
 
 {% include elements_template %}
 
-<script>{{ site_js }}</script>
+<script>{{ site_js }}{{ sections_js }}</script>
 {% if mode == 'preview' %}
 <script>
 // Admin preview: #wf-section-12 scrolls to and briefly highlights that section.

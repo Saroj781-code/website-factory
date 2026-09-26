@@ -1,0 +1,42 @@
+.s-team .team-name { margin: 0; font-size: 1.1rem; }
+.s-team .team-role { margin: .15rem 0 0; font-weight: var(--weight-bold); color: var(--primary); font-size: .92rem; }
+.s-team .team-qual { margin: .35rem 0 .35rem; font-size: .88rem; color: var(--text); }
+.s-team .team-bio { margin: .6rem 0 0; font-size: .92rem; color: var(--muted); }
+.s-team .team-initials {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-heading);
+    font-size: 2.25rem;
+    color: var(--primary-dark);
+    background: linear-gradient(135deg, var(--primary-100), var(--accent-100));
+}
+.s-team .team-img { width: 100%; height: 100%; object-fit: cover; }
+.s-team .team-cta { margin-top: .9rem; }
+
+/* v1 — photo cards */
+.s-team--v1 .team-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; }
+@media (min-width: 700px) { .s-team--v1 .team-grid { grid-template-columns: repeat(3, 1fr); gap: var(--gap); } }
+@media (min-width: 1100px) { .s-team--v1 .team-grid { grid-template-columns: repeat(4, 1fr); } }
+.s-team--v1 .team-card { text-align: center; }
+.s-team--v1 .team-photo { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-image); background: var(--surface-2); margin-bottom: .9rem; }
+.s-team--v1 .team-photo--initials { width: 7.5rem; height: 7.5rem; aspect-ratio: auto; margin-inline: auto; border-radius: 50%; box-shadow: 0 0 0 6px var(--surface), 0 0 0 7px var(--border); }
+.s-team--v1 .team-bio { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* v2 — list with qualifications (clinics, consultants) */
+.s-team--v2 .team-list { display: grid; gap: var(--gap); max-width: 980px; margin-inline: auto; }
+@media (min-width: 900px) { .s-team--v2 .team-list { grid-template-columns: 1fr 1fr; } }
+.s-team--v2 .team-card {
+    display: flex;
+    gap: 1.1rem;
+    align-items: flex-start;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.s-team--v2 .team-photo { width: 88px; height: 88px; flex-shrink: 0; overflow: hidden; border-radius: 50%; }
+.s-team--v2 .team-initials { font-size: 1.6rem; }
+@media (min-width: 640px) { .s-team--v2 .team-photo { width: 112px; height: 112px; } }

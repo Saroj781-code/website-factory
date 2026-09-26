@@ -1,0 +1,18 @@
+{
+    "label": "Pricing / plans",
+    "description": "Plans from the Content tab (Plans): price cards with a highlighted “Most popular” plan, or a comparison table.",
+    "variants": {
+        "v1": "Plan cards",
+        "v2": "Comparison table"
+    },
+    "hide_if_empty": ["library"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Plans" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Simple, honest pricing" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        { "name": "library", "type": "items", "label": "Which plans", "item_type": "plan", "default": { "source": "all", "limit": 6, "sort": "manual" } },
+        { "name": "popular_label", "type": "text", "label": "Label on the highlighted plan", "max": 30, "default": "Most popular" },
+        { "name": "note", "type": "text", "label": "Note under the plans", "max": 200, "default": "Prices include GST. Installation charges may apply." },
+        { "name": "cta", "type": "cta", "label": "Button under the plans", "default": { "label": "Help me choose", "type": "whatsapp", "value": "" } }
+    ]
+}

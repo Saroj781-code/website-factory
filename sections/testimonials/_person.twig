@@ -1,0 +1,12 @@
+{# Reviewer: photo or initials, name, place. Expects r. #}
+<span class="person">
+    {% if r.photo %}
+        {{ image(r.photo, {alt: '', class: 'person-photo', sizes: '48px'}) }}
+    {% else %}
+        <span class="person-initials" aria-hidden="true">{{ r.name|split(' ')|slice(0, 2)|map(w => w|first)|join|upper }}</span>
+    {% endif %}
+    <span class="person-text">
+        <strong>{{ r.name }}</strong>
+        {% if r.location %}<span>{{ r.location }}</span>{% endif %}
+    </span>
+</span>

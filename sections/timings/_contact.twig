@@ -1,0 +1,7 @@
+{% if c.show_contact and (info.phone or info.whatsapp or info.map_link) %}
+<div class="btn-group{{ center is defined and center ? ' btn-group--center' }}">
+    {% if info.phone %}<a class="btn btn-primary" href="{{ info.phone.href }}">{{ icon('telephone') }}<span>Call</span></a>{% endif %}
+    {% if info.whatsapp %}<a class="btn btn-outline" href="{{ info.whatsapp.href }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}<span>WhatsApp</span></a>{% endif %}
+    {% if info.map_link %}<a class="btn btn-outline" href="{{ info.map_link }}" target="_blank" rel="noopener">{{ icon('signpost-split') }}<span>Directions</span></a>{% endif %}
+</div>
+{% endif %}

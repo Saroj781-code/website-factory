@@ -1,0 +1,18 @@
+{
+    "label": "Gallery",
+    "description": "Photo gallery with a full-screen lightbox (swipe, keyboard, zoom-free and fast).",
+    "variants": {
+        "v1": "Even grid",
+        "v2": "Masonry (keeps each photo's shape)"
+    },
+    "hide_if_empty": ["images"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Gallery" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "A look inside" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        { "name": "images", "type": "gallery", "label": "Photos", "max_items": 40, "help": "Captions come from each photo's alt text in the Media library." },
+        { "name": "columns", "type": "select", "label": "Photos per row (desktop)", "options": { "3": "3", "4": "4", "5": "5" }, "default": "4" },
+        { "name": "limit", "type": "number", "label": "Show first … photos (the rest open in the lightbox)", "min": 0, "max": 40, "default": 0, "help": "0 = show all." },
+        { "name": "cta", "type": "cta", "label": "Button", "default": { "label": "", "type": "link", "value": "" } }
+    ]
+}

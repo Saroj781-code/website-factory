@@ -1,0 +1,9 @@
+{# Address card. Expects info, c. #}
+<div class="map-card">
+    {% if c.show_hours %}{% include '@sections/_shared/open_status.twig' %}{% endif %}
+    <h3 class="map-name">{{ info.business }}</h3>
+    {% if info.address %}<p class="map-line">{{ icon('geo-alt') }}<span>{{ info.address }}</span></p>{% endif %}
+    {% if c.landmark %}<p class="map-line">{{ icon('signpost') }}<span>{{ c.landmark }}</span></p>{% endif %}
+    {% if info.phone %}<p class="map-line">{{ icon('telephone') }}<a href="{{ info.phone.href }}">{{ info.phone.display }}</a></p>{% endif %}
+    {% if info.map_link %}<a class="btn btn-primary map-dir" href="{{ info.map_link }}" target="_blank" rel="noopener">{{ icon('signpost-split') }}<span>Get directions</span></a>{% endif %}
+</div>

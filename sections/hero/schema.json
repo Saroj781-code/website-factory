@@ -3,16 +3,49 @@
     "description": "Top banner with headline, intro and call-to-action buttons.",
     "variants": {
         "v1": "Text left, image right",
-        "v2": "Centered text on background image"
+        "v2": "Centered text on background image",
+        "v3": "Text + photo collage",
+        "v4": "Image slider",
+        "v5": "Big headline + trust badges (no photo)",
+        "v6": "Photo with Open-now card",
+        "v7": "Offer banner",
+        "v8": "Arched photo with floating badges"
     },
     "fields": [
         { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Welcome" },
         { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "{business}" },
         { "name": "text", "type": "richtext", "label": "Intro text", "max": 600, "default": "<p>{tagline}</p>" },
-        { "name": "image", "type": "image", "label": "Image", "help": "v1: side image. v2: full background image." },
+        { "name": "image", "type": "image", "label": "Image", "help": "v1/v7/v8: side photo. v2/v6: full background. v3: used when no collage photos. v4: used when there are no slides." },
         { "name": "image_alt", "type": "text", "label": "Image description (alt text)", "max": 150 },
-        { "name": "overlay", "type": "number", "label": "Background darkness (%)", "min": 0, "max": 90, "default": 55, "variants": ["v2"] },
+        { "name": "overlay", "type": "number", "label": "Background darkness (%)", "min": 0, "max": 90, "default": 55, "variants": ["v2", "v4", "v6"] },
         { "name": "primary_cta", "type": "cta", "label": "Main button", "default": { "label": "Chat on WhatsApp", "type": "whatsapp", "value": "" } },
-        { "name": "secondary_cta", "type": "cta", "label": "Second button", "default": { "label": "Call now", "type": "call", "value": "" } }
+        { "name": "secondary_cta", "type": "cta", "label": "Second button", "default": { "label": "Call now", "type": "call", "value": "" } },
+
+        { "name": "images", "type": "gallery", "label": "Collage photos", "max_items": 3, "variants": ["v3"], "help": "3 photos work best: one tall, two small." },
+        {
+            "name": "slides", "type": "repeater", "label": "Slides", "item_label": "slide", "max_items": 5, "variants": ["v4"],
+            "help": "2–5 slides. The heading and buttons above are used when a slide has none.",
+            "fields": [
+                { "name": "image", "type": "image", "label": "Image", "required": true },
+                { "name": "heading", "type": "text", "label": "Heading (empty = main heading)", "max": 120 },
+                { "name": "text", "type": "textarea", "label": "Text", "max": 200, "rows": 2 }
+            ]
+        },
+        {
+            "name": "badges", "type": "repeater", "label": "Trust badges", "item_label": "badge", "max_items": 4, "variants": ["v5", "v8"],
+            "fields": [
+                { "name": "value", "type": "text", "label": "Big value", "required": true, "max": 12, "placeholder": "4.8★" },
+                { "name": "label", "type": "text", "label": "Label", "max": 40, "placeholder": "Google rating" }
+            ],
+            "default": [
+                { "value": "10+", "label": "Years of service" },
+                { "value": "4.8★", "label": "Google rating" },
+                { "value": "5000+", "label": "Happy customers" }
+            ]
+        },
+        { "name": "offer_badge", "type": "text", "label": "Offer badge", "max": 40, "default": "Flat 20% off", "variants": ["v7"] },
+        { "name": "offer_note", "type": "text", "label": "Offer small print", "max": 80, "default": "On your first order", "variants": ["v7"] },
+        { "name": "highlights", "type": "textarea", "label": "Highlights (one per line)", "max": 300, "rows": 3, "variants": ["v7"], "default": "Fresh ingredients every day\nFree home delivery within 5 km\nFamily seating and parking" },
+        { "name": "show_status", "type": "toggle", "label": "Show Open now, address and phone card", "default": true, "variants": ["v6"] }
     ]
 }

@@ -1,0 +1,55 @@
+{% set plans = c.library.items %}
+{% set rows = [
+    {key: 'speed', label: 'Speed'},
+    {key: 'data', label: 'Data'},
+    {key: 'validity', label: 'Validity'},
+    {key: 'ott', label: 'OTT apps'}
+]|filter(r => plans|filter(p => (p.extra_text[r.key] ?? '') != '')|length) %}
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not plans %}{% include '@sections/_shared/empty.twig' with {message: 'No plans yet — add them in the Content tab (Plans).'} %}{% endif %}
+    {% if plans %}
+    <p class="plan-swipe">{{ icon('arrow-left-right') }} Swipe to compare</p>
+    <div class="plan-table-wrap" tabindex="0" role="region" aria-label="Plan comparison">
+        <table class="plan-table">
+            <thead>
+                <tr>
+                    <th scope="col"><span class="sr-only">Plan</span></th>
+                    {% for p in plans %}
+                    {% set hot = p.extra.highlighted ?? false %}
+                    <th scope="col" class="{{ hot ? 'is-popular' }}">
+                        {% if hot and c.popular_label %}<span class="plan-flag">{{ c.popular_label }}</span>{% endif %}
+                        <span class="plan-name">{{ p.name }}</span>
+                        {% if p.price_label %}<span class="plan-price"><strong>{{ p.price_label }}</strong>{% if p.mrp_label %} <s>{{ p.mrp_label }}</s>{% endif %}</span>{% endif %}
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <th scope="row">{{ r.label }}</th>
+                    {% for p in plans %}<td class="{{ (p.extra.highlighted ?? false) ? 'is-popular' }}">{{ p.extra_text[r.key] ?? '' ?: '—' }}</td>{% endfor %}
+                </tr>
+                {% endfor %}
+                {% if plans|filter(p => p.short)|length %}
+                <tr>
+                    <th scope="row">Good for</th>
+                    {% for p in plans %}<td class="{{ (p.extra.highlighted ?? false) ? 'is-popular' }}">{{ p.short ?: '—' }}</td>{% endfor %}
+                </tr>
+                {% endif %}
+                <tr class="plan-actions">
+                    <th scope="row"><span class="sr-only">Choose</span></th>
+                    {% for p in plans %}
+                    <td class="{{ (p.extra.highlighted ?? false) ? 'is-popular' }}">{% if p.cta.enabled %}<a class="btn btn-sm {{ (p.extra.highlighted ?? false) ? 'btn-primary' : 'btn-outline' }}" {{ cta_attrs(p.cta) }}>{{ p.cta.label }}</a>{% endif %}</td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    {% if plans and c.note %}<p class="plan-note">{{ c.note }}</p>{% endif %}
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta], center: true} %}
+</div>

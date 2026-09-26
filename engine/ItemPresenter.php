@@ -145,6 +145,7 @@ final class ItemPresenter
             'sku'              => (string) ($i['sku'] ?? ''),
             'category_id'      => $catId !== null && $category !== '' ? $catId : null,
             'category'         => $category,
+            'category_slug'    => $category !== '' ? (string) $this->categories[$catId]['slug'] : 'other',
             'price'            => $shown,
             'price_label'      => Money::inr($shown),
             'mrp'              => $hasSale ? $price : null,

@@ -234,40 +234,35 @@ require __DIR__ . '/partials/header.php';
 
 <!-- Add section -->
 <div class="modal fade" id="addSectionModal" tabindex="-1" aria-labelledby="addSectionTitle" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header gap-2">
                 <h2 class="modal-title fs-5" id="addSectionTitle">Add section</h2>
+                <input type="search" class="form-control form-control-sm ms-auto" style="max-width: 240px" placeholder="Search sections…" aria-label="Search sections" data-add-search>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="row g-3">
-                    <?php foreach ($registry->all() as $type => $def): $thumb = $registry->previewDataUri($type); ?>
-                        <div class="col-sm-6">
-                            <div class="card h-100 wf-add-card">
-                                <?php if ($thumb !== ''): ?>
-                                    <img class="card-img-top" src="<?= e($thumb) ?>" alt="">
-                                <?php else: ?>
-                                    <div class="wf-add-placeholder"><i class="bi bi-layout-wtf"></i></div>
-                                <?php endif; ?>
-                                <div class="card-body">
-                                    <h3 class="h6 mb-1"><?= e($def['label']) ?></h3>
-                                    <p class="small text-secondary mb-2"><?= e($def['description']) ?></p>
-                                    <div class="d-flex flex-wrap gap-1">
-                                        <?php foreach ($def['variants'] as $variant => $label): ?>
-                                            <button type="button" class="btn btn-sm btn-outline-primary" data-add-type="<?= e($type) ?>" data-add-variant="<?= e($variant) ?>" title="<?= e($label) ?>">
-                                                <i class="bi bi-plus"></i> <?= e($variant) ?> <span class="small text-secondary"><?= e($label) ?></span>
-                                            </button>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </div>
-                            </div>
+                <?php foreach ($registry->all() as $type => $def): ?>
+                    <section class="wf-add-type mb-4" data-add-group="<?= e(mb_strtolower($type . ' ' . $def['label'] . ' ' . $def['description'])) ?>">
+                        <h3 class="h6 mb-0"><?= e($def['label']) ?></h3>
+                        <p class="small text-secondary mb-2"><?= e($def['description']) ?></p>
+                        <div class="wf-add-variants">
+                            <?php foreach ($def['variants'] as $variant => $label): $hasPreview = $registry->previewFile($type, $variant) !== null; ?>
+                                <button type="button" class="wf-add-variant" data-add-type="<?= e($type) ?>" data-add-variant="<?= e($variant) ?>" title="Add <?= e($def['label'] . ' — ' . $label) ?>">
+                                    <?php if ($hasPreview): ?>
+                                        <img src="<?= e(admin_url('section-preview.php', ['type' => $type, 'variant' => $variant])) ?>" alt="" loading="lazy">
+                                    <?php else: ?>
+                                        <span class="wf-add-placeholder"><i class="bi bi-layout-wtf"></i></span>
+                                    <?php endif; ?>
+                                    <span class="wf-add-label"><strong><?= e($variant) ?></strong> <?= e($label) ?></span>
+                                </button>
+                            <?php endforeach; ?>
                         </div>
-                    <?php endforeach; ?>
-                    <?php if (!$registry->all()): ?>
-                        <p class="text-secondary">No section packages found in <code>sections/</code>.</p>
-                    <?php endif; ?>
-                </div>
+                    </section>
+                <?php endforeach; ?>
+                <?php if (!$registry->all()): ?>
+                    <p class="text-secondary">No section packages found in <code>sections/</code>.</p>
+                <?php endif; ?>
             </div>
         </div>
     </div>

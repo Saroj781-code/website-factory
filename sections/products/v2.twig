@@ -1,0 +1,33 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not c.library.items %}{% include '@sections/_shared/empty.twig' with {message: 'No products yet — add them in the Content tab (Products).'} %}{% endif %}
+    {% include '@sections/products/_filter.twig' %}
+    <div class="product-list" data-filter-list>
+        {% for it in c.library.items %}
+        <article class="product-row{{ it.out_of_stock ? ' is-out' }}" data-cat="{{ it.category_slug }}">
+            <div class="product-photo">
+                {% if it.image %}
+                    {{ image(it.image, {alt: it.name, class: 'product-img', sizes: '(min-width: 640px) 140px, 96px'}) }}
+                {% else %}
+                    <span class="product-photo-empty" aria-hidden="true">{{ icon('bag') }}</span>
+                {% endif %}
+            </div>
+            <div class="product-body">
+                <div class="product-head">
+                    <h3 class="product-name">{{ it.name }}</h3>
+                    {% if it.discount_percent and not it.out_of_stock %}<span class="chip chip-primary">{{ it.discount_percent }}% off</span>{% endif %}
+                    {% if it.out_of_stock %}<span class="chip">Out of stock</span>{% endif %}
+                </div>
+                {% if it.short %}<p class="product-desc">{{ it.short }}</p>{% endif %}
+                <div class="product-foot">
+                    {% if it.price_label %}<p class="product-price"><span class="price">{{ it.price_label }}</span>{% if it.mrp_label %}<s class="price-mrp">{{ it.mrp_label }}</s>{% endif %}{% set unit = it.extra_text.unit ?? '' %}{% if unit %} <span class="product-unit">/ {{ unit }}</span>{% endif %}</p>{% endif %}
+                    {% if it.cta.enabled %}<a class="btn btn-sm {{ it.out_of_stock ? 'btn-outline' : 'btn-primary' }}" {{ cta_attrs(it.cta) }}>{{ icon(it.cta.icon) }}<span>{{ it.cta.label }}</span></a>{% endif %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta], center: true} %}
+</div>

@@ -1,0 +1,15 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not info.hours %}{% include '@sections/_shared/empty.twig' with {message: 'Add opening hours in Business info.'} %}{% endif %}
+    {% if info.hours %}
+    <div class="timetable">
+        {% if c.show_status %}<div class="timetable-status">{% include '@sections/_shared/open_status.twig' %}</div>{% endif %}
+        {% if info.holiday %}<p class="timings-holiday">{{ icon('calendar-x') }} {{ info.holiday.message }}</p>{% endif %}
+        {% include '@sections/timings/_week.twig' %}
+        {% if c.note %}<p class="timings-note">{{ c.note }}</p>{% endif %}
+    </div>
+    {% include '@sections/timings/_contact.twig' with {center: true} %}
+    {% endif %}
+</div>

@@ -1,0 +1,23 @@
+{% set points = c.highlights|split("\n")|map(p => p|trim)|filter(p => p) %}
+<div class="container hero-split hero-offer{{ c.image ? '' : ' hero-split--text-only' }}">
+    <div class="hero-text">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        <h1>{{ c.heading }}</h1>
+        {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+        {% if points %}
+        <ul class="hero-points">
+            {% for p in points|slice(0, 5) %}<li>{{ icon('check-circle-fill') }}<span>{{ p }}</span></li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+    </div>
+    <div class="hero-media">
+        {% if c.image %}{{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '(min-width: 900px) 45vw, 100vw', eager: s.first}) }}{% endif %}
+        {% if c.offer_badge %}
+        <div class="offer-sticker" role="note">
+            <strong>{{ c.offer_badge }}</strong>
+            {% if c.offer_note %}<span>{{ c.offer_note }}</span>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,37 @@
+{% set slides = c.slides|filter(sl => sl.image) %}
+{% if not slides and c.image %}{% set slides = [{image: c.image, heading: '', text: ''}] %}{% endif %}
+{% set dark = ((c.overlay ?? 55) / 100)|number_format(2, '.', '') %}
+<div class="hero-slider" data-hero-slider aria-roledescription="carousel" aria-label="{{ c.heading }}">
+    <div class="hero-track" data-slider-track>
+        {% for sl in slides %}
+        <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ slides|length }}">
+            {{ image(sl.image, {alt: '', class: 'hero-bg', sizes: '100vw', eager: s.first and loop.first}) }}
+            <div class="hero-overlay" style="opacity: {{ dark }}"></div>
+            <div class="container hero-center">
+                {% if loop.first and c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+                {% if loop.first %}<h1>{{ sl.heading ?: c.heading }}</h1>{% else %}<h2 class="h1">{{ sl.heading ?: c.heading }}</h2>{% endif %}
+                {% if sl.text %}<p class="lead">{{ sl.text }}</p>{% elseif loop.first and c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+                {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta], center: true} %}
+            </div>
+        </div>
+        {% else %}
+        <div class="hero-slide hero-slide--plain">
+            <div class="container hero-center">
+                <h1>{{ c.heading }}</h1>
+                {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+                {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta], center: true} %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% if slides|length > 1 %}
+    <div class="hero-controls">
+        <button type="button" class="hero-arrow" data-slider-prev aria-label="Previous slide">{{ icon('chevron-left') }}</button>
+        <div class="hero-dots">
+            {% for sl in slides %}<button type="button" class="hero-dot" data-slider-dot="{{ loop.index0 }}" aria-label="Show slide {{ loop.index }}"{% if loop.first %} aria-current="true"{% endif %}></button>{% endfor %}
+        </div>
+        <button type="button" class="hero-arrow" data-slider-pause aria-label="Pause slideshow" aria-pressed="false">{{ icon('pause-fill', 'when-playing') }}{{ icon('play-fill', 'when-paused') }}</button>
+        <button type="button" class="hero-arrow" data-slider-next aria-label="Next slide">{{ icon('chevron-right') }}</button>
+    </div>
+    {% endif %}
+</div>

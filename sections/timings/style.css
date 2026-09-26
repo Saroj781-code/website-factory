@@ -1,0 +1,38 @@
+.s-timings .week-list { margin: 0; padding: 0; list-style: none; }
+.s-timings .week-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1rem; border-radius: var(--radius-input); }
+.s-timings .week-row + .week-row { border-top: 1px solid var(--border); }
+.s-timings .week-time { flex-shrink: 0; }
+.s-timings .week-day { display: inline-flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: .25rem .5rem; font-weight: var(--weight-bold); color: var(--heading); }
+.s-timings .week-today { display: none; padding: .1rem .5rem; border-radius: 999px; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; background: var(--primary); color: var(--primary-contrast); }
+.s-timings .week-time span { white-space: nowrap; } /* one slot never splits; slots stack */
+.s-timings .week-time { display: grid; justify-items: end; gap: .1rem; text-align: right; font-variant-numeric: tabular-nums; }
+.s-timings .week-row.is-closed .week-time { color: var(--error); font-weight: var(--weight-bold); }
+.s-timings .week-row.is-today { background: var(--primary-50); border-top-color: transparent; }
+.s-timings .week-row.is-today + .week-row { border-top-color: transparent; }
+.s-timings .week-row.is-today .week-today { display: inline-block; }
+.s-timings .timings-note { margin: 1rem 0 0; font-size: .85rem; color: var(--muted); text-align: center; }
+.s-timings .timings-holiday { display: flex; gap: .5rem; align-items: center; margin: 1rem 0; padding: .75rem 1rem; border-radius: var(--radius-input); background: var(--surface-2); color: var(--error); font-weight: var(--weight-bold); }
+
+/* v1 — timetable card */
+.s-timings--v1 .timetable {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.s-timings--v1 .timetable-status { display: flex; justify-content: center; margin-bottom: 1rem; }
+
+/* v2 — today + week */
+.s-timings--v2 .timings-split { display: grid; gap: 2.5rem; align-items: center; }
+.s-timings--v2 .timings-big { display: grid; margin: 1.5rem 0 0; }
+.s-timings--v2 .timings-big span { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.s-timings--v2 .timings-big strong { white-space: pre-line; font-family: var(--font-heading); font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.2; color: var(--heading); }
+.s-timings--v2 .timings-address { display: flex; gap: .5rem; margin: 1rem 0 0; color: var(--muted); }
+.s-timings--v2 .timings-split > * { min-width: 0; }
+.s-timings--v2 .timings-week { padding: 1.5rem; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.s-timings--v2 .timings-week-title { display: flex; gap: .5rem; align-items: center; margin-bottom: .75rem; font-size: 1.1rem; }
+.s-timings--v2 .timings-note { text-align: left; }
+@media (min-width: 900px) { .s-timings--v2 .timings-split { grid-template-columns: 1fr 1fr; gap: 4rem; } }

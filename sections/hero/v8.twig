@@ -1,0 +1,19 @@
+<div class="container hero-split hero-arch-grid{{ c.image ? '' : ' hero-split--text-only' }}">
+    <div class="hero-text">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        <h1>{{ c.heading }}</h1>
+        {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+    </div>
+    {% if c.image %}
+    <div class="hero-arch">
+        <div class="hero-arch-shape" aria-hidden="true"></div>
+        {{ image(c.image, {alt: c.image_alt, class: 'hero-arch-img', sizes: '(min-width: 900px) 40vw, 86vw', eager: s.first}) }}
+        {% for b in c.badges|slice(0, 3) %}
+        <div class="float-badge float-badge--{{ loop.index }}">
+            <strong>{{ b.value }}</strong>{% if b.label %}<span>{{ b.label }}</span>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>

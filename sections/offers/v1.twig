@@ -1,0 +1,24 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not c.offers %}{% include '@sections/_shared/empty.twig' with {message: 'No running offers — add one, or check the last-day dates.'} %}{% endif %}
+    <div class="offer-grid offer-grid--{{ min(c.offers|length, 3) }}">
+        {% for o in c.offers %}
+        <article class="offer-card" data-ends="{{ o.ends }}">
+            {% if o.image %}
+            <div class="offer-photo">
+                {{ image(o.image, {alt: '', class: 'offer-img', sizes: '(min-width: 1000px) 33vw, (min-width: 700px) 50vw, 100vw'}) }}
+                {% if o.badge %}<span class="offer-badge">{{ o.badge }}</span>{% endif %}
+            </div>
+            {% endif %}
+            <div class="offer-body">
+                {% if o.badge and not o.image %}<span class="offer-badge offer-badge--inline">{{ o.badge }}</span>{% endif %}
+                <h3>{{ o.title }}</h3>
+                {% if o.text %}<p class="offer-text">{{ o.text }}</p>{% endif %}
+                {% include '@sections/offers/_bits.twig' %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</div>

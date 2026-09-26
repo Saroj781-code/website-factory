@@ -1,0 +1,19 @@
+{# Coupon code, countdown and claim button of one offer. Expects o, c, info, info.date. #}
+{% if o.code %}
+<div class="offer-code">
+    <span>Code</span><strong>{{ o.code }}</strong>
+    <button type="button" class="offer-copy" data-copy="{{ o.code }}" aria-label="Copy code {{ o.code }}">{{ icon('copy') }}<span>Copy</span></button>
+</div>
+{% endif %}
+{% if o.ends and c.show_countdown %}
+    {% set days = date(o.ends).diff(date(info.date)).days %}
+    <p class="offer-ends" data-countdown="{{ o.ends }}"{% if big is defined and big %} data-countdown-big{% endif %}>
+        {{ icon('clock') }} <span data-countdown-text>{{ days == 0 ? 'Ends today' : 'Ends in ' ~ days ~ (days == 1 ? ' day' : ' days') }}</span>
+    </p>
+{% elseif o.ends %}
+    <p class="offer-ends">{{ icon('calendar3') }} Valid till {{ o.ends|date('j M Y') }}</p>
+{% endif %}
+{% if info.whatsapp and c.claim_label %}
+    {% set msg = 'Hi, I want this offer: ' ~ o.title ~ (o.code ? ' (code ' ~ o.code ~ ')' : '') %}
+    <a class="btn btn-primary{{ big is defined and big ? '' : ' btn-sm' }} offer-claim" href="{{ info.whatsapp.href }}?text={{ msg|url_encode }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}<span>{{ c.claim_label }}</span></a>
+{% endif %}

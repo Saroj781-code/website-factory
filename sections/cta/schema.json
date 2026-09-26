@@ -1,0 +1,17 @@
+{
+    "label": "Call to action",
+    "description": "A bold band or card asking visitors to call, WhatsApp or book.",
+    "variants": {
+        "v1": "Colour band",
+        "v2": "Card with photo"
+    },
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60 },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Hungry? We deliver in 30 minutes" },
+        { "name": "text", "type": "textarea", "label": "Text", "max": 300, "default": "Order on WhatsApp or call us — fresh, hot and on time." },
+        { "name": "image", "type": "image", "label": "Photo", "variants": ["v2"] },
+        { "name": "image_alt", "type": "text", "label": "Photo description (alt text)", "max": 150, "variants": ["v2"] },
+        { "name": "primary_cta", "type": "cta", "label": "Main button", "default": { "label": "Order on WhatsApp", "type": "whatsapp", "value": "" } },
+        { "name": "secondary_cta", "type": "cta", "label": "Second button", "default": { "label": "Call now", "type": "call", "value": "" } }
+    ]
+}

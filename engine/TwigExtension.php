@@ -28,7 +28,23 @@ final class TwigExtension extends AbstractExtension
             new TwigFunction('cta_attrs', [$this, 'ctaAttrs']),
             // {{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '50vw', eager: true}) }}
             new TwigFunction('image', [$this, 'image']),
+            // {{ image_url(img, 1600) }} → URL of the largest variant up to that width (lightbox, backgrounds).
+            new TwigFunction('image_url', [$this, 'imageUrl']),
         ];
+    }
+
+    public function imageUrl(mixed $ref, int $maxWidth = 1600): string
+    {
+        if (!$ref instanceof ImageRef) {
+            return is_string($ref) ? $ref : '';
+        }
+        $best = null;
+        foreach ($ref->sources as $s) {
+            if ($s['w'] <= $maxWidth && ($best === null || $s['w'] > $best['w'])) {
+                $best = $s;
+            }
+        }
+        return $best['url'] ?? $ref->src;
     }
 
     /**
@@ -68,13 +84,51 @@ final class TwigExtension extends AbstractExtension
         return new Markup($html . '>', 'UTF-8');
     }
 
+    /** @var array{viewBox: string, icons: array<string,string>}|null Bootstrap Icons as SVG paths (tools/build-icons.php) */
+    private static ?array $icons = null;
+
+    /** @var array<string, true> icons used by the page being rendered (for the sprite) */
+    private static array $used = [];
+
+    private static function icons(): array
+    {
+        return self::$icons ??= json_decode((string) @file_get_contents(APP_ROOT . '/assets/vendor/bootstrap-icons/icons.json'), true)
+            ?: ['viewBox' => '0 0 16 16', 'icons' => []];
+    }
+
+    /**
+     * SVG icon (no icon font to download): <use> of a symbol in the page's sprite, so an icon
+     * used 30 times is stored once. Sized 1em and coloured by currentColor like text.
+     * Unknown names render nothing.
+     */
     public function icon(string $name, string $class = ''): Markup
     {
-        if (!preg_match('/^[a-z0-9-]+$/', $name)) {
+        if (!preg_match('/^[a-z0-9-]+$/', $name) || !isset(self::icons()['icons'][$name])) {
             return new Markup('', 'UTF-8');
         }
+        self::$used[$name] = true;
         $cls = trim('bi bi-' . $name . ' ' . preg_replace('/[^a-z0-9_ -]/i', '', $class));
-        return new Markup('<i class="' . $cls . '" aria-hidden="true"></i>', 'UTF-8');
+        return new Markup('<svg class="' . $cls . '" aria-hidden="true" focusable="false"><use href="#bi-' . $name . '"/></svg>', 'UTF-8');
+    }
+
+    /** Start collecting icons for a new page. */
+    public static function resetIcons(): void
+    {
+        self::$used = [];
+    }
+
+    /** Hidden SVG sprite with a <symbol> for every icon used since resetIcons(). */
+    public static function iconSprite(): string
+    {
+        if (!self::$used) {
+            return '';
+        }
+        $all = self::icons();
+        $symbols = '';
+        foreach (array_keys(self::$used) as $name) {
+            $symbols .= '<symbol id="bi-' . $name . '" viewBox="' . $all['viewBox'] . '"><path d="' . $all['icons'][$name] . '"/></symbol>';
+        }
+        return '<svg xmlns="http://www.w3.org/2000/svg" style="display:none">' . $symbols . '</svg>';
     }
 
     public function ctaAttrs(array $cta): Markup

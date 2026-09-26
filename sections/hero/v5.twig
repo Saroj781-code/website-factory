@@ -1,0 +1,14 @@
+<div class="hero-glow" aria-hidden="true"></div>
+<div class="container hero-center hero-bigtype">
+    {% if c.eyebrow %}<span class="eyebrow eyebrow-pill">{{ c.eyebrow }}</span>{% endif %}
+    <h1>{{ c.heading }}</h1>
+    {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta], center: true} %}
+    {% if c.badges %}
+    <ul class="hero-badges">
+        {% for b in c.badges %}
+        <li><strong>{{ b.value }}</strong>{% if b.label %}<span>{{ b.label }}</span>{% endif %}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>

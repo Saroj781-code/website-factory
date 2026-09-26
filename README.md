@@ -166,6 +166,27 @@ site + page + sections + Business info + theme
 - **Sections:** new SchemaForm field type `items` (`"item_type": "service"`) stores `{source: all|featured|category, category, limit, sort}`; `Engine\ItemPresenter` turns it into `{items, categories}` for templates (price labels, strike price, % off, images, option labels in `extra_text`, ready WhatsApp order/enquiry links). The Services section can take its list from the Content tab ("Services come from"), optionally grouped by category.
 - **Migration 004:** item status `active/hidden/out_of_stock` (old inactive/draft → hidden), `short_description`, `images_json`, and an index for lists.
 
+### Section library, part 1 (Phase 4C-1)
+
+- **Hero v3–v8:** photo collage, slider (scroll-snap, autoplay with pause, reduced-motion aware), big type + trust badges (no photo), photo + frosted "Open now" card, offer banner with sticker, arched photo with floating badges. All share one schema; new fields carry `variants` hints.
+- **New sections:** menu (classic dotted menu / photo cards, veg marks, category jump bar), products (grid / filter + list), pricing (plan cards / comparison table), gallery (grid / masonry + lightbox), testimonials, faq (accordion on `<details>` + FAQPage JSON-LD), cta, offers (coupon copy, countdown, auto-hide after the last day), timings, map (click-to-load), team.
+  - Testimonials, faq and team: typed in the section **or** from the Content tab (`source` select). Menu, products and pricing always use the Content tab.
+- **Package additions** (all optional, in `schema.json`):
+  - `script.js` — inlined once per page, only when the section type is used (no `</script` allowed).
+  - `"hide_if_empty": ["library"]` — left out of the real site while that items list / repeater is empty; the admin preview shows a hint (`_shared/empty.twig`).
+  - `"requires_info": ["map_embed"]` — left out when that Business info value is empty.
+  - `"expire": {"list": "offers", "date": "ends"}` — entries past their date (India time) are dropped; `site.js` repeats the check for exported pages.
+  - `previews/{variant}.png` — thumbnails for the "Add section" dialog (with search), served by `admin/section-preview.php`. Regenerate: `php tools/section-previews.php <sample-site-id> [type]`.
+- **Open now:** `BusinessHours::status()` on the server; `site.js` re-checks in India time (badge, today's row, "Today" hours) so a static page never shows a stale status.
+- **Performance:**
+  - Icons are inline SVG from a per-page `<symbol>` sprite (`icon()` → `<use>`), built from the vendored Bootstrap Icons font by `php tools/build-icons.php` → `assets/vendor/bootstrap-icons/icons.json`. No icon font or icon CSS on sites.
+  - The heading and body fonts (latin) are preloaded.
+  - Exported pages keep only the CSS of the variants they use (`Engine\CssPrune`).
+  - Below-the-fold sections use `content-visibility: auto` (not those with shape dividers). The first section is never scroll-revealed.
+  - Maps load only on click (`data-embed-src` facade, handled by `site.js`).
+- **Static copy for checks:** `php tools/render-static.php <site-id>` writes `cache/static/{slug}/` (pages + used files). Serve it like normal hosting (gzip, cache headers) with `php -S localhost:8099 -t cache/static/{slug} tools/static-server.php`, then run Lighthouse. This is the start of the Phase 5 exporter.
+- **Stock photos:** `stock/{business-type}/`, sources and licences in `stock/CREDITS.md` (Pexels License; no recognisable faces or brand logos).
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

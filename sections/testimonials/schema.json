@@ -1,0 +1,37 @@
+{
+    "label": "Testimonials",
+    "description": "Customer reviews with star ratings and a rating summary — typed here or from the Content tab.",
+    "variants": {
+        "v1": "Review cards",
+        "v2": "Big quote slider"
+    },
+    "hide_if_empty": ["library", "items"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Reviews" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "What our customers say" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        {
+            "name": "source", "type": "select", "label": "Reviews come from", "default": "manual",
+            "options": { "manual": "Typed here (this section only)", "library": "Content tab (Testimonials)" }
+        },
+        { "name": "library", "type": "items", "label": "Which reviews", "item_type": "testimonial", "show_if": { "source": ["library"] } },
+        {
+            "name": "items", "type": "repeater", "label": "Reviews", "item_label": "review", "max_items": 12, "show_if": { "source": ["manual"] },
+            "fields": [
+                { "name": "name", "type": "text", "label": "Customer name", "required": true, "max": 80 },
+                { "name": "text", "type": "textarea", "label": "Review", "required": true, "max": 500, "rows": 3 },
+                { "name": "rating", "type": "select", "label": "Rating", "default": "5", "options": { "5": "★★★★★ 5", "4": "★★★★☆ 4", "3": "★★★☆☆ 3", "2": "★★☆☆☆ 2", "1": "★☆☆☆☆ 1" } },
+                { "name": "location", "type": "text", "label": "Location", "max": 60, "placeholder": "Cuttack" },
+                { "name": "review_source", "type": "select", "label": "Source", "default": "google", "options": { "google": "Google", "facebook": "Facebook", "whatsapp": "WhatsApp", "justdial": "Justdial", "other": "Other" } },
+                { "name": "photo", "type": "image", "label": "Photo (optional)" }
+            ],
+            "default": [
+                { "name": "Priya S.", "text": "Lovely food and quick service. The paneer tikka is a must-try!", "rating": "5", "location": "", "review_source": "google" },
+                { "name": "Rahul M.", "text": "Great place for family dinners. Staff is very polite.", "rating": "5", "location": "", "review_source": "google" },
+                { "name": "Anita K.", "text": "Ordered on WhatsApp — delivered hot and on time.", "rating": "4", "location": "", "review_source": "whatsapp" }
+            ]
+        },
+        { "name": "show_summary", "type": "toggle", "label": "Show average rating", "default": true },
+        { "name": "reviews_link", "type": "text", "label": "Link to all reviews (e.g. Google)", "max": 500, "placeholder": "https://g.page/r/…" }
+    ]
+}

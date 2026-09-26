@@ -1,0 +1,17 @@
+{
+    "label": "Map",
+    "description": "Google map of your location. Click-to-load: the map only loads when a visitor taps it, so the page stays fast.",
+    "variants": {
+        "v1": "Wide map + address card",
+        "v2": "Address + map side by side"
+    },
+    "requires_info": ["map_embed"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Find us" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Visit {business}" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        { "name": "landmark", "type": "text", "label": "Landmark", "max": 120, "placeholder": "Opposite City Mall, near Link Road signal" },
+        { "name": "height", "type": "select", "label": "Map height", "options": { "sm": "Small", "md": "Medium", "lg": "Large" }, "default": "md" },
+        { "name": "show_hours", "type": "toggle", "label": "Show Open now badge", "default": true }
+    ]
+}

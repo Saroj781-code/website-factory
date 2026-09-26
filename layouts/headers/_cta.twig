@@ -1,5 +1,5 @@
 {% if h.cta.enabled %}
-<a class="btn btn-primary btn-sm header-cta" {{ cta_attrs(h.cta) }}>
+<a class="btn btn-primary btn-sm header-cta" {{ cta_attrs(h.cta) }} aria-label="{{ h.cta.label }}">
     {%- if h.cta.type == 'whatsapp' %}{{ icon('whatsapp') }}{% elseif h.cta.type == 'call' %}{{ icon('telephone') }}{% endif -%}
     <span>{{ h.cta.label }}</span>
 </a>

@@ -1,0 +1,6 @@
+{# "Open now · closes at 9 PM" badge. Server renders it; layouts/site.js re-checks in India time. Expects `info`. #}
+{% if info.open.state != 'unknown' %}
+<span class="open-status" data-open-status data-state="{{ info.open.state }}" data-hours="{{ info.hours_data }}" data-holiday="{{ info.holiday ? '1' : '0' }}" data-holiday-until="{{ info.holiday.until ?? '' }}">
+    <span class="open-dot" aria-hidden="true"></span><span data-open-label>{{ info.open.label }}</span>
+</span>
+{% endif %}

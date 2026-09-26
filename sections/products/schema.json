@@ -1,0 +1,18 @@
+{
+    "label": "Products",
+    "description": "Products from the Content tab with prices, % off, stock status and WhatsApp ordering.",
+    "variants": {
+        "v1": "Product grid",
+        "v2": "Category filter + list"
+    },
+    "hide_if_empty": ["library"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Shop" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Our products" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        { "name": "library", "type": "items", "label": "Which products", "item_type": "product" },
+        { "name": "columns", "type": "select", "label": "Products per row (desktop)", "options": { "2": "2", "3": "3", "4": "4" }, "default": "4", "variants": ["v1"] },
+        { "name": "show_filter", "type": "toggle", "label": "Category filter buttons", "default": true, "help": "Shown when there are 2+ categories." },
+        { "name": "cta", "type": "cta", "label": "Button under the list", "default": { "label": "Ask on WhatsApp", "type": "whatsapp", "value": "" } }
+    ]
+}

@@ -1,0 +1,33 @@
+{
+    "label": "Offers",
+    "description": "Deals with a coupon code and a live countdown. Offers disappear by themselves after their end date (India time).",
+    "variants": {
+        "v1": "Offer cards",
+        "v2": "Big banner with countdown"
+    },
+    "expire": { "list": "offers", "date": "ends" },
+    "hide_if_empty": ["offers"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Offers" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Today's deals" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        {
+            "name": "offers", "type": "repeater", "label": "Offers", "item_label": "offer", "max_items": 6,
+            "help": "v2 shows the first offer that is still running.",
+            "fields": [
+                { "name": "badge", "type": "text", "label": "Badge", "max": 20, "placeholder": "20% OFF" },
+                { "name": "title", "type": "text", "label": "Title", "required": true, "max": 100 },
+                { "name": "text", "type": "textarea", "label": "Details", "max": 300, "rows": 2 },
+                { "name": "code", "type": "text", "label": "Coupon code", "max": 30, "placeholder": "DIWALI20" },
+                { "name": "ends", "type": "date", "label": "Last day (empty = no end)" },
+                { "name": "image", "type": "image", "label": "Image" }
+            ],
+            "default": [
+                { "badge": "20% OFF", "title": "Weekday lunch special", "text": "20% off on all thalis, Monday to Friday, 12–4 PM.", "code": "LUNCH20", "ends": "" },
+                { "badge": "FREE", "title": "Free dessert on orders above ₹999", "text": "Gulab jamun on the house with every big order.", "code": "", "ends": "" }
+            ]
+        },
+        { "name": "show_countdown", "type": "toggle", "label": "Show countdown to the last day", "default": true },
+        { "name": "claim_label", "type": "text", "label": "Claim button text", "max": 40, "default": "Claim on WhatsApp" }
+    ]
+}

@@ -132,6 +132,33 @@ final class FontLibrary
         return $css;
     }
 
+    /**
+     * The one or two font files needed for the first screen (heading weight of the heading
+     * font, regular body weight), latin subset — for <link rel="preload">. Without it the
+     * browser only finds fonts after styling the page, which delays the first paint.
+     * @param array{0:string,1:int} $heading [font id, weight]
+     * @param array{0:string,1:int} $body    [font id, weight]
+     * @return string[] URLs
+     */
+    public function preloads(array $heading, array $body, callable $url, array $customFonts = []): array
+    {
+        $out = [];
+        foreach ([$heading, $body] as [$id, $weight]) {
+            foreach ($customFonts as $cf) {
+                if ($cf['id'] === $id) {
+                    $out[] = $url($cf['file']);
+                    continue 2;
+                }
+            }
+            $family = $this->manifest['families'][$id] ?? null;
+            $file = $family ? ($family['files'][$this->nearest($family['weights'], $weight)]['latin'] ?? null) : null;
+            if ($file !== null) {
+                $out[] = $url('assets/fonts/' . $file);
+            }
+        }
+        return array_values(array_unique($out));
+    }
+
     /** Which Indian scripts appear in $text. @return string[] */
     public static function detectScripts(string $text): array
     {

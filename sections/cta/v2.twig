@@ -1,0 +1,13 @@
+<div class="container">
+    <div class="cta-card{{ c.image ? '' : ' cta-card--text' }}">
+        {% if c.image %}
+        <div class="cta-photo">{{ image(c.image, {alt: c.image_alt, class: 'cta-img', sizes: '(min-width: 900px) 45vw, 100vw'}) }}</div>
+        {% endif %}
+        <div class="cta-body">
+            {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+            <h2>{{ c.heading }}</h2>
+            {% if c.text %}<p class="lead">{{ c.text }}</p>{% endif %}
+            {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+        </div>
+    </div>
+</div>

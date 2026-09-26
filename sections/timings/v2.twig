@@ -1,0 +1,26 @@
+{% set todayRow = info.hours|filter(h => h.key == info.today)|first %}
+<div class="container">
+    {% if not info.hours %}{% include '@sections/_shared/empty.twig' with {message: 'Add opening hours in Business info.'} %}{% endif %}
+    {% if info.hours %}
+    <div class="timings-split">
+        <div class="timings-today">
+            {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+            {% if c.show_status %}{% include '@sections/_shared/open_status.twig' %}{% endif %}
+            {% if info.holiday %}<p class="timings-holiday">{{ icon('calendar-x') }} {{ info.holiday.message }}</p>{% endif %}
+            {% if todayRow %}
+            <p class="timings-big">
+                <span>Today</span>
+                <strong data-today-hours>{{ todayRow.closed ? 'Closed' : (todayRow.text ? todayRow.text|split(', ')|join("\n") : '—') }}</strong>
+            </p>
+            {% endif %}
+            {% if info.address %}<p class="timings-address">{{ icon('geo-alt') }} {{ info.address }}</p>{% endif %}
+            {% include '@sections/timings/_contact.twig' %}
+        </div>
+        <div class="timings-week">
+            <h3 class="timings-week-title">{{ icon('calendar-week') }} This week</h3>
+            {% include '@sections/timings/_week.twig' %}
+            {% if c.note %}<p class="timings-note">{{ c.note }}</p>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>

@@ -76,11 +76,26 @@ final class SectionRegistry
         return $this->sections[$type]['css'] ?? '';
     }
 
-    /** preview.png as a data: URI for the admin "Add section" dialog ('' if none). */
-    public function previewDataUri(string $type): string
+    public function js(string $type): string
     {
-        $file = $this->dir . "/{$type}/preview.png";
-        return is_file($file) ? 'data:image/png;base64,' . base64_encode((string) file_get_contents($file)) : '';
+        return $this->sections[$type]['js'] ?? '';
+    }
+
+    /**
+     * Preview image for the "Add section" dialog: previews/{variant}.png, else preview.png.
+     * (sections/ is not web-accessible; admin/section-preview.php serves the file.)
+     */
+    public function previewFile(string $type, string $variant = ''): ?string
+    {
+        if (!$this->has($type)) {
+            return null;
+        }
+        foreach ([$variant !== '' && $this->hasVariant($type, $variant) ? "{$this->dir}/{$type}/previews/{$variant}.png" : '', "{$this->dir}/{$type}/preview.png"] as $file) {
+            if ($file !== '' && is_file($file)) {
+                return $file;
+            }
+        }
+        return null;
     }
 
     public function errors(): array
@@ -186,6 +201,15 @@ final class SectionRegistry
             }
         }
 
+        // Optional script.js: inlined once per page when the section type is used.
+        $js = '';
+        if (is_file($path . '/script.js')) {
+            $js = (string) file_get_contents($path . '/script.js');
+            if (stripos($js, '</script') !== false) {
+                $problems[] = 'script.js must not contain "</script" (it is inlined into the page).';
+            }
+        }
+
         return [
             'type'        => $type,
             'label'       => (string) ($schema['label'] ?? $type),
@@ -193,6 +217,10 @@ final class SectionRegistry
             'variants'    => array_map('strval', $variants),
             'fields'      => $fields,
             'css'         => $css,
+            'js'          => $js,
+            'hide_if_empty' => array_values(array_filter((array) ($schema['hide_if_empty'] ?? []), 'is_string')),
+            'requires_info' => array_values(array_filter((array) ($schema['requires_info'] ?? []), 'is_string')),
+            'expire'        => isset($schema['expire']['list'], $schema['expire']['date']) ? ['list' => (string) $schema['expire']['list'], 'date' => (string) $schema['expire']['date']] : null,
         ];
     }
 

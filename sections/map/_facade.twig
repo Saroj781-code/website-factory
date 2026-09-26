@@ -1,0 +1,9 @@
+{# Click-to-load Google map (site.js swaps in the iframe). Expects info, c. #}
+<button type="button" class="facade map-facade map-facade--{{ c.height }}" data-embed-src="{{ info.map_embed }}" data-embed-title="Map: {{ info.business }}">
+    <span class="facade-pattern" aria-hidden="true"></span>
+    <span class="map-pin" aria-hidden="true">{{ icon('geo-alt-fill') }}</span>
+    <span class="facade-body">
+        <span class="btn btn-primary btn-sm">{{ icon('map') }}<span>Show map</span></span>
+        <span class="facade-note">Loads Google Maps</span>
+    </span>
+</button>

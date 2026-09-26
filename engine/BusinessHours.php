@@ -57,18 +57,71 @@ final class BusinessHours
         if ($day['closed']) {
             return 'Closed';
         }
-        return implode(', ', array_map(fn ($s) => self::time12($s[0]) . ' – ' . self::time12($s[1]), $day['slots']));
+        // Non-breaking spaces inside a slot: a line may only break between slots (after ", ").
+        return implode(', ', array_map(fn ($s) => self::time12($s[0]) . self::NBSP . '–' . self::NBSP . self::time12($s[1]), $day['slots']));
     }
+
+    /** No-break space: keeps "9:00 AM" and "9:00 AM – 1:00 PM" on one line. */
+    public const NBSP = "\u{00A0}";
 
     public static function time12(string $hhmm): string
     {
         [$h, $m] = array_map('intval', explode(':', $hhmm));
-        return sprintf('%d:%02d %s', ($h % 12) ?: 12, $m, $h < 12 ? 'AM' : 'PM');
+        return sprintf('%d:%02d%s%s', ($h % 12) ?: 12, $m, self::NBSP, $h < 12 ? 'AM' : 'PM');
     }
 
     public static function now(): DateTimeImmutable
     {
         return new DateTimeImmutable('now', new DateTimeZone(self::TIMEZONE));
+    }
+
+    /**
+     * Open / closed right now (India time). The browser repeats this check for exported
+     * sites (layouts/site.js, same rules), so a static page never shows a stale status.
+     * @return array{state: string, label: string} state: open | closed | holiday | unknown (no hours set)
+     */
+    public static function status(array $week, bool $holiday = false, ?DateTimeImmutable $now = null): array
+    {
+        if ($holiday) {
+            return ['state' => 'holiday', 'label' => 'Closed today'];
+        }
+        $hasHours = array_filter($week, fn ($d) => $d['text'] === '' && ($d['closed'] || $d['slots']));
+        if (!$hasHours) {
+            return ['state' => 'unknown', 'label' => ''];
+        }
+        $now ??= self::now();
+        $keys = array_keys(self::DAYS);
+        $todayIndex = (int) $now->format('N') - 1;
+        $time = $now->format('H:i');
+        foreach ($week[$keys[$todayIndex]]['closed'] ? [] : $week[$keys[$todayIndex]]['slots'] as [$open, $close]) {
+            if ($time >= $open && $time < $close) {
+                return ['state' => 'open', 'label' => 'Open now · closes at ' . self::time12($close)];
+            }
+        }
+        // Next opening: later today, tomorrow, or a named day within the week.
+        for ($i = 0; $i < 7; $i++) {
+            $day = $week[$keys[($todayIndex + $i) % 7]];
+            if ($day['closed']) {
+                continue;
+            }
+            foreach ($day['slots'] as [$open]) {
+                if ($i > 0 || $open > $time) {
+                    $when = match ($i) { 0 => '', 1 => 'tomorrow ', default => self::DAYS[$keys[($todayIndex + $i) % 7]] . ' ' };
+                    return ['state' => 'closed', 'label' => 'Closed now · opens ' . $when . 'at ' . self::time12($open)];
+                }
+            }
+        }
+        return ['state' => 'closed', 'label' => 'Closed now'];
+    }
+
+    /** Compact hours for the browser: {"mon": [["09:00","13:00"]], "sun": []} (closed days = []). */
+    public static function compact(array $week): array
+    {
+        $out = [];
+        foreach ($week as $day => $d) {
+            $out[$day] = $d['closed'] || $d['text'] !== '' ? [] : $d['slots'];
+        }
+        return $out;
     }
 
     /** Holiday mode is on and (if an end date is set) today in India is on or before it. */

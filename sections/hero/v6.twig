@@ -1,0 +1,20 @@
+{% if c.image %}{{ image(c.image, {alt: c.image_alt, class: 'hero-bg', sizes: '100vw', eager: s.first}) }}{% endif %}
+<div class="hero-overlay" style="opacity: {{ ((c.overlay ?? 55) / 100)|number_format(2, '.', '') }}"></div>
+<div class="container hero-card-grid">
+    <div class="hero-text">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        <h1>{{ c.heading }}</h1>
+        {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+    </div>
+    {% if c.show_status and (info.open.state != 'unknown' or info.address or info.phone) %}
+    <aside class="hero-glass" aria-label="Visit us">
+        {% include '@sections/_shared/open_status.twig' %}
+        <ul class="hero-glass-list">
+            {% if info.address %}<li>{{ icon('geo-alt') }}<span>{{ info.address }}{% if info.map_link %}<a href="{{ info.map_link }}" target="_blank" rel="noopener">Get directions</a>{% endif %}</span></li>{% endif %}
+            {% if info.phone %}<li>{{ icon('telephone') }}<a href="{{ info.phone.href }}">{{ info.phone.display }}</a></li>{% endif %}
+            {% if info.whatsapp %}<li>{{ icon('whatsapp') }}<a href="{{ info.whatsapp.href }}" target="_blank" rel="noopener">{{ info.whatsapp.display }}</a></li>{% endif %}
+        </ul>
+    </aside>
+    {% endif %}
+</div>

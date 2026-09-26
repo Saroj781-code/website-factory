@@ -1,0 +1,36 @@
+{
+    "label": "FAQ",
+    "description": "Questions and answers (accordion). Adds FAQ structured data so Google can show them in search.",
+    "variants": {
+        "v1": "Accordion",
+        "v2": "Two columns with a help card"
+    },
+    "hide_if_empty": ["library", "items"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "FAQ" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Frequently asked questions" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        {
+            "name": "source", "type": "select", "label": "Questions come from", "default": "manual",
+            "options": { "manual": "Typed here (this section only)", "library": "Content tab (FAQs)" }
+        },
+        { "name": "library", "type": "items", "label": "Which questions", "item_type": "faq", "show_if": { "source": ["library"] } },
+        {
+            "name": "items", "type": "repeater", "label": "Questions", "item_label": "question", "max_items": 30, "show_if": { "source": ["manual"] },
+            "fields": [
+                { "name": "question", "type": "text", "label": "Question", "required": true, "max": 200 },
+                { "name": "answer", "type": "textarea", "label": "Answer", "required": true, "max": 1500, "rows": 3 }
+            ],
+            "default": [
+                { "question": "Do you deliver?", "answer": "Yes — order on WhatsApp and we deliver within 5 km." },
+                { "question": "Do you take table bookings?", "answer": "Yes, call or WhatsApp us to book a table, especially on weekends." },
+                { "question": "Is parking available?", "answer": "Yes, free parking is available in front of the restaurant." }
+            ]
+        },
+        { "name": "open_first", "type": "toggle", "label": "Open the first answer", "default": true },
+        { "name": "help_title", "type": "text", "label": "Help card title", "max": 80, "default": "Still have a question?", "variants": ["v2"] },
+        { "name": "help_text", "type": "textarea", "label": "Help card text", "max": 300, "default": "Message us on WhatsApp — we usually reply within minutes.", "variants": ["v2"] },
+        { "name": "cta", "type": "cta", "label": "Button", "default": { "label": "Ask on WhatsApp", "type": "whatsapp", "value": "" } },
+        { "name": "schema", "type": "toggle", "label": "Add FAQ structured data for Google", "default": true, "help": "Use it on one FAQ section per page." }
+    ]
+}

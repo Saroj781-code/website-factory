@@ -211,6 +211,15 @@
     // ------------------------------------------------------------------
     // Add section
     // ------------------------------------------------------------------
+    var addSearch = document.querySelector('[data-add-search]');
+    if (addSearch) {
+        addSearch.addEventListener('input', function () {
+            var q = addSearch.value.trim().toLowerCase();
+            document.querySelectorAll('[data-add-group]').forEach(function (g) {
+                g.hidden = q !== '' && g.dataset.addGroup.indexOf(q) === -1;
+            });
+        });
+    }
     document.querySelectorAll('[data-add-type]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             if (dirty && !window.confirm('You have unsaved changes in the open section. Discard them?')) return;

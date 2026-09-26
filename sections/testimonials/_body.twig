@@ -1,0 +1,72 @@
+{# Both variants: reviews from the Content tab or typed here, turned into one shape first. #}
+{% set sources = {google: ['google', 'Google'], facebook: ['facebook', 'Facebook'], whatsapp: ['whatsapp', 'WhatsApp'], justdial: ['telephone', 'Justdial'], other: ['chat-quote', '']} %}
+{% set rows = [] %}
+{% if c.source == 'library' %}
+    {% for it in c.library.items %}
+        {% set rows = rows|merge([{name: it.name, text: it.short ?: it.long|striptags, rating: (it.extra.rating ?? 5) + 0, location: it.extra_text.location ?? '', src: it.extra.source ?? 'other', photo: it.image}]) %}
+    {% endfor %}
+{% else %}
+    {% for r in c.items %}
+        {% set rows = rows|merge([{name: r.name, text: r.text, rating: r.rating + 0, location: r.location, src: r.review_source, photo: r.photo}]) %}
+    {% endfor %}
+{% endif %}
+{% set avg = rows ? (rows|reduce((sum, r) => sum + r.rating, 0) / rows|length) : 0 %}
+{% set link = c.reviews_link starts with 'https://' or c.reviews_link starts with 'http://' ? c.reviews_link : '' %}
+
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+        {% if c.show_summary and rows %}
+        <p class="review-summary">
+            <strong>{{ avg|number_format(1) }}</strong>
+            <span class="stars" aria-hidden="true">{% for i in 1..5 %}{{ icon('star-fill', i > avg|round ? 'off' : '') }}{% endfor %}</span>
+            <span class="sr-only">Average rating {{ avg|number_format(1) }} out of 5</span>
+            <span class="review-count">from {{ rows|length }} review{{ rows|length > 1 ? 's' }}</span>
+        </p>
+        {% endif %}
+    </div>
+    {% if not rows %}{% include '@sections/_shared/empty.twig' with {message: 'No reviews yet — type them here or add them in the Content tab (Testimonials).'} %}{% endif %}
+
+    {% if s.variant == 'v2' %}
+    <div class="quote-slider" data-quote-slider>
+        <div class="quote-track" data-quote-track>
+            {% for r in rows %}
+            <figure class="quote-slide">
+                {{ icon('quote', 'quote-mark') }}
+                <blockquote><p>{{ r.text }}</p></blockquote>
+                <figcaption>
+                    {% include '@sections/testimonials/_person.twig' %}
+                </figcaption>
+            </figure>
+            {% endfor %}
+        </div>
+        {% if rows|length > 1 %}
+        <div class="quote-nav">
+            <button type="button" class="quote-arrow" data-quote-prev aria-label="Previous review">{{ icon('arrow-left') }}</button>
+            <span class="quote-count" data-quote-count aria-live="polite">1 / {{ rows|length }}</span>
+            <button type="button" class="quote-arrow" data-quote-next aria-label="Next review">{{ icon('arrow-right') }}</button>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="review-grid">
+        {% for r in rows %}
+        <figure class="review-card">
+            <div class="review-top">
+                <span class="stars" role="img" aria-label="{{ r.rating }} out of 5 stars">{% for i in 1..5 %}{{ icon('star-fill', i > r.rating ? 'off' : '') }}{% endfor %}</span>
+                {% set src = sources[r.src] ?? sources.other %}
+                {% if src[1] %}<span class="review-src" title="Review on {{ src[1] }}">{{ icon(src[0]) }}<span class="sr-only">Review on {{ src[1] }}</span></span>{% endif %}
+            </div>
+            <blockquote><p>{{ r.text }}</p></blockquote>
+            <figcaption>{% include '@sections/testimonials/_person.twig' %}</figcaption>
+        </figure>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if link %}
+    <div class="btn-group btn-group--center">
+        <a class="btn btn-outline" href="{{ link }}" target="_blank" rel="noopener">{{ icon('google') }}<span>Read all reviews</span></a>
+    </div>
+    {% endif %}
+</div>
