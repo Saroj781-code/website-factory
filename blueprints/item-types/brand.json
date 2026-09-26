@@ -1,0 +1,11 @@
+{
+    "label": "Brand",
+    "plural": "Brands",
+    "icon": "patch-check",
+    "sort": 8,
+    "uses": ["images", "featured"],
+    "names": { "name": "Brand name", "images": "Logo" },
+    "extra": [
+        { "name": "link", "type": "text", "label": "Link (optional)", "max": 300, "placeholder": "https://…" }
+    ]
+}

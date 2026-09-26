@@ -35,6 +35,10 @@ require __DIR__ . '/SectionRepository.php';
 require __DIR__ . '/ThemePresetRepository.php';
 require __DIR__ . '/MediaRepository.php';
 require __DIR__ . '/MediaUsage.php';
+require __DIR__ . '/ItemCategoryRepository.php';
+require __DIR__ . '/ItemRepository.php';
+require __DIR__ . '/ItemForm.php';
+require __DIR__ . '/ItemCsv.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

@@ -1,0 +1,15 @@
+{
+    "label": "Team member",
+    "plural": "Team",
+    "icon": "people",
+    "sort": 5,
+    "uses": ["category", "short", "long", "images", "cta", "featured"],
+    "names": { "name": "Full name", "short": "One-line bio", "long": "About", "images": "Photo" },
+    "cta_default": { "type": "none", "label": "" },
+    "extra": [
+        { "name": "role", "type": "text", "label": "Role / designation", "max": 80, "placeholder": "Senior Stylist" },
+        { "name": "department", "type": "text", "label": "Department", "max": 60 },
+        { "name": "qualification", "type": "text", "label": "Qualification", "max": 120, "placeholder": "MBBS, MD (Medicine)" },
+        { "name": "experience", "type": "text", "label": "Experience", "max": 40, "placeholder": "12 years" }
+    ]
+}

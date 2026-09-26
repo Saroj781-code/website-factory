@@ -1,0 +1,12 @@
+{
+    "label": "Product",
+    "plural": "Products",
+    "icon": "bag",
+    "sort": 2,
+    "uses": ["category", "short", "long", "price", "discount", "images", "sku", "cta", "featured"],
+    "cta_default": { "type": "whatsapp", "label": "Order on WhatsApp" },
+    "extra": [
+        { "name": "brand", "type": "text", "label": "Brand", "max": 60 },
+        { "name": "unit", "type": "text", "label": "Unit / size", "max": 40, "placeholder": "500 g / 1 L / per piece" }
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "label": "Property",
+    "plural": "Properties",
+    "icon": "house-door",
+    "sort": 7,
+    "uses": ["category", "short", "long", "price", "discount", "images", "sku", "cta", "featured"],
+    "names": { "name": "Property title", "sku": "Listing ID" },
+    "cta_default": { "type": "whatsapp", "label": "Enquire on WhatsApp" },
+    "extra": [
+        { "name": "location", "type": "text", "label": "Location", "max": 100, "placeholder": "Patia, Bhubaneswar" },
+        { "name": "size", "type": "text", "label": "Size", "max": 40, "placeholder": "1250 sq ft" },
+        { "name": "bhk", "type": "select", "label": "BHK", "default": "", "options": { "": "—", "1rk": "1 RK", "1": "1 BHK", "2": "2 BHK", "3": "3 BHK", "4": "4 BHK", "5": "5+ BHK" } },
+        { "name": "property_type", "type": "select", "label": "Property type", "default": "flat", "options": { "flat": "Flat / apartment", "house": "Independent house", "villa": "Villa", "plot": "Plot / land", "shop": "Shop", "office": "Office" } },
+        { "name": "deal", "type": "select", "label": "For", "default": "sale", "options": { "sale": "Sale", "rent": "Rent" } }
+    ]
+}

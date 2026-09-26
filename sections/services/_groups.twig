@@ -1,0 +1,33 @@
+{#
+  Services as groups of rows, the same shape for both sources:
+  groups: [{name, rows: [{title, description, price, mrp, off, icon, image, meta, cta, out}]}]
+  Included with "only" by v1/v2, which then include their own row template per row.
+#}
+{%- set groups = [] %}
+{%- if c.source == 'library' %}
+    {%- set cats = c.group ? c.library.categories : [{name: '', items: c.library.items}] %}
+    {%- for cat in cats %}
+        {%- set rows = [] %}
+        {%- for it in cat.items %}
+            {%- set rows = rows|merge([{
+                title: it.name, description: it.short, price: it.price_label, mrp: it.mrp_label, off: it.discount_percent,
+                icon: it.extra.icon ?? '', image: it.image, meta: it.extra_text.duration ?? '', cta: it.cta, out: it.out_of_stock
+            }]) %}
+        {%- endfor %}
+        {%- set groups = groups|merge([{name: cat.name, rows: rows}]) %}
+    {%- endfor %}
+{%- else %}
+    {%- set rows = [] %}
+    {%- for item in c.items %}
+        {%- set rows = rows|merge([{
+            title: item.title, description: item.description, price: item.price, mrp: '', off: 0,
+            icon: item.icon, image: item.image ?? '', meta: '', cta: null, out: false
+        }]) %}
+    {%- endfor %}
+    {%- set groups = [{name: '', rows: rows}] %}
+{%- endif %}
+{%- for group in groups %}
+    {%- set title = group.name ?: (groups|length > 1 ? 'Other' : '') %}
+    {%- if title %}<h3 class="items-group-title">{{ title }}</h3>{%- endif %}
+    {%- include row_template with {rows: group.rows, c: c, s: s} only %}
+{%- endfor %}

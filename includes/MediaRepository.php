@@ -93,6 +93,44 @@ final class MediaRepository
         DB::update('media', $data, ['id' => $id]);
     }
 
+    /**
+     * Put a media row into another site's library: the target's image with the same hash when it
+     * has one, otherwise a file copy (original + variants, already processed). @return int target media id
+     */
+    public static function copyToSite(array $m, int $targetSiteId): int
+    {
+        if (!empty($m['hash']) && ($existing = self::findByHash($targetSiteId, $m['hash']))) {
+            return (int) $existing['id'];
+        }
+        $ext = pathinfo($m['path'], PATHINFO_EXTENSION);
+        $base = sprintf('uploads/site-%d/%s/%s', $targetSiteId, date('Y/m'), bin2hex(random_bytes(8)));
+        $dir = APP_ROOT . '/' . dirname($base);
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new RuntimeException('Could not create the upload folder.');
+        }
+        $copy = function (string $from, string $to): void {
+            if (!str_starts_with($from, 'uploads/site-') || str_contains($from, '..') || !is_file(APP_ROOT . '/' . $from)) {
+                throw new RuntimeException('Source image file is missing.');
+            }
+            copy(APP_ROOT . '/' . $from, APP_ROOT . '/' . $to);
+        };
+        $copy($m['path'], "{$base}.{$ext}");
+        $variants = [];
+        foreach ($m['variants'] as $v) {
+            $vPath = "{$base}-{$v['w']}.webp";
+            $copy($v['path'], $vPath);
+            $variants[] = array_merge($v, ['path' => $vPath]);
+        }
+        $id = self::create($targetSiteId, [
+            'kind' => $m['kind'], 'path' => "{$base}.{$ext}", 'mime' => $m['mime'], 'size' => $m['size'],
+            'width' => $m['width'], 'height' => $m['height'], 'variants' => $variants, 'hash' => (string) ($m['hash'] ?? ''),
+        ], $m['filename'], (string) ($m['folder'] ?? ''));
+        if (!empty($m['alt'])) {
+            self::updateMeta($id, $m['alt'], (string) ($m['folder'] ?? ''));
+        }
+        return $id;
+    }
+
     public static function updateMeta(int $id, string $alt, string $folder): void
     {
         DB::update('media', ['alt' => $alt !== '' ? $alt : null, 'folder' => $folder !== '' ? $folder : null], ['id' => $id]);

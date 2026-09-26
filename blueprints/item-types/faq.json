@@ -1,0 +1,9 @@
+{
+    "label": "FAQ",
+    "plural": "FAQs",
+    "icon": "question-circle",
+    "sort": 9,
+    "uses": ["category", "long", "featured"],
+    "names": { "name": "Question", "long": "Answer" },
+    "extra": []
+}

@@ -1,0 +1,20 @@
+<div class="services-grid services-grid--{{ c.columns }}">
+    {% for item in rows %}
+    <article class="card service-card{{ item.out ? ' is-out' }}">
+        {% if item.image and not item.icon %}
+            {{ image(item.image, {alt: item.title, class: 'service-card-img media-img', sizes: '(min-width: 992px) 33vw, (min-width: 600px) 50vw, 100vw'}) }}
+        {% elseif item.icon %}
+            <div class="icon-box">{{ icon(item.icon) }}</div>
+        {% endif %}
+        <h3>{{ item.title }}</h3>
+        {% if item.meta %}<p class="service-meta">{{ icon('clock') }} {{ item.meta }}</p>{% endif %}
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        {% if item.price %}
+            <p class="service-price">{{ item.price }}{% if item.mrp %} <s class="price-mrp">{{ item.mrp }}</s>{% if item.off %} <span class="price-off">{{ item.off }}% off</span>{% endif %}{% endif %}</p>
+        {% endif %}
+        {% if item.cta and item.cta.enabled %}
+            <a class="btn btn-sm btn-outline service-cta" {{ cta_attrs(item.cta) }}>{{ icon(item.cta.icon) }} {{ item.cta.label }}</a>
+        {% endif %}
+    </article>
+    {% endfor %}
+</div>

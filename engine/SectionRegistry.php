@@ -12,7 +12,7 @@ namespace Engine;
  */
 final class SectionRegistry
 {
-    public const FIELD_TYPES = ['text', 'textarea', 'richtext', 'number', 'select', 'toggle', 'image', 'gallery', 'cta', 'repeater', 'color', 'date', 'heading'];
+    public const FIELD_TYPES = ['text', 'textarea', 'richtext', 'number', 'select', 'toggle', 'image', 'gallery', 'cta', 'repeater', 'color', 'date', 'heading', 'items'];
     public const CTA_TYPES = ['whatsapp' => 'WhatsApp', 'call' => 'Call', 'link' => 'Link', 'scroll' => 'Scroll to section'];
 
     private const NAME_PATTERN = '/^[a-z][a-z0-9_]*$/';
@@ -122,6 +122,17 @@ final class SectionRegistry
      * Load and validate one package folder (also used for layouts/headers and layouts/footers).
      * @return array{0: array, 1: string[], 2: string[]} [definition, fatal problems, warnings]
      */
+    /** Validate a standalone SchemaForm field list (item types, etc.). @return string[] problems */
+    public static function validateFieldList(array $fields, string $context = 'fields'): array
+    {
+        $problems = [];
+        if (!array_is_list($fields)) {
+            return ["{$context} must be an array."];
+        }
+        self::validateFields($fields, [], $context, false, $problems);
+        return $problems;
+    }
+
     public static function loadPackage(string $type, string $path): array
     {
         $problems = [];
@@ -248,6 +259,13 @@ final class SectionRegistry
                     $ctaType = $field['default']['type'] ?? 'link';
                     if (isset($field['default']) && (!is_array($field['default']) || !isset(self::CTA_TYPES[$ctaType]))) {
                         $problems[] = "{$where}: default must be {label, type, value} with a valid type.";
+                    }
+                    break;
+                case 'items':
+                    if (!$allowRepeater) {
+                        $problems[] = "{$where}: an items list can't be used here.";
+                    } elseif (!is_string($field['item_type'] ?? null) || !ItemTypes::instance()->has($field['item_type'])) {
+                        $problems[] = "{$where}: \"item_type\" must be a known item type (blueprints/item-types).";
                     }
                     break;
                 case 'repeater':

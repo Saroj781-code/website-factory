@@ -41,9 +41,9 @@ final class MediaUsage
         $site = DB::one('SELECT settings_json FROM sites WHERE id = ?', [$siteId]);
         $add((string) ($site['settings_json'] ?? ''), 'Header & footer', admin_url('site-elements.php', ['site' => $siteId]));
 
-        foreach (DB::all('SELECT id, name, image_id, extra_json FROM items WHERE site_id = ?', [$siteId]) as $item) {
-            $json = (string) ($item['extra_json'] ?? '') . ($item['image_id'] ? ' media:' . $item['image_id'] : '');
-            $add($json, 'Item › ' . $item['name'], admin_url('sites.php', ['action' => 'edit', 'id' => $siteId]));
+        foreach (DB::all('SELECT * FROM items WHERE site_id = ?', [$siteId]) as $item) {
+            $json = (string) ($item['extra_json'] ?? '') . ' ' . (string) ($item['images_json'] ?? '') . ($item['image_id'] ? ' media:' . $item['image_id'] : '');
+            $add($json, 'Item › ' . $item['name'], admin_url('items.php', ['site' => $siteId, 'type' => $item['type'], 'action' => 'edit', 'id' => $item['id']]));
         }
 
         foreach ($uses as $id => $places) {

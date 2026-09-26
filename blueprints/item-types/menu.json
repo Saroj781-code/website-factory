@@ -1,0 +1,14 @@
+{
+    "label": "Menu item",
+    "plural": "Menu",
+    "icon": "egg-fried",
+    "sort": 3,
+    "uses": ["category", "short", "long", "price", "discount", "images", "cta", "featured"],
+    "names": { "name": "Dish name", "short": "Short description" },
+    "cta_default": { "type": "whatsapp", "label": "Order on WhatsApp" },
+    "extra": [
+        { "name": "diet", "type": "select", "label": "Veg / non-veg", "default": "veg", "options": { "veg": "Veg", "non_veg": "Non-veg", "egg": "Egg" } },
+        { "name": "spicy", "type": "select", "label": "Spicy level", "default": "none", "options": { "none": "Not spicy", "mild": "Mild", "medium": "Medium", "hot": "Hot" } },
+        { "name": "serves", "type": "text", "label": "Serves / portion", "max": 30, "placeholder": "Serves 2 / Half plate" }
+    ]
+}

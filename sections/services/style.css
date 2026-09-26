@@ -33,3 +33,15 @@
 @media (min-width: 600px) {
     .s-services--v2 .service-thumb { width: 96px; height: 96px; }
 }
+
+/* Content-tab services: category titles, duration, strike price, per-item button */
+.s-services .items-group-title { margin: 2rem 0 1rem; font-size: 1.25rem; }
+.s-services .items-group-title:first-child { margin-top: 0; }
+.s-services .service-meta { margin: 0; color: var(--muted); font-size: .9rem; }
+.s-services .price-mrp { margin-left: .35rem; color: var(--muted); font-weight: 400; font-size: .85em; }
+.s-services .price-off { color: var(--primary); font-size: .8em; font-weight: 600; }
+.s-services .is-out { opacity: .6; }
+.s-services--v1 .service-card-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--radius-card) * .6); }
+.s-services--v1 .service-cta { align-self: flex-start; margin-top: .5rem; }
+.s-services--v2 .service-cta-link { display: inline-flex; gap: .35rem; margin-top: .35rem; font-size: .9rem; font-weight: 600; }
+.s-services--v2 .service-price { display: flex; flex-direction: column; align-items: flex-end; }

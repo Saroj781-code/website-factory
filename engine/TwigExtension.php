@@ -5,11 +5,20 @@ namespace Engine;
 
 use Twig\Extension\AbstractExtension;
 use Twig\Markup;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /** Helpers available inside layout and section templates. */
 final class TwigExtension extends AbstractExtension
 {
+    public function getFilters(): array
+    {
+        return [
+            // {{ 100000|inr }} → ₹1,00,000
+            new TwigFilter('inr', [Money::class, 'inr']),
+        ];
+    }
+
     public function getFunctions(): array
     {
         return [

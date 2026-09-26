@@ -440,3 +440,13 @@ a.wf-stat:hover {
 .wf-hours-slot { display: flex; align-items: center; gap: .35rem; }
 .wf-hours-slot input { width: 7.5rem; }
 .wf-hours-row.is-closed .wf-hours-slots, .wf-hours-row.is-closed [data-hours-split] + label { opacity: .35; pointer-events: none; }
+
+/* Content tab (items) */
+.wf-type-pills { gap: .25rem; flex-wrap: wrap; }
+.wf-type-pills .nav-link { padding: .3rem .7rem; font-size: .9rem; }
+.wf-item-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: .375rem; border: 1px solid var(--bs-border-color); display: inline-flex; align-items: center; justify-content: center; }
+.wf-item-thumb--empty { color: var(--bs-secondary-color); background: var(--bs-tertiary-bg); }
+.wf-items-table tr.sortable-ghost { opacity: .4; }
+.wf-bulk-bar { position: sticky; top: .5rem; z-index: 5; border-color: var(--bs-primary-border-subtle); background: var(--bs-primary-bg-subtle); }
+.wf-import-map td, .wf-import-map th { vertical-align: middle; }
+.wf-import-preview td { font-size: .85rem; }

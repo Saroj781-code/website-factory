@@ -1,0 +1,13 @@
+{
+    "label": "Testimonial",
+    "plural": "Testimonials",
+    "icon": "chat-quote",
+    "sort": 6,
+    "uses": ["short", "long", "images", "featured"],
+    "names": { "name": "Customer name", "short": "Review (short)", "long": "Review (full, optional)", "images": "Customer photo" },
+    "extra": [
+        { "name": "rating", "type": "select", "label": "Rating", "default": "5", "options": { "5": "★★★★★ 5", "4": "★★★★☆ 4", "3": "★★★☆☆ 3", "2": "★★☆☆☆ 2", "1": "★☆☆☆☆ 1" } },
+        { "name": "source", "type": "select", "label": "Source", "default": "google", "options": { "google": "Google", "facebook": "Facebook", "whatsapp": "WhatsApp", "justdial": "Justdial", "other": "Other" } },
+        { "name": "location", "type": "text", "label": "Customer location", "max": 60, "placeholder": "Cuttack" }
+    ]
+}

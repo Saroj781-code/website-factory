@@ -230,7 +230,8 @@
             var rules = JSON.parse(wrap.dataset.showIf);
             var form = wrap.closest('form') || document;
             // "style[bg_color]" → "style"; "header[settings][x]" → "header[settings]"
-            var prefix = (wrap.querySelector('[name]') || {name: ''}).name.replace(/\[[^\[\]]*\]$/, '');
+            var prefix = wrap.dataset.showPrefix !== undefined ? wrap.dataset.showPrefix
+                : (wrap.querySelector('[name]') || {name: ''}).name.replace(/\[[^\[\]]*\]$/, '');
             var visible = Object.keys(rules).every(function (field) {
                 var input = form.querySelector('[name="' + prefix + '[' + field + ']"]');
                 return input && rules[field].indexOf(input.value) !== -1;
@@ -240,6 +241,11 @@
     };
     document.addEventListener('change', function (ev) {
         if (ev.target.closest('form')) window.wfApplyShowIf(ev.target.closest('form'));
+        // "items" field: the category select only for source = One category
+        if (ev.target.matches('[data-items-source]')) {
+            var cat = ev.target.closest('[data-items-field]').querySelector('[data-items-category]');
+            if (cat) cat.classList.toggle('d-none', ev.target.value !== 'category');
+        }
     });
 
     document.addEventListener('DOMContentLoaded', function () {

@@ -58,6 +58,20 @@ final class SiteRepository
         return $counts;
     }
 
+    /** id => "Site name (Client)" of every other non-archived site, e.g. for "copy to site". */
+    public static function otherOptions(int $exceptId): array
+    {
+        $out = [];
+        foreach (DB::all(
+            'SELECT s.id, s.name, c.name AS client FROM sites s LEFT JOIN clients c ON c.id = s.client_id
+              WHERE s.id <> ? AND s.archived_at IS NULL ORDER BY s.name',
+            [$exceptId]
+        ) as $r) {
+            $out[(int) $r['id']] = $r['name'] . ($r['client'] ? " ({$r['client']})" : '');
+        }
+        return $out;
+    }
+
     /** All sites of one client (archived included). */
     public static function forClient(int $clientId): array
     {

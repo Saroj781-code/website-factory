@@ -11,7 +11,15 @@
         { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
         { "name": "columns", "type": "select", "label": "Cards per row (desktop)", "options": { "2": "2", "3": "3", "4": "4" }, "default": "3", "variants": ["v1"] },
         {
-            "name": "items", "type": "repeater", "label": "Services", "item_label": "service", "min_items": 1, "max_items": 24,
+            "name": "source", "type": "select", "label": "Services come from", "default": "manual",
+            "options": { "manual": "Typed here (this section only)", "library": "Content tab (shared service list)" },
+            "help": "Content tab: services with prices, categories and images, reusable on every page."
+        },
+        { "name": "library", "type": "items", "label": "Which services", "item_type": "service", "show_if": { "source": ["library"] } },
+        { "name": "group", "type": "toggle", "label": "Group by category", "show_if": { "source": ["library"] } },
+        {
+            "name": "items", "type": "repeater", "label": "Services", "item_label": "service", "min_items": 0, "max_items": 24,
+            "show_if": { "source": ["manual"] },
             "fields": [
                 {
                     "name": "icon", "type": "select", "label": "Icon", "default": "star",

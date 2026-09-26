@@ -27,6 +27,19 @@ final class SchemaForm
     {
     }
 
+    /** @var array<string, array<int,string>> item type => [category id => name] */
+    private array $itemCategories = [];
+    /** @var array<string,int> item type => number of items */
+    private array $itemCounts = [];
+
+    /** Category choices and counts for "items" fields. */
+    public function withItems(array $categoriesByType, array $counts): self
+    {
+        $this->itemCategories = $categoriesByType;
+        $this->itemCounts = $counts;
+        return $this;
+    }
+
     /** Thumbnails for media library references in image/gallery fields. */
     public function withMediaThumbs(array $thumbs): self
     {
@@ -70,6 +83,7 @@ final class SchemaForm
             'cta'      => $this->normalizeCta(is_array($default) ? $default : []),
             'repeater' => array_map(fn ($item) => $this->normalize($f['fields'], is_array($item) ? $item : []), $default ?? []),
             'gallery'  => [],
+            'items'    => ItemPresenter::normalizeConfig([], is_array($default) ? $default : []),
             default    => (string) ($default ?? ''),
         };
     }
@@ -81,6 +95,7 @@ final class SchemaForm
             'toggle'   => (bool) $value,
             'cta'      => $this->normalizeCta(is_array($value) ? $value : []),
             'gallery'  => array_values(array_filter(is_array($value) ? $value : [], fn ($v) => is_string($v) && $v !== '')),
+            'items'    => ItemPresenter::normalizeConfig($value, is_array($f['default'] ?? null) ? $f['default'] : []),
             'repeater' => array_values(array_map(
                 fn ($item) => $this->normalize($f['fields'], $item),
                 array_filter(is_array($value) ? $value : [], 'is_array')
@@ -245,6 +260,17 @@ final class SchemaForm
                 }
                 return $items;
 
+            case 'items':
+                $raw = is_array($raw) ? $raw : [];
+                $value = ItemPresenter::normalizeConfig($raw);
+                if (isset($raw['limit']) && $raw['limit'] !== '' && (!is_numeric($raw['limit']) || (int) $raw['limit'] < 0 || (int) $raw['limit'] > ItemPresenter::MAX_LIMIT)) {
+                    $errors["{$path}.limit"] = "{$label}: show between 0 (all) and " . ItemPresenter::MAX_LIMIT . ' items.';
+                }
+                if ($value['source'] === 'category' && $value['category'] === '') {
+                    $errors["{$path}.category"] = "{$label}: choose a category.";
+                }
+                return $value;
+
             case 'cta':
                 return $this->cleanCta($f, is_array($raw) ? $raw : [], $path, $errors);
 
@@ -367,12 +393,13 @@ final class SchemaForm
                 . '</div>',
             'date'     => '<input type="date" class="form-control' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '">',
             'cta'      => $this->ctaControl($id, $name, $path, $value, $errors),
+            'items'    => $this->itemsControl($f, $id, $name, $path, $value, $errors),
             'repeater' => $this->repeaterControl($f, $value, $name, $path, $errors, $variant),
             default    => '',
         };
 
         $showIf = !empty($f['show_if']) && is_array($f['show_if'])
-            ? ' data-show-if="' . self::h(json_encode($f['show_if'])) . '"' : '';
+            ? ' data-show-if="' . self::h(json_encode($f['show_if'])) . '" data-show-prefix="' . self::h(preg_replace('/\[[^\[\]]*\]$/', '', $name)) . '"' : '';
         $html = '<div class="mb-3 wf-field wf-field-' . $f['type'] . '" data-field="' . self::h($path) . '"' . $showIf . '>';
         if ($f['type'] !== 'toggle') {
             $html .= '<label class="form-label fw-semibold small" for="' . $id . '">' . $label . $hint . '</label>';
@@ -460,6 +487,30 @@ final class SchemaForm
             . '<div class="col-sm-4"><input type="text" class="form-control form-control-sm' . ($valueErr ? ' is-invalid' : '') . '" name="' . self::h($name) . '[value]" value="' . self::h($cta['value']) . '" placeholder="Number / URL / section id" aria-label="Value">'
             . ($valueErr ? '<div class="invalid-feedback">' . self::h($valueErr) . '</div>' : '') . '</div>'
             . '</div><div class="form-text">WhatsApp / Call: empty uses the Business info number. Scroll: section id, e.g. <code>contact</code>.</div>';
+    }
+
+    /** Source / category / how many / sort for a list of items from the Content tab. */
+    private function itemsControl(array $f, string $id, string $name, string $path, array $v, array $errors): string
+    {
+        $type = (string) $f['item_type'];
+        $categories = $this->itemCategories[$type] ?? [];
+        $count = $this->itemCounts[$type] ?? null;
+        $catErr = $errors["{$path}.category"] ?? null;
+        $limitErr = $errors["{$path}.limit"] ?? null;
+        $n = self::h($name);
+        $plural = ItemTypes::instance()->get($type)['plural'] ?? $type;
+        $note = $count === null ? '' : ($count === 0
+            ? '<span class="text-warning-emphasis">No ' . self::h(mb_strtolower($plural)) . ' yet</span> — add them in the <strong>Content</strong> tab.'
+            : self::h($count . ' ' . mb_strtolower($plural)) . ' in the <strong>Content</strong> tab. Hidden items are never shown.');
+        return '<div class="row g-2" id="' . $id . '" data-items-field>'
+            . '<div class="col-sm-4"><select class="form-select form-select-sm" name="' . $n . '[source]" aria-label="Which items" data-items-source>' . $this->options(ItemPresenter::SOURCES, $v['source']) . '</select></div>'
+            . '<div class="col-sm-4' . ($v['source'] === 'category' ? '' : ' d-none') . '" data-items-category><select class="form-select form-select-sm' . ($catErr ? ' is-invalid' : '') . '" name="' . $n . '[category]" aria-label="Category">'
+            . '<option value="">— Category —</option>' . $this->options($categories, $v['category']) . '</select>'
+            . ($catErr ? '<div class="invalid-feedback">' . self::h($catErr) . '</div>' : '') . '</div>'
+            . '<div class="col-sm-2"><input type="number" min="0" max="' . ItemPresenter::MAX_LIMIT . '" class="form-control form-control-sm' . ($limitErr ? ' is-invalid' : '') . '" name="' . $n . '[limit]" value="' . (int) $v['limit'] . '" title="How many (0 = all)" aria-label="How many (0 = all)">'
+            . ($limitErr ? '<div class="invalid-feedback">' . self::h($limitErr) . '</div>' : '') . '</div>'
+            . '<div class="col-sm-4 col-md"><select class="form-select form-select-sm" name="' . $n . '[sort]" aria-label="Sort">' . $this->options(ItemPresenter::SORTS, $v['sort']) . '</select></div>'
+            . '</div><div class="form-text">How many: 0 = all. ' . $note . '</div>';
     }
 
     private function repeaterControl(array $f, array $items, string $name, string $path, array $errors, string $variant): string

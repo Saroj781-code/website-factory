@@ -1,0 +1,16 @@
+{
+    "label": "Plan",
+    "plural": "Plans",
+    "icon": "wifi",
+    "sort": 4,
+    "uses": ["category", "short", "long", "price", "discount", "cta", "featured"],
+    "names": { "name": "Plan name", "price": "Price" },
+    "cta_default": { "type": "whatsapp", "label": "Get this plan" },
+    "extra": [
+        { "name": "speed", "type": "text", "label": "Speed", "max": 30, "placeholder": "100 Mbps" },
+        { "name": "validity", "type": "text", "label": "Validity / billing period", "max": 30, "placeholder": "per month / 3 months" },
+        { "name": "ott", "type": "text", "label": "OTT apps (comma separated)", "max": 300, "placeholder": "Netflix, Prime Video, Hotstar" },
+        { "name": "data", "type": "text", "label": "Data limit", "max": 30, "placeholder": "Unlimited / 3.3 TB" },
+        { "name": "highlighted", "type": "toggle", "label": "Highlight as “Most popular”", "default": false }
+    ]
+}

@@ -30,6 +30,8 @@ final class Renderer
     /** @var array<int, array> media rows of the site being rendered */
     private array $media = [];
 
+    private ?ItemPresenter $items = null;
+
     public static function create(UrlStrategy $urls, string $mode = 'preview'): self
     {
         return new self(
@@ -90,12 +92,15 @@ final class Renderer
      */
     /**
      * @param array $media media library rows of the site keyed by id (MediaRepository::map), for media:ID images
+     * @param array $items          all items of the site (ItemRepository::forSite), for "items" fields
+     * @param array $itemCategories all item categories of the site
      */
-    public function render(array $site, array $info, array $pages, array $page, array $sections, ?array $customPreset = null, array $media = []): string
+    public function render(array $site, array $info, array $pages, array $page, array $sections, ?array $customPreset = null, array $media = [], array $items = [], array $itemCategories = []): string
     {
         $this->media = $media;
         $placeholders = $this->placeholders($site, $info);
         $infoView = $this->prepareInfo($site, $info, $placeholders);
+        $this->items = new ItemPresenter($items, $itemCategories, fn (string $v) => $this->image($v), $infoView, $placeholders);
 
         $views = [];
         $usedTypes = [];
@@ -494,6 +499,7 @@ final class Renderer
                 'gallery'          => array_values(array_filter(array_map(fn ($v) => $this->image((string) $v), (array) $value))),
                 'cta'              => $this->cta($value, $ph, $info),
                 'repeater'         => array_map(fn ($item) => $this->prepare($f['fields'], $item, $ph, $info), $value),
+                'items'            => $this->items?->present($f['item_type'], $value) ?? ['items' => [], 'categories' => []],
                 default            => $value,
             };
         }

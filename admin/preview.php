@@ -42,5 +42,7 @@ echo $renderer->render(
     $page,
     SectionRepository::forPage((int) $page['id']),
     ThemePresetRepository::layerFor(SiteRepository::theme($site)),
-    MediaRepository::map($siteId)
+    MediaRepository::map($siteId),
+    ItemRepository::forSite($siteId),
+    ItemCategoryRepository::forSite($siteId)
 );

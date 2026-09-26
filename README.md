@@ -142,6 +142,30 @@ site + page + sections + Business info + theme
 - **Holiday mode:** a banner at the top of the site and a note in the footer. The end date is checked in India time on the server and in the browser.
 - **Social links** now live in Business info (migration 003 copied the footer's old list), and so do **branches**.
 
+### Items / Content tab (Phase 4B)
+
+- **Item types** are JSON files in `blueprints/item-types/` (service, product, menu, plan, team, testimonial, property, brand, faq). A new type is one new file:
+  - `uses`: which common fields apply (category, short, long, price, discount, images, sku, cta, featured)
+  - `names`: label overrides (`"name": "Dish name"`)
+  - `cta_default`: the button new items get (`whatsapp` order, `enquire`, `call`, `link`, `none`)
+  - `extra`: SchemaForm fields stored in `items.extra_json` (e.g. veg/non-veg, spicy level, speed, BHK)
+- **Content tab (`admin/items.php`):** one tab per type with counts.
+  - List: search, category and status filters, drag to reorder (a filtered list swaps only the shown items).
+  - Bulk: change prices by % (rounded to ₹1/₹5/₹10 or not at all), set status, move to category, copy to another site, delete.
+  - Edit: common + type fields, several images, "Save & add next", Duplicate (the copy starts hidden).
+  - Categories per site and type: add, rename, drag to order, delete (items become Uncategorized).
+  - Status: Active, Hidden (never shown on the website), Out of stock (shown faded; the WhatsApp order button is disabled).
+- **Copy to another site:** categories are matched by name (created when missing), library images are copied into the target library — or the target's image with the same hash is reused. Slugs are made unique.
+- **CSV export:** UTF-8 with BOM (Hindi shows correctly in Excel), `extra_*` columns for type fields, cells starting with `= + - @` are neutralised. The same columns import back.
+- **Import (`admin/items-import.php`):** CSV (UTF-8 / BOM / UTF-16, comma, semicolon, tab or pipe) or `.xlsx` (openspout 4.x, MIT — licence in `vendor/openspout/openspout/LICENSE`; 5.x needs PHP 8.4), max 5 MB / 5000 rows.
+  1. Upload → rows are kept in `cache/imports/{token}.json` (removed after a day).
+  2. Match columns (guessed from names like naam, rate, mrp, offer price, and the type's field labels).
+  3. Dry run: every row is checked with the same rules as the edit form. Shows new / update / skip / error per row, the categories that will be created, and offers the error rows as a CSV (original columns + the reason).
+  4. Import valid rows in one transaction. Duplicates (same SKU, or same name in the same category) are skipped or updated — your choice; an update changes only the mapped columns.
+- **Money:** `Engine\Money::inr()` formats the Indian way (₹1,00,000); Twig filter `{{ price|inr }}`. Discount % is rounded down.
+- **Sections:** new SchemaForm field type `items` (`"item_type": "service"`) stores `{source: all|featured|category, category, limit, sort}`; `Engine\ItemPresenter` turns it into `{items, categories}` for templates (price labels, strike price, % off, images, option labels in `extra_text`, ready WhatsApp order/enquiry links). The Services section can take its list from the Content tab ("Services come from"), optionally grouped by category.
+- **Migration 004:** item status `active/hidden/out_of_stock` (old inactive/draft → hidden), `short_description`, `images_json`, and an index for lists.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:
@@ -183,6 +207,7 @@ sections/gallery/
 | `image` | URL or local path | https URL, or a path under `uploads/`, `stock/` or `assets/`. |
 | `cta` | `{label, type, value}` | `type` is `whatsapp`, `call`, `link` or `scroll`. An empty number uses Business info. An empty label hides the button. |
 | `repeater` | list of items | Has its own `fields`, one level deep. Optional `min_items` / `max_items`. |
+| `items` | `{source, category, limit, sort}` | A list from the Content tab. Needs `"item_type"`. Templates get `{items, categories}` (see Phase 4B). |
 
 **Common field options:**
 - `required`, `default`, `help`, `placeholder`, `max`.
