@@ -15,7 +15,7 @@ $site = SiteRepository::find((int) $page['site_id']) ?? abort(404, 'Site not fou
 $pageId = (int) $page['id'];
 $siteId = (int) $site['id'];
 $registry = SectionRegistry::instance();
-$form = new SchemaForm(rtrim(BASE_URL, '/'));
+$form = (new SchemaForm(rtrim(BASE_URL, '/')))->withMediaThumbs(MediaRepository::thumbMap((int) $page['site_id']));
 $self = admin_url('editor.php', ['page' => $pageId]);
 
 /** Section of this page (from POST/GET "id"), or a JSON 404. */
@@ -271,6 +271,7 @@ require __DIR__ . '/partials/header.php';
     </div>
 </div>
 
+<?php require __DIR__ . '/partials/media_picker.php'; ?>
 <script src="<?= e(asset('vendor/sortablejs/Sortable.min.js')) ?>"></script>
 <script src="<?= e(asset('admin/editor.js')) ?>"></script>
 <?php require __DIR__ . '/partials/footer.php'; ?>

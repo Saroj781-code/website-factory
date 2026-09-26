@@ -46,11 +46,24 @@
     window.addEventListener('scroll', onScroll, {passive: true});
     onScroll();
 
-    // Announcement: honour the start/end dates on the visitor's clock (the site is static).
+    // Dates are judged in India time (Asia/Kolkata), not the visitor's timezone.
+    function indiaToday() {
+        try {
+            return new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+        } catch (e) {
+            var t = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000);
+            return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+        }
+    }
+    var today = indiaToday();
+
+    // Holiday banner: hide once its end date has passed (the site is static).
+    var hol = d.querySelector('[data-holiday]');
+    if (hol && hol.getAttribute('data-until') && today > hol.getAttribute('data-until')) hol.hidden = true;
+
+    // Announcement: honour the start/end dates.
     var ann = d.querySelector('[data-announce]');
     if (ann) {
-        var now = new Date();
-        var today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
         var start = ann.getAttribute('data-start'), end = ann.getAttribute('data-end');
         if ((start && today < start) || (end && today > end) || read('sessionStorage', ann.getAttribute('data-announce-key'))) ann.hidden = true;
     }

@@ -27,6 +27,9 @@ final class Renderer
     ) {
     }
 
+    /** @var array<int, array> media rows of the site being rendered */
+    private array $media = [];
+
     public static function create(UrlStrategy $urls, string $mode = 'preview'): self
     {
         return new self(
@@ -85,8 +88,12 @@ final class Renderer
      * @param array $page     the page being rendered
      * @param array $sections section rows of that page, in order
      */
-    public function render(array $site, array $info, array $pages, array $page, array $sections, ?array $customPreset = null): string
+    /**
+     * @param array $media media library rows of the site keyed by id (MediaRepository::map), for media:ID images
+     */
+    public function render(array $site, array $info, array $pages, array $page, array $sections, ?array $customPreset = null, array $media = []): string
     {
+        $this->media = $media;
         $placeholders = $this->placeholders($site, $info);
         $infoView = $this->prepareInfo($site, $info, $placeholders);
 
@@ -115,7 +122,7 @@ final class Renderer
             // Section Style tab (style_json + custom_css), scoped to this section.
             $style = $this->form->normalize($styleFields, $this->decode($row['style_json'] ?? null));
             $isFirst = !array_filter($views, fn ($v) => !$v['missing']);
-            $compiled = SectionStyle::compile((int) $row['id'], $style, (string) ($row['custom_css'] ?? ''), $resolved['tokens'], $this->urls, $isFirst);
+            $compiled = SectionStyle::compile((int) $row['id'], $style, (string) ($row['custom_css'] ?? ''), $resolved['tokens'], fn (string $v) => $this->backgroundUrl($v), $isFirst);
             $sectionsCss .= $compiled['css'] !== '' ? $compiled['css'] . "\n" : '';
 
             // First section of a type gets the type as its id (#contact), later ones #contact-2 …
@@ -134,6 +141,7 @@ final class Renderer
                 }], $compiled['classes']))),
                 'divider_top'    => new Markup($compiled['divider_top'], 'UTF-8'),
                 'divider_bottom' => new Markup($compiled['divider_bottom'], 'UTF-8'),
+                'first'          => $isFirst, // first visible section: its images load eagerly
                 'menu_label'     => trim((string) $style['menu_label']),
                 'menu_hide'      => !empty($style['menu_hide']),
                 'c'              => $this->prepare($definition['fields'], $content, $placeholders, $infoView),
@@ -198,7 +206,7 @@ final class Renderer
 
     private const SOCIAL = [
         'facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'twitter-x' => 'X (Twitter)',
-        'linkedin' => 'LinkedIn', 'pinterest' => 'Pinterest', 'telegram' => 'Telegram', 'google' => 'Google',
+        'linkedin' => 'LinkedIn', 'pinterest' => 'Pinterest', 'telegram' => 'Telegram', 'google' => 'Google reviews',
     ];
 
     /**
@@ -241,20 +249,12 @@ final class Renderer
 
         // Footer
         $f = $parts['footer'];
-        $social = [];
-        foreach ($f['raw']['social'] ?? [] as $s) {
-            $url = trim((string) ($s['url'] ?? ''));
-            $network = (string) ($s['network'] ?? '');
-            if (isset(self::SOCIAL[$network]) && UrlRules::isHttpUrl($url)) {
-                $social[] = ['url' => $url, 'icon' => $network, 'label' => self::SOCIAL[$network]];
-            }
-        }
         $creditUrl = trim((string) ($f['raw']['credit_url'] ?? ''));
         $footer = [
             'template'   => $f['template'],
             'variant'    => $f['variant'],
             'f'          => $f['c'],
-            'social'     => $social,
+            'social'     => $info['social'], // social links live in Business info since Phase 4A
             'copyright'  => str_replace('{year}', date('Y'), (string) ($f['c']['copyright'] ?? '')),
             'credit_url' => UrlRules::isHttpUrl($creditUrl) ? $creditUrl : '',
         ];
@@ -345,59 +345,136 @@ final class Renderer
 
     private function placeholders(array $site, array $info): Placeholders
     {
-        $phones = $this->decode($info['phones_json'] ?? null);
+        $phones = $this->phoneList($info);
         return new Placeholders([
             'business' => (string) $site['name'],
-            'phone'    => (string) ($phones[0] ?? ''),
+            'phone'    => $phones[0]['display'] ?? '',
             'whatsapp' => (string) ($info['whatsapp'] ?? ''),
             'email'    => (string) ($info['email'] ?? ''),
             'address'  => (string) ($info['address'] ?? ''),
-            'city'     => (string) ($info['city'] ?? ''),
+            'city'     => $this->city($info),
             'tagline'  => (string) ($info['tagline'] ?? ''),
         ]);
+    }
+
+    /** The site's own city (Business info), else the client's city. */
+    private function city(array $info): string
+    {
+        $city = trim((string) ($info['city'] ?? ''));
+        return $city !== '' ? $city : trim((string) ($info['client_city'] ?? ''));
+    }
+
+    /** Phones as [{label, display, href}] — accepts the old ["98765…"] format too. */
+    private function phoneList(array $info): array
+    {
+        $out = [];
+        foreach ($this->decode($info['phones_json'] ?? null) as $p) {
+            $number = trim((string) (is_array($p) ? ($p['number'] ?? '') : $p));
+            if ($number !== '') {
+                $out[] = [
+                    'label'   => is_array($p) ? trim((string) ($p['label'] ?? '')) : '',
+                    'display' => $number,
+                    'href'    => 'tel:' . UrlRules::phoneDigits($number),
+                ];
+            }
+        }
+        return $out;
     }
 
     /** Business info shaped for templates: links already built, empty values removed. */
     private function prepareInfo(array $site, array $info, Placeholders $ph): array
     {
-        $phones = [];
-        foreach ($this->decode($info['phones_json'] ?? null) as $p) {
-            if (is_string($p) && trim($p) !== '') {
-                $phones[] = ['display' => trim($p), 'href' => 'tel:' . UrlRules::phoneDigits($p)];
-            }
-        }
+        $phones = $this->phoneList($info);
         $whatsapp = trim((string) ($info['whatsapp'] ?? ''));
         $wa = UrlRules::whatsappNumber($whatsapp);
         $email = trim((string) ($info['email'] ?? ''));
         $address = trim((string) ($info['address'] ?? ''));
-        $logo = trim((string) ($info['logo'] ?? ''));
+        $city = $this->city($info);
+        $pincode = trim((string) ($info['pincode'] ?? ''));
+        $fullAddress = trim($address . ($city !== '' && !str_contains($address, $city) ? ", {$city}" : '') . ($pincode !== '' ? " {$pincode}" : ''), ", \n");
 
+        // Opening hours (Asia/Kolkata), only days that have something to show.
+        $week = BusinessHours::normalize($this->decode($info['hours_json'] ?? null));
         $hours = [];
-        $hoursData = $this->decode($info['hours_json'] ?? null);
-        foreach (self::DAYS as $key => $day) {
-            if (is_string($hoursData[$key] ?? null) && trim($hoursData[$key]) !== '') {
-                $hours[] = ['day' => $day, 'short' => substr($day, 0, 3), 'text' => trim($hoursData[$key])];
+        foreach (BusinessHours::DAYS as $key => $day) {
+            $label = BusinessHours::label($week[$key]);
+            if ($label !== '') {
+                $hours[] = ['key' => $key, 'day' => $day, 'short' => substr($day, 0, 3), 'text' => $label,
+                            'closed' => $week[$key]['closed'], 'slots' => $week[$key]['slots']];
             }
         }
 
+        $holidayData = $this->decode($info['holiday_json'] ?? null);
+        $holiday = BusinessHours::holidayActive($holidayData) ? [
+            'message' => $ph->text(trim((string) ($holidayData['message'] ?? '')) ?: 'We are closed today.'),
+            'until'   => (string) ($holidayData['until'] ?? ''),
+        ] : null;
+
         $mapEmbed = UrlRules::mapEmbed((string) ($info['map_url'] ?? ''));
-        if ($mapEmbed === '' && $address !== '') {
-            $mapEmbed = 'https://maps.google.com/maps?q=' . rawurlencode($address) . '&output=embed';
+        $lat = is_numeric($info['lat'] ?? null) ? (float) $info['lat'] : null;
+        $lng = is_numeric($info['lng'] ?? null) ? (float) $info['lng'] : null;
+        $query = $lat !== null && $lng !== null ? "{$lat},{$lng}" : $fullAddress;
+        if ($mapEmbed === '' && $query !== '') {
+            $mapEmbed = 'https://maps.google.com/maps?q=' . rawurlencode($query) . '&output=embed';
+        }
+
+        $social = [];
+        foreach ($this->decode($info['social_json'] ?? null) as $network => $s) {
+            // [{network, url}] list, or {network: url} map
+            [$network, $url] = is_array($s) ? [(string) ($s['network'] ?? ''), (string) ($s['url'] ?? '')] : [(string) $network, (string) $s];
+            $url = trim($url);
+            if (isset(self::SOCIAL[$network]) && UrlRules::isHttpUrl($url)) {
+                $social[] = ['url' => $url, 'icon' => $network, 'label' => self::SOCIAL[$network]];
+            }
+        }
+
+        $branches = [];
+        foreach ($this->decode($info['branches_json'] ?? null) as $b) {
+            if (!is_array($b) || trim((string) ($b['name'] ?? '')) === '') {
+                continue;
+            }
+            $bAddress = trim((string) ($b['address'] ?? ''));
+            $bPhone = trim((string) ($b['phone'] ?? ''));
+            $branches[] = [
+                'name'      => trim((string) $b['name']),
+                'address'   => $bAddress,
+                'phone'     => $bPhone !== '' ? ['display' => $bPhone, 'href' => 'tel:' . UrlRules::phoneDigits($bPhone)] : null,
+                'hours'     => trim((string) ($b['hours'] ?? '')),
+                'map_embed' => UrlRules::mapEmbed((string) ($b['map_url'] ?? '')) ?: ($bAddress !== '' ? 'https://maps.google.com/maps?q=' . rawurlencode($bAddress) . '&output=embed' : ''),
+                'map_link'  => $bAddress !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($bAddress) : '',
+            ];
+        }
+
+        // Favicons are generated into uploads/site-{id}/favicon/ when Business info is saved.
+        $favicons = [];
+        $faviconDir = 'uploads/site-' . (int) $site['id'] . '/favicon';
+        if (is_file(APP_ROOT . "/{$faviconDir}/favicon-32.png")) {
+            $v = '?v=' . filemtime(APP_ROOT . "/{$faviconDir}/favicon-32.png");
+            foreach (MediaProcessor::FAVICON_SIZES as $size) {
+                $favicons[] = ['size' => $size, 'url' => $this->urls->asset("{$faviconDir}/favicon-{$size}.png") . $v];
+            }
         }
 
         return [
             'business'  => (string) $site['name'],
             'tagline'   => trim((string) ($info['tagline'] ?? '')),
-            'logo'      => $logo !== '' && UrlRules::isImage($logo) ? $this->imageUrl($logo) : '',
+            'logo'      => $this->image(trim((string) ($info['logo'] ?? ''))),
+            'logo_dark' => $this->image(trim((string) ($info['logo_dark'] ?? ''))),
+            'favicons'  => $favicons,
             'phones'    => $phones,
             'phone'     => $phones[0] ?? null,
             'whatsapp'  => $wa !== '' ? ['display' => $whatsapp, 'href' => 'https://wa.me/' . $wa] : null,
             'email'     => $email !== '' ? ['display' => $email, 'href' => 'mailto:' . $email] : null,
-            'address'   => $address,
-            'city'      => (string) ($info['city'] ?? ''),
+            'address'   => $fullAddress,
+            'city'      => $city,
+            'pincode'   => $pincode,
             'map_embed' => $mapEmbed,
-            'map_link'  => $address !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($address) : '',
+            'map_link'  => $query !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query) : '',
             'hours'     => $hours,
+            'hours_week' => $week,
+            'holiday'   => $holiday,
+            'social'    => $social,
+            'branches'  => $branches,
         ];
     }
 
@@ -413,7 +490,8 @@ final class Renderer
             $out[$f['name']] = match ($f['type']) {
                 'text', 'textarea' => $ph->text((string) $value),
                 'richtext'         => new Markup($ph->html((string) $value), 'UTF-8'), // sanitized on save
-                'image'            => $this->imageUrl((string) $value),
+                'image'            => $this->image((string) $value),
+                'gallery'          => array_values(array_filter(array_map(fn ($v) => $this->image((string) $v), (array) $value))),
                 'cta'              => $this->cta($value, $ph, $info),
                 'repeater'         => array_map(fn ($item) => $this->prepare($f['fields'], $item, $ph, $info), $value),
                 default            => $value,
@@ -452,12 +530,48 @@ final class Renderer
         ];
     }
 
-    private function imageUrl(string $value): string
+    /**
+     * Image value → ImageRef ("" when empty/invalid). media:ID resolves through the
+     * library rows given to render(): original + WebP variants for srcset, real size.
+     */
+    private function image(string $value): ImageRef|string
     {
+        $value = trim($value);
         if ($value === '' || !UrlRules::isImage($value)) {
             return '';
         }
-        return UrlRules::isHttpUrl($value) ? $value : $this->urls->asset($value);
+        if ($id = UrlRules::mediaId($value)) {
+            $m = $this->media[$id] ?? null;
+            if ($m === null) {
+                return ''; // deleted or belongs to another site
+            }
+            $v = '?v=' . (strtotime((string) ($m['updated_at'] ?? '')) ?: 1);
+            $sources = [];
+            foreach ($m['variants'] as $variant) {
+                $sources[] = ['w' => (int) $variant['w'], 'url' => $this->urls->asset($variant['path']) . $v];
+            }
+            $src = $this->urls->asset($m['path']) . $v;
+            if ($sources && $m['width']) {
+                $sources[] = ['w' => (int) $m['width'], 'url' => $src];
+            }
+            return new ImageRef($src, $sources, $m['width'] ? (int) $m['width'] : null, $m['height'] ? (int) $m['height'] : null, (string) ($m['alt'] ?? ''), $id);
+        }
+        return new ImageRef(UrlRules::isHttpUrl($value) ? $value : $this->urls->asset($value));
+    }
+
+    /** URL for a CSS background: the 1600px variant when there is one. */
+    private function backgroundUrl(string $value): ?string
+    {
+        $img = $this->image($value);
+        if (!$img instanceof ImageRef) {
+            return null;
+        }
+        foreach (array_reverse($img->sources) as $s) {
+            if ($s['w'] <= 1600) {
+                return $s['url'];
+            }
+        }
+        return $img->src;
     }
 
     private function menu(array $pages, string $current): array

@@ -95,32 +95,42 @@ final class SiteRepository
     public static function info(int $siteId): array
     {
         $row = DB::one(
-            'SELECT i.*, c.city
+            'SELECT i.*, c.city AS client_city
                FROM sites s
                JOIN clients c ON c.id = s.client_id
                LEFT JOIN site_info i ON i.site_id = s.id
               WHERE s.id = ?',
             [$siteId]
         ) ?? [];
-        foreach (['phones_json', 'hours_json', 'social_json', 'branches_json'] as $col) {
+        foreach (['phones_json', 'hours_json', 'holiday_json', 'social_json', 'branches_json'] as $col) {
             $decoded = json_decode((string) ($row[$col] ?? ''), true);
             $row[$col] = is_array($decoded) ? $decoded : [];
         }
         return $row;
     }
 
-    /** Upserts the Business info columns edited in Phase 2 (logo, phones, hours ...). */
+    /** Upserts all Business info columns (values already validated by site-info.php). */
     public static function saveInfo(int $siteId, array $info): void
     {
+        $json = fn ($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $data = [
-            'tagline'     => $info['tagline'] ?: null,
-            'logo'        => $info['logo'] ?: null,
-            'phones_json' => json_encode(array_values($info['phones']), JSON_UNESCAPED_UNICODE),
-            'whatsapp'    => $info['whatsapp'] ?: null,
-            'email'       => $info['email'] ? mb_strtolower($info['email']) : null,
-            'address'     => $info['address'] ?: null,
-            'map_url'     => $info['map_url'] ?: null,
-            'hours_json'  => json_encode($info['hours'], JSON_UNESCAPED_UNICODE),
+            'tagline'       => $info['tagline'] ?: null,
+            'logo'          => $info['logo'] ?: null,
+            'logo_dark'     => $info['logo_dark'] ?: null,
+            'favicon'       => $info['favicon'] ?: null,
+            'phones_json'   => $json(array_values($info['phones'])),
+            'whatsapp'      => $info['whatsapp'] ?: null,
+            'email'         => $info['email'] ? mb_strtolower($info['email']) : null,
+            'address'       => $info['address'] ?: null,
+            'city'          => $info['city'] ?: null,
+            'pincode'       => $info['pincode'] ?: null,
+            'map_url'       => $info['map_url'] ?: null,
+            'lat'           => $info['lat'] !== '' ? $info['lat'] : null,
+            'lng'           => $info['lng'] !== '' ? $info['lng'] : null,
+            'hours_json'    => $json($info['hours']),
+            'holiday_json'  => $json($info['holiday']),
+            'social_json'   => $json(array_values($info['social'])),
+            'branches_json' => $json(array_values($info['branches'])),
         ];
         $columns = implode(', ', array_map([DB::class, 'ident'], array_keys($data)));
         $updates = implode(', ', array_map(fn ($c) => DB::ident($c) . ' = VALUES(' . DB::ident($c) . ')', array_keys($data)));
@@ -191,10 +201,23 @@ final class SiteRepository
         return self::blockersFromCount((int) $row['finance_count']);
     }
 
-    /** Deletes the site; pages, sections, items, media rows etc. cascade. */
+    /** Deletes the site (pages, sections, items, media rows … cascade) and its uploads folder. */
     public static function delete(int $id): void
     {
         DB::delete('sites', ['id' => $id]);
+        self::removeDir(APP_ROOT . '/uploads/site-' . $id);
+    }
+
+    private static function removeDir(string $dir): void
+    {
+        if (!is_dir($dir) || !str_contains(str_replace('\\', '/', $dir), '/uploads/site-')) {
+            return;
+        }
+        $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($items as $item) {
+            $item->isDir() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
+        }
+        @rmdir($dir);
     }
 
     public static function setArchived(int $id, bool $archived): void

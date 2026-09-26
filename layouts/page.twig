@@ -6,6 +6,9 @@
     <title>{{ page.meta_title }}</title>
     {% if page.meta_description %}<meta name="description" content="{{ page.meta_description }}">{% endif %}
     {% if mode == 'preview' %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    {% for fav in info.favicons %}
+    <link rel="{{ fav.size == 180 ? 'apple-touch-icon' : 'icon' }}" type="image/png" sizes="{{ fav.size }}x{{ fav.size }}" href="{{ fav.url }}">
+    {% endfor %}
     {% if e.dark_toggle %}
     {# Apply the visitor's saved light/dark choice before first paint. #}
     <script>try{var k=document.documentElement.getAttribute('data-scheme-key');if(localStorage.getItem(k)==='alt')document.documentElement.setAttribute('data-scheme','alt')}catch(e){}</script>
@@ -23,6 +26,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="page">
 
+{% include '@elements/_holiday.twig' %}
 {% include '@elements/_announcement.twig' %}
 {% include header.template with {h: header.h, hv: header} %}
 

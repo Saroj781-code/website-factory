@@ -1,0 +1,9 @@
+{# Holiday mode (Business info). The end date is re-checked in the browser against India time. #}
+{% if info.holiday %}
+<div class="holiday-banner" data-holiday{% if info.holiday.until %} data-until="{{ info.holiday.until }}"{% endif %} role="status">
+    <div class="container holiday-row">
+        {{ icon('calendar-x') }}
+        <span>{{ info.holiday.message }}</span>
+    </div>
+</div>
+{% endif %}

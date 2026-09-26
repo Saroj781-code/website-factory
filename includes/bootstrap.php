@@ -33,6 +33,8 @@ require __DIR__ . '/SiteRepository.php';
 require __DIR__ . '/PageRepository.php';
 require __DIR__ . '/SectionRepository.php';
 require __DIR__ . '/ThemePresetRepository.php';
+require __DIR__ . '/MediaRepository.php';
+require __DIR__ . '/MediaUsage.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

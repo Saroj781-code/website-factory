@@ -3,96 +3,265 @@ declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require_login();
 
-use Engine\Renderer;
+use Engine\BusinessHours;
+use Engine\MediaProcessor;
+use Engine\PhoneRules;
+use Engine\SchemaForm;
 use Engine\UrlRules;
 
-// Business info for one site: name, tagline, logo, phones, WhatsApp, email,
-// address, map and opening hours. Used by placeholders, header/footer and contact sections.
+// Business info (full): identity + logos + favicon, phones, WhatsApp, email, location,
+// opening hours (2 slots/day), holiday mode, social links and branches.
+// Used by placeholders, header/footer, contact/timings sections.
 
-const MAX_PHONES = 5;
+const SOCIAL_NETWORKS = [
+    'facebook'  => ['Facebook', 'https://facebook.com/yourpage'],
+    'instagram' => ['Instagram', 'https://instagram.com/yourbusiness'],
+    'youtube'   => ['YouTube', 'https://youtube.com/@yourchannel'],
+    'twitter-x' => ['X (Twitter)', 'https://x.com/yourbusiness'],
+    'linkedin'  => ['LinkedIn', 'https://linkedin.com/company/yourbusiness'],
+    'google'    => ['Google review link', 'https://g.page/r/…/review'],
+];
 
 $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(404, 'Site not found.');
 $siteId = (int) $site['id'];
 $self = admin_url('site-info.php', ['site' => $siteId]);
-$errors = [];
+$form = (new SchemaForm(rtrim(BASE_URL, '/')))->withMediaThumbs(MediaRepository::thumbMap($siteId));
 
-$stored = SiteRepository::info($siteId);
-$form = [
-    'name'     => $site['name'],
-    'tagline'  => (string) ($stored['tagline'] ?? ''),
-    'logo'     => (string) ($stored['logo'] ?? ''),
-    'phones'   => array_values(array_filter($stored['phones_json'], 'is_string')),
-    'whatsapp' => (string) ($stored['whatsapp'] ?? ''),
-    'email'    => (string) ($stored['email'] ?? ''),
-    'address'  => (string) ($stored['address'] ?? ''),
-    'map_url'  => (string) ($stored['map_url'] ?? ''),
-    'hours'    => array_map(fn ($k) => (string) ($stored['hours_json'][$k] ?? ''), array_combine(array_keys(Renderer::DAYS), array_keys(Renderer::DAYS))),
+/** Form sections (SchemaForm fields, prefix "info"). Hours have their own grid below. */
+$groups = [
+    'Identity' => [
+        ['name' => 'name', 'type' => 'text', 'label' => 'Business name', 'required' => true, 'max' => 150, 'help' => 'Shown in the header and footer, and as {business}.'],
+        ['name' => 'tagline', 'type' => 'text', 'label' => 'Tagline', 'max' => 255, 'placeholder' => 'Pure veg family restaurant since 1998'],
+        ['name' => 'logo', 'type' => 'image', 'label' => 'Logo (for light backgrounds)'],
+        ['name' => 'logo_dark', 'type' => 'image', 'label' => 'Logo for dark backgrounds (optional)', 'help' => 'Used on dark themes and when a visitor switches to dark mode.'],
+        ['name' => 'favicon', 'type' => 'image', 'label' => 'Favicon source (optional)', 'help' => 'Empty = the logo. A square PNG/JPG/WebP works best; 32, 180, 192 and 512 px icons are generated on save.'],
+    ],
+    'Contact' => [
+        ['name' => 'phones', 'type' => 'repeater', 'label' => 'Phone numbers', 'item_label' => 'phone', 'max_items' => 5,
+         'fields' => [
+             ['name' => 'label', 'type' => 'text', 'label' => 'Label', 'max' => 30, 'placeholder' => 'Office / Manager'],
+             ['name' => 'number', 'type' => 'text', 'label' => 'Number', 'required' => true, 'max' => 20, 'placeholder' => '98765 43210'],
+         ],
+         'help' => 'The first number is used for {phone} and Call buttons.'],
+        ['name' => 'whatsapp', 'type' => 'text', 'label' => 'WhatsApp number', 'max' => 20, 'placeholder' => '98765 43210'],
+        ['name' => 'email', 'type' => 'text', 'label' => 'Email', 'max' => 190],
+    ],
+    'Location' => [
+        ['name' => 'address', 'type' => 'textarea', 'label' => 'Address', 'max' => 500, 'rows' => 2],
+        ['name' => 'city', 'type' => 'text', 'label' => 'City', 'max' => 100, 'help' => 'Used for {city}. Empty = the client\'s city.'],
+        ['name' => 'pincode', 'type' => 'text', 'label' => 'PIN code', 'max' => 6, 'placeholder' => '753001'],
+        ['name' => 'map_url', 'type' => 'textarea', 'label' => 'Google Maps embed URL', 'rows' => 2, 'help' => 'Google Maps → Share → Embed a map → copy (the whole <iframe> code works too). Latitude/longitude are filled from it when empty.'],
+        ['name' => 'lat', 'type' => 'text', 'label' => 'Latitude', 'max' => 20, 'placeholder' => '20.4625'],
+        ['name' => 'lng', 'type' => 'text', 'label' => 'Longitude', 'max' => 20, 'placeholder' => '85.8830'],
+    ],
+    'Holiday mode' => [
+        ['name' => 'holiday_on', 'type' => 'toggle', 'label' => 'Business is closed (show a banner on the website)'],
+        ['name' => 'holiday_message', 'type' => 'text', 'label' => 'Message', 'max' => 160, 'placeholder' => 'Aaj band hai — kal se regular timings.'],
+        ['name' => 'holiday_until', 'type' => 'date', 'label' => 'Until (optional, turns off automatically after this day, India time)'],
+    ],
+    'Social links' => array_map(
+        fn ($key, $n) => ['name' => 'social_' . str_replace('-', '_', $key), 'type' => 'text', 'label' => $n[0], 'max' => 300, 'placeholder' => $n[1]],
+        array_keys(SOCIAL_NETWORKS),
+        SOCIAL_NETWORKS
+    ),
+    'Branches' => [
+        ['name' => 'branches', 'type' => 'repeater', 'label' => 'Branches', 'item_label' => 'branch', 'max_items' => 20,
+         'fields' => [
+             ['name' => 'name', 'type' => 'text', 'label' => 'Branch name', 'required' => true, 'max' => 100, 'placeholder' => 'Cuttack — Link Road'],
+             ['name' => 'address', 'type' => 'textarea', 'label' => 'Address', 'max' => 300, 'rows' => 2],
+             ['name' => 'phone', 'type' => 'text', 'label' => 'Phone', 'max' => 20],
+             ['name' => 'hours', 'type' => 'text', 'label' => 'Hours', 'max' => 80, 'placeholder' => 'Mon–Sat 10 AM – 9 PM'],
+             ['name' => 'map_url', 'type' => 'text', 'label' => 'Google Maps embed URL', 'max' => 1000],
+         ]],
+    ],
 ];
+$allFields = array_merge(...array_values($groups));
 
+/** Legacy hour text like "9 AM – 10 PM" → a slot, so old data shows in the new grid. */
+$parseLegacy = function (string $text): array {
+    if (preg_match('/^\s*(closed|band)\s*$/iu', $text)) {
+        return ['closed' => true, 'slots' => []];
+    }
+    $t = '(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)';
+    if (preg_match("/{$t}\s*(?:–|—|-|to)\s*{$t}/iu", $text, $m)) {
+        $to24 = fn ($h, $min, $ap) => sprintf('%02d:%02d', ((int) $h % 12) + (strtolower($ap) === 'pm' ? 12 : 0), (int) $min);
+        return ['closed' => false, 'slots' => [[$to24($m[1], $m[2] ?: 0, $m[3]), $to24($m[4], $m[5] ?: 0, $m[6])]]];
+    }
+    return ['closed' => false, 'slots' => []];
+};
+
+// ---------------------------------------------------------------------
+// Current values
+// ---------------------------------------------------------------------
+$stored = SiteRepository::info($siteId);
+$values = [
+    'name'      => $site['name'],
+    'tagline'   => (string) ($stored['tagline'] ?? ''),
+    'logo'      => (string) ($stored['logo'] ?? ''),
+    'logo_dark' => (string) ($stored['logo_dark'] ?? ''),
+    'favicon'   => (string) ($stored['favicon'] ?? ''),
+    'phones'    => array_values(array_map(
+        fn ($p) => is_array($p) ? ['label' => (string) ($p['label'] ?? ''), 'number' => (string) ($p['number'] ?? '')] : ['label' => '', 'number' => (string) $p],
+        $stored['phones_json']
+    )),
+    'whatsapp'  => (string) ($stored['whatsapp'] ?? ''),
+    'email'     => (string) ($stored['email'] ?? ''),
+    'address'   => (string) ($stored['address'] ?? ''),
+    'city'      => (string) ($stored['city'] ?? ''),
+    'pincode'   => (string) ($stored['pincode'] ?? ''),
+    'map_url'   => (string) ($stored['map_url'] ?? ''),
+    'lat'       => $stored['lat'] !== null && $stored['lat'] !== '' ? rtrim(rtrim((string) $stored['lat'], '0'), '.') : '',
+    'lng'       => $stored['lng'] !== null && $stored['lng'] !== '' ? rtrim(rtrim((string) $stored['lng'], '0'), '.') : '',
+    'holiday_on'      => !empty($stored['holiday_json']['on']),
+    'holiday_message' => (string) ($stored['holiday_json']['message'] ?? ''),
+    'holiday_until'   => (string) ($stored['holiday_json']['until'] ?? ''),
+    'branches'  => array_values(array_filter($stored['branches_json'], 'is_array')),
+];
+foreach ($stored['social_json'] as $k => $s) {
+    [$network, $url] = is_array($s) ? [(string) ($s['network'] ?? ''), (string) ($s['url'] ?? '')] : [(string) $k, (string) $s];
+    if (isset(SOCIAL_NETWORKS[$network])) {
+        $values['social_' . str_replace('-', '_', $network)] = $url;
+    }
+}
+$hours = [];
+foreach (BusinessHours::normalize($stored['hours_json']) as $day => $h) {
+    $hours[$day] = $h['text'] !== '' ? $parseLegacy($h['text']) : ['closed' => $h['closed'], 'slots' => $h['slots']];
+}
+$errors = [];
+$warnings = [];
+
+// ---------------------------------------------------------------------
+// Save
+// ---------------------------------------------------------------------
 if (is_post()) {
     csrf_verify();
+    [$values, $errors] = $form->clean($allFields, $_POST['info'] ?? []);
 
-    $phones = array_values(array_filter(
-        array_map(fn ($p) => is_string($p) ? trim($p) : '', (array) ($_POST['phones'] ?? [])),
-        fn ($p) => $p !== ''
-    ));
-    $hours = [];
-    foreach (array_keys(Renderer::DAYS) as $day) {
-        $hours[$day] = trim((string) ($_POST['hours'][$day] ?? ''));
-    }
-    $form = [
-        'name'     => input('name'),
-        'tagline'  => input('tagline'),
-        'logo'     => input('logo'),
-        'phones'   => $phones,
-        'whatsapp' => input('whatsapp'),
-        'email'    => input('email'),
-        'address'  => input('address'),
-        'map_url'  => input('map_url'),
-        'hours'    => $hours,
-    ];
-
-    $errors = Validator::validate($form, [
-        'name'     => 'required|max:150',
-        'tagline'  => 'max:255',
-        'logo'     => 'max:255',
-        'whatsapp' => 'phone',
-        'email'    => 'email|max:190',
-        'address'  => 'max:500',
-    ], ['name' => 'Business name', 'whatsapp' => 'WhatsApp number']);
-
-    if ($form['logo'] !== '' && !isset($errors['logo']) && !UrlRules::isImage($form['logo'])) {
-        $errors['logo'] = 'Logo: use an https:// image URL or a path like uploads/logo.png.';
-    }
-    if (count($phones) > MAX_PHONES) {
-        $errors['phones'] = 'At most ' . MAX_PHONES . ' phone numbers.';
-    }
-    foreach ($phones as $i => $phone) {
-        if (Validator::validate(['p' => $phone], ['p' => 'phone'])) {
-            $errors['phones'] = "Phone \"{$phone}\" is not a valid number.";
-            break;
+    // Indian phone numbers.
+    foreach ($values['phones'] as $i => $p) {
+        if ($p['number'] !== '' && !PhoneRules::isValid($p['number'])) {
+            $errors["phones.{$i}.number"] = 'Enter an Indian mobile (98765 43210), landline with STD code (0671-2000000) or 1800 number.';
         }
     }
-    if ($form['map_url'] !== '') {
-        $embed = UrlRules::mapEmbed($form['map_url']);
+    if ($values['whatsapp'] !== '') {
+        $kind = PhoneRules::kind($values['whatsapp']);
+        if ($kind === null) {
+            $errors['whatsapp'] = 'Enter a valid Indian number.';
+        } elseif ($kind !== PhoneRules::MOBILE) {
+            $warnings[] = 'The WhatsApp number looks like a landline — that only works if it is registered on WhatsApp Business.';
+        }
+    }
+    if ($values['email'] !== '' && !filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Enter a valid email address.';
+    }
+    if ($values['pincode'] !== '' && !preg_match('/^[1-9]\d{5}$/', $values['pincode'])) {
+        $errors['pincode'] = 'PIN code is 6 digits.';
+    }
+    if ($values['map_url'] !== '') {
+        $embed = UrlRules::mapEmbed($values['map_url']);
         if ($embed === '') {
-            $errors['map_url'] = 'Paste the Google Maps embed link (Share → Embed a map → copy HTML). The whole <iframe> code works too.';
+            $errors['map_url'] = 'Paste the Google Maps embed link (Share → Embed a map).';
         } else {
-            $form['map_url'] = $embed; // store just the clean URL
+            $values['map_url'] = $embed;
+            // Fill lat/lng from the embed URL (…!2d<lng>!3d<lat>…) when they are empty.
+            if ($values['lat'] === '' && $values['lng'] === '' && preg_match('/!2d(-?\d+\.\d+)!3d(-?\d+\.\d+)/', $embed, $m)) {
+                [$values['lng'], $values['lat']] = [$m[1], $m[2]];
+            }
         }
     }
-    foreach ($hours as $day => $text) {
-        if (mb_strlen($text) > 60) {
-            $errors['hours'] = 'Each day can have at most 60 characters.';
+    foreach (['lat' => 90, 'lng' => 180] as $axis => $limit) {
+        if ($values[$axis] !== '' && (!is_numeric($values[$axis]) || abs((float) $values[$axis]) > $limit)) {
+            $errors[$axis] = ($axis === 'lat' ? 'Latitude' : 'Longitude') . " must be a number between -{$limit} and {$limit}.";
         }
+    }
+    $social = [];
+    foreach (SOCIAL_NETWORKS as $network => [$label]) {
+        $key = 'social_' . str_replace('-', '_', $network);
+        if ($values[$key] === '') {
+            continue;
+        }
+        if (!UrlRules::isHttpUrl($values[$key])) {
+            $errors[$key] = "{$label}: use a full http:// or https:// link.";
+        } else {
+            $social[] = ['network' => $network, 'url' => $values[$key]];
+        }
+    }
+    foreach ($values['branches'] as $i => $b) {
+        if ($b['phone'] !== '' && !PhoneRules::isValid($b['phone'])) {
+            $errors["branches.{$i}.phone"] = 'Enter a valid Indian phone number.';
+        }
+        if ($b['map_url'] !== '') {
+            $embed = UrlRules::mapEmbed($b['map_url']);
+            $embed === '' ? $errors["branches.{$i}.map_url"] = 'Use a Google Maps embed link.' : $values['branches'][$i]['map_url'] = $embed;
+        }
+    }
+    foreach (['logo', 'logo_dark', 'favicon'] as $key) {
+        $id = UrlRules::mediaId($values[$key]);
+        if ($id && !MediaRepository::findForSite($siteId, $id)) {
+            $errors[$key] = 'That image is not in this site\'s media library.';
+        }
+    }
+
+    // Opening hours grid.
+    $hours = [];
+    foreach (array_keys(BusinessHours::DAYS) as $day) {
+        $in = $_POST['hours'][$day] ?? [];
+        $closed = !empty($in['closed']);
+        $slots = [];
+        foreach ([0, 1] as $s) {
+            if ($s === 1 && empty($in['split'])) {
+                continue;
+            }
+            $open = (string) ($in['slots'][$s][0] ?? '');
+            $close = (string) ($in['slots'][$s][1] ?? '');
+            if ($open === '' && $close === '') {
+                continue;
+            }
+            if (!BusinessHours::isTime($open) || !BusinessHours::isTime($close) || $open >= $close) {
+                $errors["hours.{$day}"] = BusinessHours::DAYS[$day] . ': opening time must be before closing time.';
+                continue;
+            }
+            $slots[] = [$open, $close];
+        }
+        if (count($slots) === 2 && $slots[0][1] > $slots[1][0]) {
+            $errors["hours.{$day}"] = BusinessHours::DAYS[$day] . ': the second slot must start after the first ends.';
+        }
+        $hours[$day] = ['closed' => $closed, 'slots' => $closed ? [] : $slots];
     }
 
     if (!$errors) {
-        DB::transaction(function () use ($siteId, $form) {
-            SiteRepository::rename($siteId, $form['name']);
-            SiteRepository::saveInfo($siteId, $form);
+        DB::transaction(function () use ($siteId, $values, $hours, $social) {
+            SiteRepository::rename($siteId, $values['name']);
+            SiteRepository::saveInfo($siteId, [
+                'tagline' => $values['tagline'], 'logo' => $values['logo'], 'logo_dark' => $values['logo_dark'], 'favicon' => $values['favicon'],
+                'phones' => array_values(array_filter($values['phones'], fn ($p) => $p['number'] !== '')),
+                'whatsapp' => $values['whatsapp'], 'email' => $values['email'],
+                'address' => $values['address'], 'city' => $values['city'], 'pincode' => $values['pincode'],
+                'map_url' => $values['map_url'], 'lat' => $values['lat'], 'lng' => $values['lng'],
+                'hours' => $hours,
+                'holiday' => ['on' => $values['holiday_on'], 'message' => $values['holiday_message'], 'until' => $values['holiday_until']],
+                'social' => $social,
+                'branches' => $values['branches'],
+            ]);
         });
+
+        // Favicons from the favicon source, else the logo (raster library images only).
+        $source = UrlRules::mediaId($values['favicon'] ?: $values['logo']);
+        $media = $source ? MediaRepository::findForSite($siteId, $source) : null;
+        if ($media && ($media['kind'] ?? 'image') === 'image') {
+            try {
+                (new MediaProcessor(APP_ROOT))->favicons($media['path'], $siteId);
+            } catch (RuntimeException $e) {
+                $warnings[] = 'Favicon: ' . $e->getMessage();
+            }
+        } elseif ($values['favicon'] !== '' || $values['logo'] !== '') {
+            $warnings[] = 'Favicons are generated only from PNG/JPG/WebP images in the media library (not SVG or external URLs).';
+        }
+
         flash('success', 'Business info saved.');
+        foreach ($warnings as $w) {
+            flash('warning', $w);
+        }
         redirect($self);
     }
 }
@@ -100,105 +269,102 @@ if (is_post()) {
 $pageTitle = 'Business info';
 $activeNav = 'sites';
 require __DIR__ . '/partials/header.php';
-
 $siteTab = 'info';
 require __DIR__ . '/partials/site_tabs.php';
 
-$phoneRows = $form['phones'] ?: [''];
+/** Errors for one group's fields (paths are relative to "info"). */
+$renderGroup = function (array $fields) use ($form, $values, $errors): string {
+    return $form->render($fields, $values, $errors, '', 'info');
+};
+$faviconFile = APP_ROOT . "/uploads/site-{$siteId}/favicon/favicon-180.png";
 ?>
-<form method="post" action="<?= e($self) ?>" novalidate style="max-width: 960px">
+<?php if ($errors): ?>
+    <div class="alert alert-danger">Please fix the highlighted fields.</div>
+<?php endif; ?>
+<?php foreach ($warnings as $w): ?>
+    <div class="alert alert-warning"><?= e($w) ?></div>
+<?php endforeach; ?>
+
+<form method="post" action="<?= e($self) ?>" novalidate class="wf-info-form" style="max-width: 1000px">
     <?= csrf_field() ?>
     <input type="hidden" name="site" value="<?= $siteId ?>">
 
-    <div class="card shadow-sm mb-3">
-        <div class="card-header bg-body fw-semibold">Business</div>
-        <div class="card-body row g-3">
-            <div class="col-md-6">
-                <label class="form-label" for="name">Business name <span class="text-danger">*</span></label>
-                <input class="form-control<?= invalid($errors, 'name') ?>" id="name" name="name" value="<?= e($form['name']) ?>" maxlength="150" required>
-                <?= field_error($errors, 'name') ?>
-                <div class="form-text">Shown in the header, footer and as <code>{business}</code>.</div>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="tagline">Tagline</label>
-                <input class="form-control<?= invalid($errors, 'tagline') ?>" id="tagline" name="tagline" value="<?= e($form['tagline']) ?>" maxlength="255" placeholder="Pure veg family restaurant since 1998">
-                <?= field_error($errors, 'tagline') ?>
-            </div>
-            <div class="col-12">
-                <label class="form-label" for="logo">Logo</label>
-                <div class="d-flex gap-2 align-items-start">
-                    <?php $logoSrc = $form['logo'] === '' ? '' : (UrlRules::isHttpUrl($form['logo']) ? $form['logo'] : url($form['logo'])); ?>
-                    <img class="wf-thumb<?= $logoSrc === '' ? ' d-none' : '' ?>" src="<?= e($logoSrc) ?>" alt="" data-image-preview data-asset-base="<?= e(rtrim(BASE_URL, '/')) ?>">
-                    <input class="form-control<?= invalid($errors, 'logo') ?>" id="logo" name="logo" value="<?= e($form['logo']) ?>" maxlength="255" placeholder="https://… or uploads/logo.png" data-image-input>
-                </div>
-                <?= field_error($errors, 'logo') ?>
-                <div class="form-text">Media library comes in Phase 4 — for now paste an image URL or a path inside the project.</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card shadow-sm mb-3">
-        <div class="card-header bg-body fw-semibold">Contact</div>
-        <div class="card-body row g-3">
-            <div class="col-md-6">
-                <label class="form-label">Phone numbers</label>
-                <div class="d-flex flex-column gap-2" data-phone-list data-max="<?= MAX_PHONES ?>">
-                    <?php foreach ($phoneRows as $phone): ?>
-                        <div class="input-group" data-phone-row>
-                            <input class="form-control<?= invalid($errors, 'phones') ?>" type="tel" name="phones[]" value="<?= e($phone) ?>" maxlength="20" placeholder="98765 43210">
-                            <button class="btn btn-outline-secondary" type="button" data-phone-remove title="Remove"><i class="bi bi-x-lg"></i></button>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-                <?php if (isset($errors['phones'])): ?><div class="invalid-feedback d-block"><?= e($errors['phones']) ?></div><?php endif; ?>
-                <button class="btn btn-sm btn-outline-primary mt-2" type="button" data-phone-add><i class="bi bi-plus-lg"></i> Add phone</button>
-                <div class="form-text">The first number is used for <code>{phone}</code> and Call buttons.</div>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="whatsapp">WhatsApp number</label>
-                <input class="form-control<?= invalid($errors, 'whatsapp') ?>" type="tel" id="whatsapp" name="whatsapp" value="<?= e($form['whatsapp']) ?>" maxlength="20" placeholder="98765 43210">
-                <?= field_error($errors, 'whatsapp') ?>
-                <div class="form-text">10-digit Indian numbers get +91 automatically.</div>
-
-                <label class="form-label mt-3" for="email">Email</label>
-                <input class="form-control<?= invalid($errors, 'email') ?>" type="email" id="email" name="email" value="<?= e($form['email']) ?>" maxlength="190">
-                <?= field_error($errors, 'email') ?>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="address">Address</label>
-                <textarea class="form-control<?= invalid($errors, 'address') ?>" id="address" name="address" rows="3" maxlength="500"><?= e($form['address']) ?></textarea>
-                <?= field_error($errors, 'address') ?>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="map_url">Google Maps embed URL</label>
-                <textarea class="form-control font-monospace small<?= invalid($errors, 'map_url') ?>" id="map_url" name="map_url" rows="3" placeholder="https://www.google.com/maps/embed?pb=…"><?= e($form['map_url']) ?></textarea>
-                <?= field_error($errors, 'map_url') ?>
-                <div class="form-text">Google Maps → Share → Embed a map → copy. Empty = map from the address.</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card shadow-sm mb-3">
-        <div class="card-header bg-body fw-semibold">Opening hours</div>
-        <div class="card-body">
-            <?php if (isset($errors['hours'])): ?><div class="alert alert-danger py-2"><?= e($errors['hours']) ?></div><?php endif; ?>
-            <div class="row g-2">
-                <?php foreach (Renderer::DAYS as $key => $day): ?>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="input-group input-group-sm">
-                            <label class="input-group-text" style="width: 6.5rem" for="hours-<?= $key ?>"><?= e($day) ?></label>
-                            <input class="form-control" id="hours-<?= $key ?>" name="hours[<?= $key ?>]" value="<?= e($form['hours'][$key]) ?>" maxlength="60" placeholder="9 AM – 9 PM / Closed">
-                        </div>
+    <?php foreach (['Identity', 'Contact', 'Location'] as $g): ?>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-body fw-semibold"><?= e($g) ?></div>
+            <div class="card-body">
+                <?= $renderGroup($groups[$g]) ?>
+                <?php if ($g === 'Identity' && is_file($faviconFile)): ?>
+                    <div class="small text-secondary d-flex align-items-center gap-2">
+                        Current favicon: <img src="<?= e(url("uploads/site-{$siteId}/favicon/favicon-180.png") . '?v=' . filemtime($faviconFile)) ?>" alt="" width="32" height="32" class="rounded border">
                     </div>
-                <?php endforeach; ?>
+                <?php endif; ?>
             </div>
-            <div class="form-text">Leave a day empty to hide it.</div>
+        </div>
+    <?php endforeach; ?>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-body fw-semibold">Opening hours <span class="fw-normal small text-secondary">(India time)</span></div>
+        <div class="card-body">
+            <?php foreach (BusinessHours::DAYS as $day => $label):
+                $h = $hours[$day] ?? ['closed' => false, 'slots' => []];
+                $split = count($h['slots']) > 1;
+            ?>
+                <div class="wf-hours-row<?= $h['closed'] ? ' is-closed' : '' ?>" data-hours-row>
+                    <span class="wf-hours-day"><?= e($label) ?></span>
+                    <div class="form-check m-0">
+                        <input class="form-check-input" type="checkbox" id="closed-<?= $day ?>" name="hours[<?= $day ?>][closed]" value="1"<?= $h['closed'] ? ' checked' : '' ?> data-hours-closed>
+                        <label class="form-check-label small" for="closed-<?= $day ?>">Closed</label>
+                    </div>
+                    <div class="wf-hours-slots">
+                        <?php foreach ([0, 1] as $s): ?>
+                            <div class="wf-hours-slot<?= $s === 1 && !$split ? ' d-none' : '' ?>" data-slot="<?= $s ?>">
+                                <input type="time" class="form-control form-control-sm" name="hours[<?= $day ?>][slots][<?= $s ?>][0]" value="<?= e($h['slots'][$s][0] ?? '') ?>" aria-label="<?= e($label) ?> opens">
+                                <span>–</span>
+                                <input type="time" class="form-control form-control-sm" name="hours[<?= $day ?>][slots][<?= $s ?>][1]" value="<?= e($h['slots'][$s][1] ?? '') ?>" aria-label="<?= e($label) ?> closes">
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="form-check m-0">
+                        <input class="form-check-input" type="checkbox" id="split-<?= $day ?>" name="hours[<?= $day ?>][split]" value="1"<?= $split ? ' checked' : '' ?> data-hours-split>
+                        <label class="form-check-label small" for="split-<?= $day ?>">2 slots (break)</label>
+                    </div>
+                    <?php if (isset($errors["hours.{$day}"])): ?><div class="invalid-feedback d-block w-100"><?= e($errors["hours.{$day}"]) ?></div><?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+            <button type="button" class="btn btn-sm btn-link px-0" data-hours-copy><i class="bi bi-files"></i> Copy Monday to all days</button>
         </div>
     </div>
+
+    <?php foreach (['Holiday mode', 'Social links', 'Branches'] as $g): ?>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-body fw-semibold"><?= e($g) ?></div>
+            <div class="card-body"><?= $renderGroup($groups[$g]) ?></div>
+        </div>
+    <?php endforeach; ?>
 
     <div class="d-flex gap-2 mb-4">
         <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Save business info</button>
         <a class="btn btn-outline-secondary" href="<?= e($self) ?>">Reset</a>
     </div>
 </form>
+
+<?php require __DIR__ . '/partials/media_picker.php'; ?>
+<script src="<?= e(asset('vendor/sortablejs/Sortable.min.js')) ?>"></script>
+<script>
+// Hours grid: "Closed" greys the row, "2 slots" shows the second slot, copy Monday to every day.
+document.querySelectorAll('[data-hours-row]').forEach(function (row) {
+    row.querySelector('[data-hours-closed]').addEventListener('change', function (e) { row.classList.toggle('is-closed', e.target.checked); });
+    row.querySelector('[data-hours-split]').addEventListener('change', function (e) { row.querySelector('[data-slot="1"]').classList.toggle('d-none', !e.target.checked); });
+});
+document.querySelector('[data-hours-copy]').addEventListener('click', function () {
+    var rows = document.querySelectorAll('[data-hours-row]');
+    var src = rows[0];
+    [].slice.call(rows, 1).forEach(function (row) {
+        ['[data-hours-closed]', '[data-hours-split]'].forEach(function (s) { row.querySelector(s).checked = src.querySelector(s).checked; row.querySelector(s).dispatchEvent(new Event('change')); });
+        var from = src.querySelectorAll('input[type=time]'), to = row.querySelectorAll('input[type=time]');
+        from.forEach(function (input, i) { to[i].value = input.value; });
+    });
+});
+</script>
 <?php require __DIR__ . '/partials/footer.php'; ?>

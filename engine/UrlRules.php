@@ -11,10 +11,10 @@ final class UrlRules
 {
     private const IMAGE_EXT = 'jpe?g|png|webp|gif|svg|avif';
 
-    /** Image: https URL, or a local path under uploads/, stock/ or assets/. */
+    /** Image: media library reference (media:123), https URL, or a local path under uploads/, stock/ or assets/. */
     public static function isImage(string $value): bool
     {
-        if (self::isHttpUrl($value)) {
+        if (self::isMediaRef($value) || self::isHttpUrl($value)) {
             return true;
         }
         return !str_contains($value, '..')
@@ -29,6 +29,16 @@ final class UrlRules
             || (bool) preg_match('/^#[A-Za-z][A-Za-z0-9_-]*$/', $value)
             || (bool) preg_match('/^mailto:[^\s<>"@]+@[^\s<>"@]+$/', $value)
             || (bool) preg_match('/^tel:\+?[0-9\-\s()]{5,20}$/', $value);
+    }
+
+    public static function isMediaRef(string $value): bool
+    {
+        return (bool) preg_match('/^media:[1-9]\d{0,9}$/', $value);
+    }
+
+    public static function mediaId(string $value): ?int
+    {
+        return self::isMediaRef($value) ? (int) substr($value, 6) : null;
     }
 
     public static function isHttpUrl(string $value): bool

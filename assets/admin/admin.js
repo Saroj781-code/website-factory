@@ -90,6 +90,7 @@
             var img = input.parentElement.querySelector('[data-image-preview]');
             if (!img) return;
             var v = input.value.trim();
+            if (/^media:\d+$/.test(v)) return; // library image: the picker already set the thumbnail
             var src = /^https?:\/\//i.test(v) ? v
                 : /^(uploads|stock|assets)\/[^\s]+\.(jpe?g|png|webp|gif|svg|avif)$/i.test(v) ? img.dataset.assetBase + '/' + v
                 : '';

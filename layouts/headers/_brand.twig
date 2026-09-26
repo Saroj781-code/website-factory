@@ -1,3 +1,8 @@
-<a class="brand" href="{{ home_url }}">
-    {%- if info.logo %}<img src="{{ info.logo }}" alt="{{ info.business }}">{% else %}<span class="brand-name">{{ info.business }}</span>{% endif -%}
+<a class="brand{{ info.logo and info.logo_dark ? ' has-dark-logo' : '' }}" href="{{ home_url }}">
+    {%- if info.logo -%}
+        {{ image(info.logo, {alt: info.business, class: 'brand-logo brand-logo--light', eager: true}) }}
+        {%- if info.logo_dark %}{{ image(info.logo_dark, {alt: info.business, class: 'brand-logo brand-logo--dark', eager: true}) }}{% endif -%}
+    {%- else -%}
+        <span class="brand-name">{{ info.business }}</span>
+    {%- endif -%}
 </a>

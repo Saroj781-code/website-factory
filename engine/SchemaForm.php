@@ -20,8 +20,18 @@ final class SchemaForm
     private const CTA_LABEL_MAX = 60;
 
     /** @param string $assetBase base URL used to show thumbnails of local image paths */
+    /** @var array<string,string> "media:ID" => thumbnail URL (set by pages that show image fields) */
+    private array $mediaThumbs = [];
+
     public function __construct(private readonly string $assetBase = '')
     {
+    }
+
+    /** Thumbnails for media library references in image/gallery fields. */
+    public function withMediaThumbs(array $thumbs): self
+    {
+        $this->mediaThumbs = $thumbs;
+        return $this;
     }
 
     // -----------------------------------------------------------------
@@ -59,6 +69,7 @@ final class SchemaForm
             'richtext' => Sanitizer::richtext((string) ($default ?? '')),
             'cta'      => $this->normalizeCta(is_array($default) ? $default : []),
             'repeater' => array_map(fn ($item) => $this->normalize($f['fields'], is_array($item) ? $item : []), $default ?? []),
+            'gallery'  => [],
             default    => (string) ($default ?? ''),
         };
     }
@@ -69,6 +80,7 @@ final class SchemaForm
             'number'   => is_int($value) || is_float($value) ? $value : null,
             'toggle'   => (bool) $value,
             'cta'      => $this->normalizeCta(is_array($value) ? $value : []),
+            'gallery'  => array_values(array_filter(is_array($value) ? $value : [], fn ($v) => is_string($v) && $v !== '')),
             'repeater' => array_values(array_map(
                 fn ($item) => $this->normalize($f['fields'], $item),
                 array_filter(is_array($value) ? $value : [], 'is_array')
@@ -208,9 +220,30 @@ final class SchemaForm
                 if ($required && $value === '') {
                     $errors[$path] = "{$label} is required.";
                 } elseif ($value !== '' && (mb_strlen($value) > 500 || !UrlRules::isImage($value))) {
-                    $errors[$path] = "{$label}: use an https:// image URL or a path like uploads/photo.jpg.";
+                    $errors[$path] = "{$label}: choose from the media library, or use an https:// image URL.";
                 }
                 return $value;
+
+            case 'gallery':
+                $items = array_values(array_filter(
+                    array_map(fn ($v) => is_string($v) ? trim($v) : '', is_array($raw) ? $raw : []),
+                    fn ($v) => $v !== ''
+                ));
+                $max = (int) ($f['max_items'] ?? 30);
+                foreach ($items as $v) {
+                    if (mb_strlen($v) > 500 || !UrlRules::isImage($v)) {
+                        $errors[$path] = "{$label}: one of the images is not valid.";
+                        $items = array_values(array_filter($items, fn ($x) => UrlRules::isImage($x)));
+                        break;
+                    }
+                }
+                if ($required && !$items) {
+                    $errors[$path] = "{$label}: add at least one image.";
+                } elseif (count($items) > $max) {
+                    $errors[$path] = "{$label} can have at most {$max} images.";
+                    $items = array_slice($items, 0, $max);
+                }
+                return $items;
 
             case 'cta':
                 return $this->cleanCta($f, is_array($raw) ? $raw : [], $path, $errors);
@@ -325,6 +358,7 @@ final class SchemaForm
                 . '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="' . $id . '" name="' . self::h($name) . '" value="1"' . ($value ? ' checked' : '') . '>'
                 . '<label class="form-check-label" for="' . $id . '">' . $label . $hint . '</label></div>',
             'image'    => $this->imageControl($attrs, (string) $value, $invalid),
+            'gallery'  => $this->galleryControl($id, $name, (array) $value, $invalid),
             'color'    => '<div class="input-group">'
                 . '<input type="color" class="form-control form-control-color" value="' . self::h($value !== '' ? $value : ($f['placeholder'] ?? '#000000')) . '" data-color-picker aria-label="' . self::h($f['label']) . ' picker">'
                 . '<input type="text" class="form-control font-monospace' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '" maxlength="7" data-color-text'
@@ -378,13 +412,41 @@ final class SchemaForm
             . '</div>';
     }
 
+    /** Admin thumbnail URL for an image value ('' if none). */
+    private function thumb(string $value): string
+    {
+        if ($value === '') {
+            return '';
+        }
+        if (UrlRules::isMediaRef($value)) {
+            return $this->mediaThumbs[$value] ?? '';
+        }
+        return UrlRules::isHttpUrl($value) ? $value : rtrim($this->assetBase, '/') . '/' . $value;
+    }
+
     private function imageControl(string $attrs, string $value, string $invalid): string
     {
-        $src = $value === '' ? '' : (UrlRules::isHttpUrl($value) ? $value : rtrim($this->assetBase, '/') . '/' . $value);
-        return '<div class="d-flex gap-2 align-items-start">'
+        $src = $this->thumb($value);
+        return '<div class="d-flex gap-2 align-items-start" data-image-field>'
             . '<img class="wf-thumb' . ($src === '' ? ' d-none' : '') . '" src="' . self::h($src) . '" alt="" data-image-preview data-asset-base="' . self::h(rtrim($this->assetBase, '/')) . '">'
-            . '<input type="text" class="form-control' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '" data-image-input placeholder="https://… or uploads/photo.jpg">'
+            . '<input type="text" class="form-control' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '" data-image-input placeholder="Choose from library, or paste https://…">'
+            . '<button type="button" class="btn btn-outline-primary text-nowrap" data-media-pick title="Choose from media library"><i class="bi bi-images"></i> Choose</button>'
             . '</div>';
+    }
+
+    private function galleryControl(string $id, string $name, array $items, string $invalid): string
+    {
+        $html = '<div class="wf-gallery' . ($invalid !== '' ? ' is-invalid' : '') . '" id="' . $id . '" data-gallery data-name="' . self::h($name) . '[]">'
+            . '<div class="wf-gallery-items" data-gallery-items>';
+        foreach ($items as $value) {
+            $html .= '<div class="wf-gallery-item" data-gallery-item>'
+                . '<img src="' . self::h($this->thumb($value)) . '" alt="">'
+                . '<input type="hidden" name="' . self::h($name) . '[]" value="' . self::h($value) . '">'
+                . '<button type="button" class="wf-gallery-remove" data-gallery-remove title="Remove"><i class="bi bi-x-lg"></i></button>'
+                . '</div>';
+        }
+        return $html . '</div><button type="button" class="btn btn-sm btn-outline-primary mt-2" data-media-pick data-multiple><i class="bi bi-plus-lg"></i> Add images</button>'
+            . '<div class="form-text">Drag to reorder.</div></div>';
     }
 
     private function ctaControl(string $id, string $name, string $path, array $cta, array $errors): string

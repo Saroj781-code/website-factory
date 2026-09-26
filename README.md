@@ -110,6 +110,38 @@ site + page + sections + Business info + theme
   - deleting: a preset can't be deleted while a site uses it
 - **SchemaForm `show_if`:** `"show_if": {"bg_type": ["gradient"]}` shows a field only for those values of a sibling field.
 
+### Media library & Business info (Phase 4A)
+
+- **Media tab (`admin/media.php`):** per-site library in `uploads/site-{id}/YYYY/MM/`.
+  - Upload: several files at once, drag & drop, per-file progress.
+  - Duplicates: the browser hashes each file (SHA-1) first, and asks before uploading an image that is already in the library.
+  - Organise: folders, search, alt text, "Unused only" filter.
+  - Edit: crop (1:1, 4:3, 16:9, free) and replace.
+  - Delete: blocked while the image is used; the page lists where it is used.
+- **`Engine\MediaProcessor` (upload pipeline):**
+  - size ≤ 10 MB; real MIME via `finfo`, and the extension must match it
+  - `getimagesize` plus a pixel limit
+  - EXIF orientation applied, longest side ≤ 2560 px
+  - GD re-encode, which drops EXIF/GPS and hidden payloads; the raw upload is never kept
+  - WebP variants at 400 / 800 / 1600 px
+  - GIF → static PNG
+  - SVG sanitized with `enshrined/svg-sanitize` (GPL-2.0-or-later, used server-side only, not shipped with sites)
+- **`uploads/.htaccess`:** blocks scripts, and sends `nosniff` and a strict CSP for SVG files.
+- **References:** fields store `media:ID`, so crop and replace never break the places that use an image.
+  - `MediaUsage` scans sections, Business info, header/footer settings and items to find where each image is used.
+  - SchemaForm `image` fields have a "Choose" button (the media picker, `admin/partials/media_picker.php`); the new `gallery` field stores several images and can be reordered by dragging.
+- **Rendering:** the `image()` Twig helper outputs `srcset`/`sizes`, `width`/`height` and `loading="lazy"`; the first section's images are eager with `fetchpriority="high"`.
+- **Business info:**
+  - light and dark logos
+  - favicons generated at 32/180/192/512 px
+  - phones with labels
+  - Indian phone validation (`Engine\PhoneRules`); a landline in the WhatsApp field is only a warning
+  - city (used for `{city}`, falling back to the client's city) and PIN code
+  - lat/lng, taken from the map embed URL when empty
+- **Opening hours:** up to 2 slots per day plus "Closed". `Engine\BusinessHours` works in India time.
+- **Holiday mode:** a banner at the top of the site and a note in the footer. The end date is checked in India time on the server and in the browser.
+- **Social links** now live in Business info (migration 003 copied the footer's old list), and so do **branches**.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

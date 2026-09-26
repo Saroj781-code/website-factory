@@ -1,8 +1,17 @@
-# Uploaded files are data only ? never execute scripts from here.
+# Uploaded files are data only — never execute scripts from here.
 Options -Indexes -ExecCGI
-<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|shtml)$">
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|shtml|html?|js)$">
     Require all denied
 </FilesMatch>
 <IfModule mod_php.c>
     php_flag engine off
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Browsers must trust the Content-Type, not guess it.
+    Header set X-Content-Type-Options "nosniff"
+    # SVGs are sanitized on upload; this also stops any script if one is opened directly.
+    <FilesMatch "\.svg$">
+        Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+    </FilesMatch>
 </IfModule>

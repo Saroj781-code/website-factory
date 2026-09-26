@@ -107,3 +107,8 @@
 .nav-open .bottom-bar,
 .nav-open .float-actions,
 .nav-open .back-to-top { visibility: hidden; }
+
+/* Holiday mode banner (Business info) */
+.holiday-banner { background: var(--error); color: var(--on-overlay); font-size: .92rem; font-weight: var(--weight-bold); }
+.holiday-banner[hidden] { display: none; }
+.holiday-row { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; padding-block: .45rem; text-align: center; }

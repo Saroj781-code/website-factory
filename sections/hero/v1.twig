@@ -7,7 +7,7 @@
     </div>
     {% if c.image %}
     <div class="hero-media">
-        <img class="media-img" src="{{ c.image }}" alt="{{ c.image_alt }}" fetchpriority="high">
+        {{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '(min-width: 900px) 45vw, 100vw', eager: s.first}) }}
     </div>
     {% endif %}
 </div>

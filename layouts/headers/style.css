@@ -155,3 +155,15 @@
     .site-header--v6 .nav-right { grid-column: 3; grid-row: 1; justify-self: start; }
     .site-header--v6 .header-actions { grid-column: 3; grid-row: 1; justify-self: end; }
 }
+
+/* Light / dark logo: the dark-background version shows on dark themes, on the
+   visitor's dark mode, and over a hero image (transparent header). */
+.brand-logo--dark { display: none; }
+.bg-dark .has-dark-logo .brand-logo--light,
+:root[data-scheme="alt"] body:not(.bg-dark) .has-dark-logo .brand-logo--light,
+.site-header.is-over-hero:not(.is-scrolled) .has-dark-logo .brand-logo--light { display: none; }
+.bg-dark .has-dark-logo .brand-logo--dark,
+:root[data-scheme="alt"] body:not(.bg-dark) .has-dark-logo .brand-logo--dark,
+.site-header.is-over-hero:not(.is-scrolled) .has-dark-logo .brand-logo--dark { display: block; }
+:root[data-scheme="alt"] body.bg-dark .has-dark-logo .brand-logo--light { display: block; }
+:root[data-scheme="alt"] body.bg-dark .has-dark-logo .brand-logo--dark { display: none; }

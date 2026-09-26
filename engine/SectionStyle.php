@@ -76,9 +76,10 @@ final class SectionStyle
     /**
      * @param array $style   normalized style values
      * @param array $tokens  resolved theme tokens (for automatic contrast)
+     * @param callable(string):?string $backgroundUrl  image value (media:ID, URL, path) → URL
      * @return array{css: string, classes: string[], divider_top: string, divider_bottom: string}
      */
-    public static function compile(int $id, array $style, string $customCss, array $tokens, UrlStrategy $urls, bool $isFirst): array
+    public static function compile(int $id, array $style, string $customCss, array $tokens, callable $backgroundUrl, bool $isFirst): array
     {
         $sel = '[data-section-id="' . $id . '"]';
         $decl = [];
@@ -107,7 +108,7 @@ final class SectionStyle
                 break;
 
             case 'image':
-                $src = self::cssUrl((string) $style['bg_image'], $urls);
+                $src = self::cssUrl((string) $style['bg_image'], $backgroundUrl);
                 if ($src !== null) {
                     $overlay = ColorEngine::normalize((string) $style['overlay_color']) ?? $tokens['overlay'];
                     $opacity = max(0, min(95, (int) ($style['overlay_opacity'] ?? 55)));
@@ -243,11 +244,12 @@ final class SectionStyle
     }
 
     /** A safe value for url("…"), or null. */
-    private static function cssUrl(string $value, UrlStrategy $urls): ?string
+    private static function cssUrl(string $value, callable $backgroundUrl): ?string
     {
-        if ($value === '' || !UrlRules::isImage($value) || preg_match('/["\'\\\\()\s<>]/', $value)) {
+        if ($value === '' || !UrlRules::isImage($value)) {
             return null;
         }
-        return UrlRules::isHttpUrl($value) ? $value : $urls->asset($value);
+        $url = $backgroundUrl($value);
+        return is_string($url) && $url !== '' && !preg_match('/["\'\\\\()\s<>]/', $url) ? $url : null;
     }
 }

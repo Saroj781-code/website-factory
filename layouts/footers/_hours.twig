@@ -1,4 +1,5 @@
 {% if f.show_hours and info.hours %}
+{% if info.holiday %}<p class="footer-holiday">{{ icon('calendar-x') }} Closed (holiday){% if info.holiday.until %} until {{ info.holiday.until|date('j M') }}{% endif %}</p>{% endif %}
 <ul class="footer-list footer-hours">
     {% for hr in info.hours %}<li><span>{{ hr.short }}</span><span>{{ hr.text }}</span></li>{% endfor %}
 </ul>

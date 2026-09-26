@@ -12,16 +12,8 @@
         { "name": "about", "type": "textarea", "label": "Short about text", "max": 300, "rows": 2, "default": "{tagline}" },
         { "name": "show_columns", "type": "toggle", "label": "Show link and contact columns", "default": true, "variants": ["v2", "v4"] },
         { "name": "show_hours", "type": "toggle", "label": "Show opening hours", "default": true },
-        { "name": "h_social", "type": "heading", "label": "Social links", "help": "moves to Business info in Phase 4" },
+        { "name": "h_social", "type": "heading", "label": "Social links", "help": "the links themselves are in Business info" },
         { "name": "show_social", "type": "toggle", "label": "Show social icons", "default": true },
-        {
-            "name": "social", "type": "repeater", "label": "Social profiles", "item_label": "profile", "max_items": 8,
-            "fields": [
-                { "name": "network", "type": "select", "label": "Network", "default": "instagram",
-                  "options": { "facebook": "Facebook", "instagram": "Instagram", "youtube": "YouTube", "twitter-x": "X (Twitter)", "linkedin": "LinkedIn", "pinterest": "Pinterest", "telegram": "Telegram", "google": "Google Business" } },
-                { "name": "url", "type": "text", "label": "Profile URL", "required": true, "max": 300, "placeholder": "https://instagram.com/yourbusiness" }
-            ]
-        },
         { "name": "h_banner", "type": "heading", "label": "CTA banner", "help": "v4 only" },
         { "name": "banner_heading", "type": "text", "label": "Banner heading", "max": 100, "default": "Ready to visit {business}?", "variants": ["v4"] },
         { "name": "banner_text", "type": "text", "label": "Banner text", "max": 200, "default": "Call or WhatsApp us — we reply fast.", "variants": ["v4"] },

@@ -90,3 +90,4 @@
 .footer-banner-text { margin: 0; opacity: .9; }
 .footer-banner .footer-banner-btn { background: var(--primary-contrast); color: var(--primary); border-color: var(--primary-contrast); }
 .footer-banner .footer-banner-btn:hover { text-decoration: none; filter: brightness(.95); }
+.footer-holiday { display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .75rem; padding: .25rem .6rem; border-radius: var(--radius-input); background: var(--error); color: var(--on-overlay); font-size: .85rem; font-weight: var(--weight-bold); }

@@ -238,6 +238,7 @@
         dirty = false;
         panel.querySelectorAll('[data-rte]').forEach(initRichtext);
         if (window.wfApplyShowIf) window.wfApplyShowIf(panel);
+        if (window.WFMedia) window.WFMedia.initGalleries(panel);
     }
 
     function showTab(which) {
