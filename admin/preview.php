@@ -86,4 +86,4 @@ foreach ($pages as $p) {
     }
 }
 $page ??= $slug === PageRepository::HOME_SLUG ? $pages[0] : abort(404, "Page \"{$slug}\" not found.");
-echo $renderer->render($site, $data['info'], $pages, $page, $data['sections'][(int) $page['id']] ?? [], ...$args);
+echo $renderer->render($site, $data['info'], $pages, $page, $data['sections'][(int) $page['id']] ?? [], ...[...$args, $homeSections]);

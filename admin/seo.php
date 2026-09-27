@@ -177,6 +177,10 @@ require __DIR__ . '/partials/site_tabs.php';
                         <?php endforeach; ?>
                     </div>
                     <div class="form-text mb-3">No cookie banner is added. With Tag Manager, set Analytics up inside GTM instead of filling both.</div>
+                    <?= $form->render([
+                        ['name' => 'delay_tracking', 'type' => 'toggle', 'label' => 'Delay tracking scripts',
+                         'help' => 'Analytics / Tag Manager / Pixel load on the visitor’s first tap, scroll or key press, or 3 seconds after the page has loaded. Keeps the site fast; every visit is still counted.'],
+                    ], ['delay_tracking' => (bool) $seo['delay_tracking']], [], '', 'seo') ?>
                     <?php foreach (['head_code' => 'Custom code in &lt;head&gt;', 'body_code' => 'Custom code before &lt;/body&gt;'] as $name => $label): ?>
                         <div class="mb-3">
                             <label class="form-label fw-semibold small" for="seo-<?= $name ?>"><?= $label ?></label>

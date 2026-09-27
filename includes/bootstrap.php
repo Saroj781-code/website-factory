@@ -43,6 +43,7 @@ require __DIR__ . '/VersionRepository.php';
 require __DIR__ . '/ExportRepository.php';
 require __DIR__ . '/RedirectRepository.php';
 require __DIR__ . '/SeoRepository.php';
+require __DIR__ . '/PublishChecklist.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

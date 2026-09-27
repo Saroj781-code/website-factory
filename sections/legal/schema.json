@@ -1,0 +1,13 @@
+{
+    "label": "Legal text",
+    "description": "Privacy policy, terms or refund policy: a title, the date it was last changed, and the text. Pages → Legal pages makes it from a template.",
+    "variants": {
+        "v1": "Document"
+    },
+    "fields": [
+        { "name": "heading", "type": "text", "label": "Title", "required": true, "max": 120, "default": "Privacy policy" },
+        { "name": "updated", "type": "date", "label": "Last updated", "help": "Change it whenever the text changes." },
+        { "name": "body", "type": "richtext", "label": "Text", "max": 30000, "help": "Placeholders like {business}, {email}, {phone}, {address} are filled from Business info.",
+          "default": "<p>This policy explains what information {business} collects and how it is used.</p><h3>What we collect</h3><p>Your name, phone number and message when you contact us.</p><h3>Contact us</h3><p>Questions about this policy? Call {phone}.</p>" }
+    ]
+}

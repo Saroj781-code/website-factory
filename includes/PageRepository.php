@@ -60,6 +60,44 @@ final class PageRepository
         return $slug;
     }
 
+    /** Legal pages of a site by template key (privacy / terms / refund), from their slugs. @return array<string, array> */
+    public static function legal(int $siteId): array
+    {
+        $out = [];
+        foreach (Engine\LegalTemplates::PAGES as $key => [, $slug]) {
+            if ($p = self::findBySlug($siteId, $slug)) {
+                $out[$key] = $p;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Make legal pages from Engine\LegalTemplates (skips ones that exist): type "legal", not in
+     * the menu (the footer links them), one "legal" section with the template text.
+     * @param string[] $keys privacy | terms | refund
+     * @return string[] titles created
+     */
+    public static function createLegal(array $site, array $keys, bool $tracking): array
+    {
+        $siteId = (int) $site['id'];
+        $existing = self::legal($siteId);
+        $info = SiteRepository::info($siteId);
+        $made = [];
+        foreach ($keys as $key) {
+            if (!isset(Engine\LegalTemplates::PAGES[$key]) || isset($existing[$key])) {
+                continue;
+            }
+            $t = Engine\LegalTemplates::build($key, (string) $site['business_type'], $info, $tracking);
+            DB::transaction(function () use ($siteId, $t) {
+                $pageId = self::create($siteId, $t['title'], $t['slug'], false, 'legal');
+                SectionRepository::create($pageId, 'legal', 'v1', ['heading' => $t['title'], 'updated' => date('Y-m-d'), 'body' => Engine\Sanitizer::richtext($t['body'])]);
+            });
+            $made[] = $t['title'];
+        }
+        return $made;
+    }
+
     /** Deletes a page and (by cascade) its sections. The home page can't be deleted. */
     public static function delete(array $page): void
     {

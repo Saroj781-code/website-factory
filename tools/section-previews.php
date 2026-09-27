@@ -29,7 +29,7 @@ foreach (['SiteRepository', 'PageRepository', 'SectionRepository', 'ThemePresetR
 use Engine\Renderer;
 use Engine\SchemaForm;
 use Engine\SectionRegistry;
-use Engine\StaticUrls;
+use Engine\ExportUrls;
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 define('SERVER', getenv('WF_PREVIEW_SERVER') ?: 'http://localhost:8099'); // where the static copy is served

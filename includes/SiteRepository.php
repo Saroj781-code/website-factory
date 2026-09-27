@@ -94,6 +94,8 @@ final class SiteRepository
             $data['slug'] = self::uniqueSlug($data['slug']);
             $data['status'] ??= 'draft';
             $data['preview_slug'] = bin2hex(random_bytes(6));
+            // New sites put the city in page titles (sites made before keep "{page} | {site}").
+            $data['settings_json'] = json_encode(['seo' => ['title_pattern' => '{page} | {site}, {city}']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
             $id = DB::insert('sites', $data);
             DB::insert('site_info', ['site_id' => $id]);

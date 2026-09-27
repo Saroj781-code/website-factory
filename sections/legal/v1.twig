@@ -1,0 +1,6 @@
+{# The page title is this section's <h1>; the editor's h3 headings become h2 so the outline has no gap. c.body is sanitized richtext. #}
+<div class="container legal-doc">
+    <h1>{{ c.heading }}</h1>
+    {% if c.updated %}<p class="legal-updated">Last updated: {{ c.updated|date('j F Y') }}</p>{% endif %}
+    {% if c.body %}<div class="prose legal-body">{{ c.body|replace({'<h3>': '<h2>', '</h3>': '</h2>'})|raw }}</div>{% endif %}
+</div>

@@ -108,15 +108,24 @@ final class Renderer
      * @param array $items          all items of the site (ItemRepository::forSite), for "items" fields
      * @param array $itemCategories all item categories of the site
      */
-    public function render(array $site, array $info, array $pages, array $page, array $sections, ?array $customPreset = null, array $media = [], array $items = [], array $itemCategories = []): string
+    /**
+     * @param array|null $homeSections sections of the home page: on other pages of a single-page
+     *                                 site (legal pages) the menu links to the home page's sections
+     */
+    public function render(array $site, array $info, array $pages, array $page, array $sections, ?array $customPreset = null, array $media = [], array $items = [], array $itemCategories = [], ?array $homeSections = null): string
     {
         $ctx = $this->context($site, $info, $customPreset, $media, $items, $itemCategories);
         [$views, $usedTypes, $sectionsCss] = $this->buildViews($sections, $ctx);
 
-        // Single-page sites (one menu page) get a menu of the page's own sections.
+        // Single-page sites (one menu page) get a menu of the home page's sections.
         $menu = $this->menu($pages, (string) $page['slug']);
         if (count($menu) <= 1) {
-            $menu = $this->anchorMenu($views, '') ?: $menu;
+            if (($page['slug'] ?? '') === 'home' || $homeSections === null) {
+                $menu = $this->anchorMenu($views, '') ?: $menu;
+            } else {
+                [$homeViews] = $this->buildViews($homeSections, $ctx);
+                $menu = $this->anchorMenu($homeViews, $this->urls->page(['slug' => 'home'])) ?: $menu;
+            }
         }
 
         $entry = Seo::entry($page['seo_json'] ?? null);
@@ -246,6 +255,7 @@ final class Renderer
             'resolved' => $this->theme->resolve($this->decode($site['theme_json'] ?? null), $customPreset),
             'seo'      => Seo::settings($this->decode($site['settings_json'] ?? null)),
             'siteUrl'  => Seo::siteUrl($site),
+            'demo'     => ($site['status'] ?? '') === 'demo',
         ];
     }
 
@@ -274,10 +284,13 @@ final class Renderer
                 break;
             }
         }
-        $tracking = $this->mode === 'export' ? Seo::tracking($ctx['seo']) : ['head' => '', 'body' => '', 'body_end' => ''];
+        if ($ctx['demo']) {
+            $noindex = true; // demo sites are never indexed (robots.txt says Disallow too)
+        }
+        $tracking = $this->mode === 'export' && !$ctx['demo'] ? Seo::tracking($ctx['seo']) : ['head' => '', 'body' => '', 'body_end' => ''];
         return [
             'canonical'    => $noindex ? '' : $url,
-            'robots'       => $noindex ? 'noindex, follow' : '',
+            'robots'       => $ctx['demo'] ? 'noindex, nofollow' : ($noindex ? 'noindex, follow' : ''),
             'og'           => $path === null ? null : [
                 'type' => $ogType, 'title' => $title, 'description' => $description, 'url' => $url, 'image' => $image,
                 'site_name' => (string) $ctx['site']['name'],
@@ -477,6 +490,8 @@ final class Renderer
             'site_js'   => new Markup((string) @file_get_contents(APP_ROOT . '/layouts/site.js'), 'UTF-8'),
             'sections_js' => new Markup($sectionsJs, 'UTF-8'), // script.js of the section types on this page (no "</script" allowed)
             'home_url'  => $this->urls->page(['slug' => 'home']),
+            'legal_links' => $this->legalLinks($pages),
+            'demo'      => $ctx['demo'],
             'info'      => $infoView,
             'sections'  => $views,
             'theme_css'    => new Markup($assets['theme_css'], 'UTF-8'),
@@ -490,8 +505,24 @@ final class Renderer
             'year'      => date('Y'),
         ]);
 
+        // Demo sites say so when they show sample (stock) photos.
+        $note = $ctx['demo'] && StockPhotos::used(StockPhotos::stems($this->media, APP_ROOT), $html) ? '<span class="footer-demo-note">Sample images — for demonstration only.</span>' : '';
+        $html = str_replace('<!--wf-demo-note-->', $note, $html);
+
         // Every icon() used on the page, once, as <symbol>s at the top of <body>.
         return str_replace('<!--wf-icon-sprite-->', TwigExtension::iconSprite(), $html);
+    }
+
+    /** Published legal pages (privacy, terms …) for the footer. */
+    private function legalLinks(array $pages): array
+    {
+        $out = [];
+        foreach ($pages as $p) {
+            if (($p['type'] ?? '') === 'legal' && ($p['status'] ?? 'published') === 'published') {
+                $out[] = ['title' => (string) $p['title'], 'url' => $this->urls->page($p)];
+            }
+        }
+        return $out;
     }
 
     private const SOCIAL = [

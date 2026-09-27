@@ -56,7 +56,7 @@ final class Exporter
         foreach ($pages as $page) {
             $dir = ExportUrls::pageDir($page);
             $html = $this->renderer->withUrls(ExportUrls::atDepth(substr_count($dir, '/')))
-                ->render($data['site'], $data['info'], $pages, $page, $data['sections'][(int) $page['id']] ?? [], ...$args);
+                ->render($data['site'], $data['info'], $pages, $page, $data['sections'][(int) $page['id']] ?? [], ...[...$args, $homeSections]);
             $written[] = $this->write($outDir, $dir . 'index.html', $html, (string) $page['title']);
         }
         $log[] = count($pages) . ' page(s) written';
@@ -127,8 +127,13 @@ final class Exporter
         $log[] = count($files) . ' file(s) copied (' . number_format($bytes / 1048576, 1) . ' MB)';
 
         // 6. sitemap.xml + robots.txt
-        $listed = $this->sitemap($outDir, $written, $siteUrl, $basePath);
-        $log[] = $siteUrl !== '' ? "sitemap.xml with {$listed} address(es), robots.txt" : 'robots.txt (no sitemap: set the domain in Publish settings)';
+        $demo = ($data['site']['status'] ?? '') === 'demo';
+        $listed = $this->sitemap($outDir, $written, $demo ? '' : $siteUrl, $basePath, $demo);
+        $log[] = match (true) {
+            $demo           => 'robots.txt blocks search engines (demo site, no sitemap)',
+            $siteUrl !== '' => "sitemap.xml with {$listed} address(es), robots.txt",
+            default         => 'robots.txt (no sitemap: set the domain in Publish settings)',
+        };
 
         foreach ($written as $w) {
             $bytes += (int) filesize("{$outDir}/{$w['path']}");
@@ -137,7 +142,7 @@ final class Exporter
     }
 
     /** Pages that are not noindex / redirects, as absolute URLs. @return int number of URLs */
-    private function sitemap(string $outDir, array $written, string $siteUrl, string $basePath): int
+    private function sitemap(string $outDir, array $written, string $siteUrl, string $basePath, bool $demo = false): int
     {
         $urls = [];
         foreach ($written as $w) {
@@ -150,7 +155,7 @@ final class Exporter
             }
             $urls[] = $siteUrl . (string) preg_replace('#(^|/)index\.html$#', '$1', $w['path']);
         }
-        $robots = "User-agent: *\nAllow: /\n";
+        $robots = $demo ? "# Demo website — not for search engines.\nUser-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\n";
         if ($siteUrl !== '') {
             $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
             foreach ($urls as $u) {

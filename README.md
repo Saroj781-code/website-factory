@@ -227,6 +227,13 @@ site + page + sections + Business info + theme
 - **Redirects** (migration 006): recorded automatically when a page or item slug changes (they always point to the current address); manual ones (old path → site path or full URL) in the SEO tab. A redirect is skipped when a real page is at that address or its target is gone.
 - **Fonts:** the rupee sign is taken out of the Hindi/Odia font ranges, and the detail page's "related" block is `content-visibility: auto`, so Hindi fonts are not downloaded for the first screen.
 
+### Legal pages, publish checklist, demo mode (Phase 5B-2)
+
+- **Delay tracking scripts** (SEO tab, on by default): GA4 / Tag Manager / Meta Pixel load on the visitor's first tap, scroll, key press or mouse move, or 3 s after the page has loaded — the page itself stays at full speed. New sites start with the title pattern `{page} | {site}, {city}`.
+- **Legal pages** (Pages tab → Legal pages): Privacy policy, Terms and conditions, Refund and cancellation policy from `Engine\LegalTemplates` (refund ticked by default for shops and restaurants). Each is a page of type `legal` (not in the menu) with one `legal` section (title, last-updated date, text). The text uses placeholders (`{business}`, `{email}` …) so it follows Business info; contact lines are only added for details that exist. Published legal pages are linked in every footer. On single-page sites their menu links to the home page's sections.
+- **Publish checklist** (`PublishChecklist`, Publish tab): builds a throw-away copy into `exports/{slug}/_check/` and checks contact details, address, hours, logo, favicon, domain, descriptions and title lengths, share image, legal pages, stock photos, demo mode, plus everything `ExportChecker` finds. Score = 100 − 20 per error − 5 per warning; every item has a **Fix** link. With errors, "Export now" asks first; such an export is stored with status `errors` and **cannot be marked LIVE** (button disabled, refused by the server too).
+- **Demo mode** (site status "Demo"): "Demo website" badge, `noindex, nofollow` on every page, no tracking, `robots.txt` with `Disallow: /` and no sitemap, and "Sample images — for demonstration only." in the footer when stock photos are shown. Stock photos are recognised by `Engine\StockPhotos`: library images whose `media.hash` is the sha1 of a file in `stock/`.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

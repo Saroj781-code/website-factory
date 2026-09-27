@@ -1,0 +1,7 @@
+/* v1 — a readable document column */
+.s-legal--v1 .legal-doc { max-width: 780px; }
+.s-legal--v1 h1 { margin-bottom: .35rem; font-size: clamp(2rem, 5vw, 2.75rem); }
+.s-legal--v1 .legal-updated { margin: 0 0 2rem; color: var(--muted); font-size: .95rem; }
+.s-legal--v1 .legal-body h2 { margin: 2rem 0 .6rem; font-size: clamp(1.2rem, 3vw, 1.4rem); }
+.s-legal--v1 .legal-body p, .s-legal--v1 .legal-body li { overflow-wrap: anywhere; }
+.s-legal--v1 .legal-body li + li { margin-top: .35rem; }

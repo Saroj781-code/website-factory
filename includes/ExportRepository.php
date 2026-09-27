@@ -69,7 +69,17 @@ final class ExportRepository
         SeoRepository::ogImages($site, $data); // share images first: pages refer to them
         $manifest = $exporter->build($data, $outDir, $settings['base_path']);
         $manifest['report'] = ExportChecker::check($outDir, $settings['base_path'], Engine\Seo::siteUrl($site));
+        $manifest['data'] = $data;
         return $manifest;
+    }
+
+    /** Empty folder for throw-away builds (publish checklist): exports/{slug}/_check/. */
+    public static function scratchDir(array $site): string
+    {
+        $dir = APP_ROOT . '/exports/' . $site['slug'] . '/_check';
+        self::removeDir($dir);
+        @mkdir($dir, 0775, true);
+        return $dir;
     }
 
     /**
@@ -96,7 +106,9 @@ final class ExportRepository
             throw $e;
         }
         $report = ExportChecker::check($outDir, $settings['base_path'], Engine\Seo::siteUrl($site));
+        $checklist = PublishChecklist::evaluate($site, $data, $outDir, $report);
         $report['log'] = $manifest['log'];
+        $report['checklist'] = $checklist;
         $report['pages'] = $manifest['pages'];
         file_put_contents(APP_ROOT . "/{$root}/report.json", json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
@@ -113,8 +125,9 @@ final class ExportRepository
             'file_count'  => $report['stats']['files'],
             'page_count'  => $report['stats']['pages'],
             'base_path'   => $settings['base_path'],
-            'status'      => $report['errors'] ? 'errors' : ($report['warnings'] ? 'warnings' : 'ok'),
-            'report_json' => json_encode(['errors' => $report['errors'], 'warnings' => $report['warnings'], 'stats' => $report['stats'], 'log' => $report['log']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            // Checklist errors count as errors too: such an export cannot be marked LIVE.
+            'status'      => $report['errors'] || $checklist['errors'] ? 'errors' : ($report['warnings'] || $checklist['warnings'] ? 'warnings' : 'ok'),
+            'report_json' => json_encode(['errors' => $report['errors'], 'warnings' => $report['warnings'], 'stats' => $report['stats'], 'log' => $report['log'], 'checklist' => $checklist], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'created_by'  => $adminId,
         ]);
         DB::update('sites', ['published_at' => date('Y-m-d H:i:s')], ['id' => $siteId]);

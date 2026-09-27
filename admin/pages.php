@@ -68,6 +68,15 @@ if (is_post()) {
             }
             redirect($self);
 
+        case 'create_legal':
+            $keys = array_values(array_intersect(array_keys(Engine\LegalTemplates::PAGES), (array) ($_POST['legal'] ?? [])));
+            $seo = SeoRepository::settings($site);
+            $made = PageRepository::createLegal($site, $keys, $seo['ga4'] !== '' || $seo['gtm'] !== '' || $seo['pixel'] !== '');
+            flash($made ? 'success' : 'info', $made
+                ? 'Created: ' . implode(', ', $made) . '. They are linked in the footer — read them through and adjust to how the business really works.'
+                : 'Nothing to create — tick a page that does not exist yet.');
+            redirect($self . '#legal');
+
         case 'create_defaults':
             $count = PageRepository::createDefaults($siteId, $site['website_type']);
             flash($count ? 'success' : 'info', $count
@@ -84,6 +93,7 @@ $pages = PageRepository::forSite($siteId);
 $defaults = Engine\DefaultPages::for($site['website_type']);
 $existingSlugs = array_column($pages, 'slug');
 $missingDefaults = array_filter($defaults, fn ($p) => !in_array($p['slug'], $existingSlugs, true));
+$legal = PageRepository::legal($siteId);
 
 $pageTitle = 'Pages';
 $activeNav = 'sites';
@@ -186,6 +196,27 @@ require __DIR__ . '/partials/site_tabs.php';
                     <label class="form-check-label" for="add-menu">Show in menu</label>
                 </div>
                 <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i> Add page</button>
+            </div>
+        </form>
+
+        <form class="card shadow-sm mt-3" id="legal" method="post" action="<?= e($self) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="create_legal">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-shield-check"></i> Legal pages</div>
+            <div class="card-body">
+                <p class="small text-secondary">Made from a template with this business’s details, linked in the footer (not in the menu). A starting point — read and adjust; it is not legal advice.</p>
+                <?php foreach (Engine\LegalTemplates::PAGES as $key => [$title, $slug]): $exists = isset($legal[$key]); ?>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="legal-<?= $key ?>" name="legal[]" value="<?= $key ?>"<?= $exists ? ' disabled' : (($key !== 'refund' || in_array($site['business_type'], Engine\LegalTemplates::REFUND_DEFAULT, true)) ? ' checked' : '') ?>>
+                        <label class="form-check-label" for="legal-<?= $key ?>"><?= e($title) ?>
+                            <span class="small text-secondary font-monospace">/<?= e($slug) ?>/</span>
+                            <?php if ($exists): ?><span class="badge text-bg-success">exists</span><?php endif; ?>
+                        </label>
+                    </div>
+                <?php endforeach; ?>
+                <?php if (count($legal) < count(Engine\LegalTemplates::PAGES)): ?>
+                    <button class="btn btn-outline-primary mt-2" type="submit"><i class="bi bi-file-earmark-plus"></i> Create selected</button>
+                <?php endif; ?>
             </div>
         </form>
     </div>

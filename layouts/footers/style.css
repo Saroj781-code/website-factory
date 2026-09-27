@@ -54,6 +54,9 @@
     opacity: .85;
 }
 .footer-credit a { text-decoration: underline; }
+.footer-legal { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.footer-legal a { display: inline-block; padding-block: .2rem; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.footer-demo-note { flex-basis: 100%; font-style: italic; }
 
 /* v1 — simple, centred */
 .site-footer--v1 .footer-main { text-align: center; }

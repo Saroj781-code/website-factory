@@ -1,6 +1,12 @@
 <div class="container footer-bottom">
     <span>{{ fv.copyright }}</span>
+    {% if legal_links is defined and legal_links %}
+    <nav class="footer-legal" aria-label="Legal">
+        {% for l in legal_links %}<a href="{{ l.url }}">{{ l.title }}</a>{% endfor %}
+    </nav>
+    {% endif %}
     {% if f.credit %}
     <span class="footer-credit">Made by {% if fv.credit_url %}<a href="{{ fv.credit_url }}" target="_blank" rel="noopener">Saroj Digital</a>{% else %}Saroj Digital{% endif %}</span>
     {% endif %}
+    <!--wf-demo-note-->
 </div>

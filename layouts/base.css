@@ -48,6 +48,9 @@ a { color: var(--link); text-underline-offset: .15em; }
 ::selection { background: var(--primary); color: var(--primary-contrast); }
 
 .skip-link { position: absolute; left: -9999px; }
+/* Demo sites (status "demo"): a small corner badge */
+.demo-ribbon { position: fixed; z-index: 90; left: .75rem; bottom: .75rem; padding: .3rem .75rem; border-radius: 999px; background: #111827; color: #fff; font: 600 .75rem/1.4 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 2px 8px rgb(0 0 0 / .25); pointer-events: none; }
+.has-bottom-bar .demo-ribbon { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
 .skip-link:focus { left: 1rem; top: 1rem; z-index: 100; background: var(--bg); padding: .5rem 1rem; }
 
 /* Boxed layout: the page sits on a tinted backdrop */

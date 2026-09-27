@@ -10,7 +10,7 @@ use Engine\UrlRules;
 // Publish tab: export settings, "Export now" (static files + ZIP + check report),
 // export history (download, Live pin, delete) and versions (save, preview, restore).
 // GET:  page | action=download&id=  (ZIP)
-// POST: save_settings | export (JSON) | live | unlive | delete | save_version | restore
+// POST: save_settings | checklist (JSON) | export (JSON) | live | unlive | delete | save_version | restore
 
 $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(404, 'Site not found.');
 $siteId = (int) $site['id'];
@@ -67,6 +67,9 @@ if (is_post()) {
             flash('success', 'Publish settings saved.');
             redirect($self);
 
+        case 'checklist':
+            json_response(['ok' => true, 'checklist' => PublishChecklist::run($site)]);
+
         case 'export':
             try {
                 $export = ExportRepository::run(SiteRepository::find($siteId), $adminId);
@@ -82,6 +85,10 @@ if (is_post()) {
         case 'live':
         case 'unlive':
             $export = ExportRepository::find($siteId, input_int('id')) ?? abort(404, 'Export not found.');
+            if (input('action') === 'live' && $export['status'] === 'errors') {
+                flash('danger', 'This export has errors, so it cannot be marked LIVE. Fix them (see the checklist), export again and mark that one.');
+                redirect($self);
+            }
             ExportRepository::setLive($siteId, (int) $export['id'], input('action') === 'live');
             flash('success', input('action') === 'live' ? "Export {$export['stamp']} is now marked LIVE (it will never be removed automatically)." : 'Live mark removed.');
             redirect($self);
@@ -133,12 +140,27 @@ require __DIR__ . '/partials/site_tabs.php';
 ?>
 <div class="row g-3">
     <div class="col-xl-5">
+        <!-- Publish checklist -->
+        <div class="card shadow-sm mb-3" data-checklist data-url="<?= e($self) ?>">
+            <div class="card-header bg-body fw-semibold d-flex align-items-center gap-2">
+                <span><i class="bi bi-clipboard-check"></i> Publish checklist</span>
+                <span class="ms-auto" data-checklist-score></span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-checklist-run title="Check again"><i class="bi bi-arrow-clockwise"></i></button>
+            </div>
+            <div class="card-body small" data-checklist-body><span class="spinner-border spinner-border-sm"></span> Checking the site…</div>
+        </div>
+
         <!-- Export now -->
         <div class="card shadow-sm mb-3">
             <div class="card-header bg-body fw-semibold"><i class="bi bi-box-arrow-up"></i> Export</div>
             <div class="card-body">
                 <p class="small text-secondary">Builds the static website (clean URLs, only the files it uses), checks every link and image, and makes a ZIP. A version of the current content is saved with it.</p>
                 <button type="button" class="btn btn-primary" data-export-now data-url="<?= e($self) ?>"><i class="bi bi-rocket-takeoff"></i> Export now</button>
+                <div class="alert alert-danger small mt-3 mb-0 d-none" data-export-confirm>
+                    <strong>The checklist has <span data-export-confirm-count></span> error(s).</strong> You can export anyway (for a client preview), but this export cannot be marked LIVE.
+                    <div class="mt-2"><button type="button" class="btn btn-sm btn-danger" data-export-anyway>Export anyway</button>
+                    <button type="button" class="btn btn-sm btn-link" data-export-cancel>Cancel</button></div>
+                </div>
                 <ol class="wf-export-steps small mt-3 mb-0 d-none" data-export-steps>
                     <li>Saving a version</li><li>Rendering pages</li><li>Copying files</li><li>Checking links &amp; images</li><li>Making the ZIP</li>
                 </ol>
@@ -205,7 +227,8 @@ require __DIR__ . '/partials/site_tabs.php';
                             <td class="small text-nowrap"><?= number_format($x['zip_bytes'] / 1048576, 1) ?> MB</td>
                             <td>
                                 <details class="small">
-                                    <summary><?= $statusBadge($x['status']) ?></summary>
+                                    <summary><?= $statusBadge($x['status']) ?><?php if (isset($r['checklist']['score'])): ?> <span class="badge text-bg-light border" title="Checklist score"><?= (int) $r['checklist']['score'] ?>/100</span><?php endif; ?></summary>
+                                    <?php foreach ($r['checklist']['errors'] ?? [] as $p): ?><div class="text-danger">✗ <?= e($p['message']) ?></div><?php endforeach; ?>
                                     <?php foreach ($r['errors'] as $p): ?><div class="text-danger"><?= e($p['file'] . ': ' . $p['message']) ?></div><?php endforeach; ?>
                                     <?php foreach ($r['warnings'] as $p): ?><div class="text-warning-emphasis"><?= e($p['file'] . ': ' . $p['message']) ?></div><?php endforeach; ?>
                                     <?php foreach ($r['log'] ?? [] as $line): ?><div class="text-secondary"><?= e($line) ?></div><?php endforeach; ?>
@@ -217,6 +240,8 @@ require __DIR__ . '/partials/site_tabs.php';
                                     <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $x['id'] ?>">
                                     <?php if ($x['is_live']): ?>
                                         <button class="btn btn-sm btn-success" name="action" value="unlive" title="Remove LIVE mark"><i class="bi bi-pin-angle-fill"></i></button>
+                                    <?php elseif ($x['status'] === 'errors'): ?>
+                                        <span class="d-inline-block" tabindex="0" title="Has errors — cannot be marked LIVE. Fix them and export again."><button class="btn btn-sm btn-outline-secondary" type="button" disabled aria-label="Cannot mark LIVE: this export has errors"><i class="bi bi-pin-angle"></i></button></span>
                                     <?php else: ?>
                                         <button class="btn btn-sm btn-outline-success" name="action" value="live" title="Mark as LIVE (the version on the client's server)"><i class="bi bi-pin-angle"></i></button>
                                     <?php endif; ?>
@@ -274,46 +299,5 @@ require __DIR__ . '/partials/site_tabs.php';
     </div>
 </div>
 
-<script>
-// Export now: one request; the step list animates while the server works, then the report shows.
-(function () {
-    var btn = document.querySelector('[data-export-now]');
-    if (!btn) return;
-    var steps = document.querySelector('[data-export-steps]');
-    var out = document.querySelector('[data-export-result]');
-    var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
-    btn.addEventListener('click', function () {
-        btn.disabled = true;
-        out.innerHTML = '';
-        steps.classList.remove('d-none');
-        var items = steps.querySelectorAll('li'), n = 0;
-        [].forEach.call(items, function (li) { li.className = ''; });
-        var timer = setInterval(function () {
-            if (n < items.length - 1) { items[n].className = 'is-done'; n++; items[n].className = 'is-active'; }
-        }, 700);
-        items[0].className = 'is-active';
-        var body = new FormData();
-        body.append('_csrf', document.querySelector('input[name=_csrf]').value);
-        body.append('action', 'export');
-        fetch(btn.dataset.url, {method: 'POST', body: body, credentials: 'same-origin'})
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-                clearInterval(timer);
-                [].forEach.call(items, function (li) { li.className = 'is-done'; });
-                btn.disabled = false;
-                if (!res.ok) { out.innerHTML = '<div class="alert alert-danger">' + esc(res.error) + '</div>'; return; }
-                var x = res.export, r = x.report;
-                var cls = x.status === 'ok' ? 'success' : (x.status === 'warnings' ? 'warning' : 'danger');
-                var html = '<div class="alert alert-' + cls + '"><strong>' + (x.status === 'ok' ? 'Export ready — no problems found.' : x.status === 'warnings' ? 'Export ready, with warnings.' : 'Export has errors — fix them before publishing.') + '</strong>'
-                    + '<div class="small mt-1">' + x.pages + ' page(s), ' + x.files + ' file(s), ZIP ' + x.zip_mb + ' MB</div>';
-                (r.errors || []).forEach(function (e) { html += '<div class="small text-danger">✗ ' + esc(e.file + ': ' + e.message) + '</div>'; });
-                (r.warnings || []).forEach(function (w) { html += '<div class="small">⚠ ' + esc(w.file + ': ' + w.message) + '</div>'; });
-                html += '<a class="btn btn-sm btn-primary mt-2" href="' + esc(x.download) + '"><i class="bi bi-download"></i> Download ZIP</a> '
-                    + '<a class="btn btn-sm btn-link mt-2" href="">Refresh history</a></div>';
-                out.innerHTML = html;
-            })
-            .catch(function () { clearInterval(timer); btn.disabled = false; out.innerHTML = '<div class="alert alert-danger">Export failed (network or server error).</div>'; });
-    });
-})();
-</script>
+<script src="<?= e(asset('admin/publish.js')) ?>"></script>
 <?php require __DIR__ . '/partials/footer.php'; ?>

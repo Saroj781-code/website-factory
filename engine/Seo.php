@@ -23,6 +23,7 @@ final class Seo
         'description'   => '',
         'og_image'      => '',   // media:ID — own share image instead of the automatic one
         'og_text'       => true, // automatic share image: business name on the photo
+        'delay_tracking' => true, // load GA / GTM / Pixel after the first interaction or 3 s idle
         'price_range'   => '',   // "₹₹" or "₹200–₹800" (Google business listing)
         'cuisine'       => '',   // restaurants: "North Indian, Chinese"
         'ga4'           => '',
@@ -94,21 +95,31 @@ final class Seo
      */
     public static function tracking(array $seo): array
     {
-        $head = '';
+        $js = [];
         $body = '';
         if ($seo['gtm'] !== '') {
             $id = $seo['gtm'];
-            $head .= "<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{$id}');</script>\n";
+            $js[] = "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{$id}');";
             $body .= "<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id={$id}\" height=\"0\" width=\"0\" style=\"display:none;visibility:hidden\" title=\"Google Tag Manager\"></iframe></noscript>\n";
         }
         if ($seo['ga4'] !== '') {
             $id = $seo['ga4'];
-            $head .= "<script async src=\"https://www.googletagmanager.com/gtag/js?id={$id}\"></script>\n"
-                . "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{$id}');</script>\n";
+            $js[] = "window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','{$id}');"
+                . "(function(d){var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtag/js?id={$id}';d.head.appendChild(j)})(document);";
         }
         if ($seo['pixel'] !== '') {
             $id = $seo['pixel'];
-            $head .= "<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{$id}');fbq('track','PageView');</script>\n";
+            $js[] = "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{$id}');fbq('track','PageView');";
+        }
+        $head = '';
+        if ($js && $seo['delay_tracking']) {
+            // Loaded on the visitor's first interaction, or 3 s after the page has loaded — keeps
+            // analytics off the first paint (page speed) while still counting every visit.
+            $head = "<script>(function(){var done=0,o={passive:true},ev=['pointerdown','keydown','touchstart','scroll','mousemove'];"
+                . "function go(){if(done)return;done=1;ev.forEach(function(e){removeEventListener(e,go,o)});" . implode('', $js) . "}"
+                . "ev.forEach(function(e){addEventListener(e,go,o)});addEventListener('load',function(){setTimeout(go,3000)})})();</script>\n";
+        } elseif ($js) {
+            $head = '<script>' . implode("</script>\n<script>", $js) . "</script>\n";
         }
         return ['head' => $head . $seo['head_code'], 'body' => $body, 'body_end' => $seo['body_code']];
     }
@@ -153,6 +164,7 @@ final class Seo
             $errors['og_image'] = 'Pick the share image from the Media library.';
         }
         $out['og_text'] = ($in['og_text'] ?? '') === '1';
+        $out['delay_tracking'] = ($in['delay_tracking'] ?? '') === '1';
         $out['price_range'] = mb_substr($v('price_range'), 0, 40);
         $out['cuisine'] = mb_substr($v('cuisine'), 0, 120);
 
