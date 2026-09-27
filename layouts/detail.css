@@ -26,7 +26,8 @@
 .detail-facts dt { color: var(--muted); }
 .detail-facts dd { margin: 0; font-weight: var(--weight-bold); color: var(--heading); text-align: right; }
 .detail-long { margin-top: 2rem; }
-.detail-related { margin-top: calc(var(--space-section) * .8); }
+/* Below the fold: skipped until scrolled near, so its fonts (e.g. Hindi item names) do not load with the first screen. */
+.detail-related { margin-top: calc(var(--space-section) * .8); content-visibility: auto; contain-intrinsic-size: auto 420px; }
 .related-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); }
 @media (min-width: 900px) { .related-grid { grid-template-columns: repeat(4, 1fr); } }
 .related-card { display: grid; gap: .35rem; color: var(--heading); text-decoration: none; }

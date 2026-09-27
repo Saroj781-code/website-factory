@@ -12,6 +12,13 @@ final class FontLibrary
 {
     public const SCRIPT_FONTS = ['devanagari', 'oriya'];
 
+    /**
+     * Characters left out of a subset's unicode-range. The rupee sign is in the Devanagari and
+     * Odia ranges: every page with a price would otherwise download a ~100 KB Hindi font just for
+     * "₹" (the Latin fonts' own latin-ext file or the system font draws it instead).
+     */
+    private const RANGE_SKIP = ['devanagari' => ['U+20A8', 'U+20B9'], 'oriya' => ['U+20B9']];
+
     private static ?self $instance = null;
     private array $manifest;
 
@@ -124,7 +131,7 @@ final class FontLibrary
                         $family['name'],
                         $weight,
                         $url('assets/fonts/' . $file),
-                        $this->manifest['ranges'][$subset] ?? 'U+0000-FFFF'
+                        $this->range((string) $subset)
                     );
                 }
             }
@@ -157,6 +164,16 @@ final class FontLibrary
             }
         }
         return array_values(array_unique($out));
+    }
+
+    private function range(string $subset): string
+    {
+        $range = (string) ($this->manifest['ranges'][$subset] ?? 'U+0000-FFFF');
+        if (isset(self::RANGE_SKIP[$subset])) {
+            $parts = array_diff(array_map('trim', explode(',', $range)), self::RANGE_SKIP[$subset]);
+            $range = implode(', ', $parts);
+        }
+        return $range;
     }
 
     /** Which Indian scripts appear in $text. @return string[] */

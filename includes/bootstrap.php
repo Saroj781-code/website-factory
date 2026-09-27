@@ -41,6 +41,8 @@ require __DIR__ . '/ItemForm.php';
 require __DIR__ . '/ItemCsv.php';
 require __DIR__ . '/VersionRepository.php';
 require __DIR__ . '/ExportRepository.php';
+require __DIR__ . '/RedirectRepository.php';
+require __DIR__ . '/SeoRepository.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

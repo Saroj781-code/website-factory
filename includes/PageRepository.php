@@ -54,6 +54,9 @@ final class PageRepository
     {
         $slug = self::isHome($page) ? self::HOME_SLUG : self::uniqueSlug((int) $page['site_id'], $slug, (int) $page['id']);
         DB::update('pages', ['title' => $title, 'slug' => $slug, 'in_menu' => $inMenu ? 1 : 0], ['id' => $page['id']]);
+        if ($slug !== $page['slug']) { // the old address keeps working (redirect page in exports)
+            RedirectRepository::record((int) $page['site_id'], 'page', (int) $page['id'], $page['slug'] . '/');
+        }
         return $slug;
     }
 

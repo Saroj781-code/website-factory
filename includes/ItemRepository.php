@@ -86,8 +86,17 @@ final class ItemRepository
             'is_featured'       => !empty($data['is_featured']) ? 1 : 0,
             'status'            => $data['status'] ?? 'active',
         ];
+        if (array_key_exists('seo', $data)) {
+            $row['seo_json'] = json_encode($data['seo'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
         if ($id) {
+            $oldSlug = (string) DB::value('SELECT slug FROM items WHERE id = ?', [$id]);
             DB::update('items', $row, ['id' => $id]);
+            if ($oldSlug !== '' && $oldSlug !== $row['slug'] && isset(Engine\ItemPresenter::SECTION_FOR_TYPE[$type])) {
+                // Old detail-page address keeps working (redirect page in exports).
+                $segment = ExportRepository::settings(SiteRepository::find($siteId))['detail'][$type]['segment'];
+                RedirectRepository::record($siteId, 'item', $id, "{$segment}/{$oldSlug}/");
+            }
             return $id;
         }
         $row += ['site_id' => $siteId, 'type' => $type,
@@ -104,6 +113,7 @@ final class ItemRepository
             'price' => $item['price'], 'discount_price' => $item['discount_price'], 'sku' => (string) ($item['sku'] ?? ''),
             'images' => $item['images'], 'cta' => $item['cta'], 'extra' => $item['extra'],
             'is_featured' => (bool) $item['is_featured'], 'status' => $item['status'],
+            'seo' => Engine\Seo::entry($item['seo_json'] ?? null),
         ];
     }
 

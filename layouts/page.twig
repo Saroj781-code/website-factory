@@ -4,8 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ page.meta_title }}</title>
-    {% if page.meta_description %}<meta name="description" content="{{ page.meta_description }}">{% endif %}
-    {% if mode == 'preview' %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    {% if page.meta_description %}<meta name="description" content="{{ page.meta_description }}">
+    {% endif %}
+    {%- set seo = page.seo ?? null %}
+    {% if mode == 'preview' %}<meta name="robots" content="noindex, nofollow">
+    {% elseif seo and seo.robots %}<meta name="robots" content="{{ seo.robots }}">
+    {% endif %}
+    {%- if seo %}
+    {%- if seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">
+    {% endif %}
+    {%- for v in seo.verification %}<meta name="{{ v.name }}" content="{{ v.content }}">
+    {% endfor %}
+    {%- if seo.og %}<meta property="og:type" content="{{ seo.og.type }}">
+    <meta property="og:title" content="{{ seo.og.title }}">
+    {% if seo.og.description %}<meta property="og:description" content="{{ seo.og.description }}">
+    {% endif %}
+    {%- if seo.og.url %}<meta property="og:url" content="{{ seo.og.url }}">
+    {% endif %}
+    {%- if seo.og.image %}<meta property="og:image" content="{{ seo.og.image }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    {% endif %}
+    {%- endif %}
+    {%- if seo.og %}<meta property="og:site_name" content="{{ seo.og.site_name }}">
+    <meta property="og:locale" content="en_IN">
+    <meta name="twitter:card" content="{{ seo.og.image ? 'summary_large_image' : 'summary' }}">
+    {% endif %}
+    {{- seo.jsonld }}
+    {% endif %}
     {% for fav in info.favicons %}
     <link rel="{{ fav.size == 180 ? 'apple-touch-icon' : 'icon' }}" type="image/png" sizes="{{ fav.size }}x{{ fav.size }}" href="{{ fav.url }}">
     {% endfor %}
@@ -22,8 +48,10 @@
     <style id="wf-preset">{{ preset_css }}</style>
     <style id="wf-sections">{{ sections_css }}</style>
     <style id="wf-custom">{{ custom_css }}</style>
+    {% if seo %}{{ seo.head_code }}{% endif %}
 </head>
 <body class="page-{{ page.slug }} {{ body_classes }}{{ e.bottom_bar_items ? ' has-bottom-bar' : '' }}">
+{% if seo %}{{ seo.body_code }}{% endif %}
 <!--wf-icon-sprite-->
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="page">
@@ -59,6 +87,7 @@
 {% include elements_template %}
 
 <script>{{ site_js }}{{ sections_js }}</script>
+{% if seo %}{{ seo.body_end }}{% endif %}
 {% if mode == 'preview' %}
 <script>
 // Admin preview: #wf-section-12 scrolls to and briefly highlights that section.

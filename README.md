@@ -214,6 +214,19 @@ site + page + sections + Business info + theme
 - **Versions (`site_versions`):** a JSON snapshot of site theme/settings/domain, `site_info`, pages, sections, items and categories (media stays referenced). Saved on every export and by hand. Preview any version (`preview.php?…&version=ID`, nothing is changed). Restore saves the current state first, then puts the rows back with their original ids; images missing from the library are listed.
 - **Local checks:** `php tools/render-static.php <site-id>` builds a copy into `cache/static/{slug}/` with the same exporter and prints the check report (no version / export record). `tools/static-server.php` serves it like hosting (gzip, cache headers, nearest `404.html`).
 
+### SEO (Phase 5B-1)
+
+- **SEO tab (`admin/seo.php`)**, stored in `sites.settings_json → seo` (`Engine\Seo`):
+  - title pattern + home title with a whitelist of placeholders (`{page}` `{site}` `{city}` `{tagline}`, filled by `str_replace`), default description, price range, cuisine
+  - share image: own image, or an automatic one (`Engine\OgImage`, GD, 1200×630 JPEG in `uploads/site-{id}/og/`) from the home page photo + logo + brand colour (+ business name when a TTF font is in `assets/og-fonts/`)
+  - Google Analytics 4 / Tag Manager / Meta Pixel IDs (validated; the snippet is built from the ID), Google + Bing verification, custom code for `<head>` and before `</body>` — **only in exports**, never in the preview
+  - SEO of every page (`pages.seo_json`): title, description, share image, noindex — with counters and a Google-style preview (`assets/admin/seo.js`)
+- **Items:** detail pages have their own SEO card in the Content tab (`items.seo_json`, migration 006). Their share image is the item's first photo.
+- **In every page `<head>`:** canonical, robots (noindex), Open Graph + Twitter card, verification (home), JSON-LD (`Engine\JsonLd`): the business with its schema.org type per business type, address, geo, opening hours, social links and branches (home); `BreadcrumbList` (other pages); `Product` / `MenuItem` with an `Offer` (detail pages with a price). URLs are absolute from **domain + base path**; without a domain those tags are left out.
+- **Export adds** `sitemap.xml` (pages and detail pages that are not noindex; needs the domain), `robots.txt`, and a forwarding page (meta refresh + canonical + noindex) at every old address from the `redirects` table. The checker also follows absolute links to the site's own domain (canonical, share image) and every sitemap address.
+- **Redirects** (migration 006): recorded automatically when a page or item slug changes (they always point to the current address); manual ones (old path → site path or full URL) in the SEO tab. A redirect is skipped when a real page is at that address or its target is gone.
+- **Fonts:** the rupee sign is taken out of the Hindi/Odia font ranges, and the detail page's "related" block is `content-visibility: auto`, so Hindi fonts are not downloaded for the first screen.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

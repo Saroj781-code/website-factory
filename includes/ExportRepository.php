@@ -38,18 +38,22 @@ final class ExportRepository
     {
         $siteId = (int) $site['id'];
         $sections = [];
-        foreach (PageRepository::forSite($siteId) as $p) {
+        $pages = PageRepository::forSite($siteId);
+        foreach ($pages as $p) {
             $sections[(int) $p['id']] = SectionRepository::forPage((int) $p['id']);
         }
+        $items = ItemRepository::forSite($siteId);
+        $detail = Renderer::create(new ExportUrls(), 'export')->detailTypes($site);
         return [
             'site'       => $site,
             'info'       => SiteRepository::info($siteId),
-            'pages'      => PageRepository::forSite($siteId),
+            'pages'      => $pages,
             'sections'   => $sections,
             'media'      => MediaRepository::map($siteId),
-            'items'      => ItemRepository::forSite($siteId),
+            'items'      => $items,
             'categories' => ItemCategoryRepository::forSite($siteId),
             'preset'     => ThemePresetRepository::layerFor(SiteRepository::theme($site)),
+            'redirects'  => RedirectRepository::resolve(RedirectRepository::forSite($siteId), $pages, $items, $detail),
         ];
     }
 
@@ -61,8 +65,10 @@ final class ExportRepository
     {
         $settings = self::settings($site);
         $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export'));
-        $manifest = $exporter->build(self::data($site), $outDir, $settings['base_path']);
-        $manifest['report'] = ExportChecker::check($outDir, $settings['base_path']);
+        $data = self::data($site);
+        SeoRepository::ogImages($site, $data); // share images first: pages refer to them
+        $manifest = $exporter->build($data, $outDir, $settings['base_path']);
+        $manifest['report'] = ExportChecker::check($outDir, $settings['base_path'], Engine\Seo::siteUrl($site));
         return $manifest;
     }
 
@@ -82,12 +88,14 @@ final class ExportRepository
         $versionId = VersionRepository::save($siteId, 'Export ' . date('d M Y, H:i'), $adminId);
         $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export'));
         try {
-            $manifest = $exporter->build(self::data($site), $outDir, $settings['base_path']);
+            $data = self::data($site);
+            SeoRepository::ogImages($site, $data);
+            $manifest = $exporter->build($data, $outDir, $settings['base_path']);
         } catch (Throwable $e) {
             self::removeDir(APP_ROOT . "/{$root}");
             throw $e;
         }
-        $report = ExportChecker::check($outDir, $settings['base_path']);
+        $report = ExportChecker::check($outDir, $settings['base_path'], Engine\Seo::siteUrl($site));
         $report['log'] = $manifest['log'];
         $report['pages'] = $manifest['pages'];
         file_put_contents(APP_ROOT . "/{$root}/report.json", json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));

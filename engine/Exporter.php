@@ -83,11 +83,33 @@ final class Exporter
             ->renderNotFound($data['site'], $data['info'], $pages, $homeSections, ...$args);
         $written[] = $this->write($outDir, '404.html', $html, 'Page not found');
 
-        // 4. Copy every local file the HTML refers to (and fonts referenced from inline CSS)
+        // 4. Old addresses → small pages that forward to the new one (never over a real page)
+        $siteUrl = Seo::siteUrl($data['site']);
+        $moved = 0;
+        foreach ($data['redirects'] ?? [] as $r) {
+            if ($r['to'] === null) {
+                continue;
+            }
+            $file = str_ends_with($r['from'], '/') ? $r['from'] . 'index.html' : $r['from'];
+            if (is_file("{$outDir}/{$file}")) {
+                continue;
+            }
+            $depth = substr_count($file, '/');
+            $external = (bool) preg_match('#^https?://#i', $r['to']);
+            $href = $external ? $r['to'] : (str_repeat('../', $depth) . $r['to'] ?: './');
+            $canonical = $external ? $r['to'] : ($siteUrl !== '' ? $siteUrl . $r['to'] : '');
+            $written[] = $this->write($outDir, $file, self::redirectPage($href, $canonical, (string) $data['site']['name']), 'Moved: /' . $r['from']);
+            $moved++;
+        }
+        if ($moved) {
+            $log[] = "{$moved} redirect page(s) for old addresses";
+        }
+
+        // 5. Copy every local file the HTML refers to (and fonts referenced from inline CSS)
         $files = [];
         $bytes = 0;
         foreach ($written as $w) {
-            foreach (self::references((string) file_get_contents("{$outDir}/{$w['path']}")) as $ref) {
+            foreach (self::references((string) file_get_contents("{$outDir}/{$w['path']}"), $siteUrl) as $ref) {
                 $path = self::resolve($w['path'], $ref, $basePath);
                 if ($path === null || isset($files[$path])) {
                     continue;
@@ -104,16 +126,73 @@ final class Exporter
         }
         $log[] = count($files) . ' file(s) copied (' . number_format($bytes / 1048576, 1) . ' MB)';
 
+        // 6. sitemap.xml + robots.txt
+        $listed = $this->sitemap($outDir, $written, $siteUrl, $basePath);
+        $log[] = $siteUrl !== '' ? "sitemap.xml with {$listed} address(es), robots.txt" : 'robots.txt (no sitemap: set the domain in Publish settings)';
+
         foreach ($written as $w) {
             $bytes += (int) filesize("{$outDir}/{$w['path']}");
         }
         return ['pages' => $written, 'files' => array_keys($files), 'bytes' => $bytes, 'log' => $log];
     }
 
-    /** Local URLs in a page: src, href, srcset, data-embed-src excluded (external), CSS url(). @return string[] */
-    public static function references(string $html): array
+    /** Pages that are not noindex / redirects, as absolute URLs. @return int number of URLs */
+    private function sitemap(string $outDir, array $written, string $siteUrl, string $basePath): int
+    {
+        $urls = [];
+        foreach ($written as $w) {
+            if ($w['path'] === '404.html') {
+                continue;
+            }
+            $head = (string) file_get_contents("{$outDir}/{$w['path']}", false, null, 0, 20000);
+            if (preg_match('/<meta\s+name="robots"\s+content="[^"]*noindex|http-equiv="refresh"/i', $head)) {
+                continue;
+            }
+            $urls[] = $siteUrl . (string) preg_replace('#(^|/)index\.html$#', '$1', $w['path']);
+        }
+        $robots = "User-agent: *\nAllow: /\n";
+        if ($siteUrl !== '') {
+            $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+            foreach ($urls as $u) {
+                $xml .= '  <url><loc>' . htmlspecialchars($u, ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</loc></url>\n";
+            }
+            file_put_contents("{$outDir}/sitemap.xml", $xml . "</urlset>\n");
+            $robots .= "\nSitemap: {$siteUrl}sitemap.xml\n";
+        }
+        if (trim($basePath, '/') !== '') {
+            $robots = "# Search engines read robots.txt only at the domain root (/robots.txt).\n# This site is in " . $basePath . " — copy these lines into the root robots.txt if you need them.\n" . $robots;
+        }
+        file_put_contents("{$outDir}/robots.txt", $robots);
+        return $siteUrl !== '' ? count($urls) : 0;
+    }
+
+    /** Forwarding page for an old address (meta refresh + canonical; not indexed). */
+    private static function redirectPage(string $href, string $canonical, string $siteName): string
+    {
+        $h = fn (string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Moved | {$h($siteName)}</title>\n"
+            . "<meta name=\"robots\" content=\"noindex, follow\">\n"
+            . ($canonical !== '' ? "<link rel=\"canonical\" href=\"{$h($canonical)}\">\n" : '')
+            . "<meta http-equiv=\"refresh\" content=\"0; url={$h($href)}\">\n"
+            . "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n"
+            . "<body style=\"font-family:system-ui,sans-serif;padding:2rem\">\n<p>This page has moved. <a href=\"{$h($href)}\">Continue to the new page</a>.</p>\n</body>\n</html>\n";
+    }
+
+    /**
+     * Local URLs in a page: src, href, srcset, poster, CSS url() — and, with $siteUrl, absolute
+     * links to the site itself (canonical, share image, structured data) as "/base/…" paths.
+     * @return string[]
+     */
+    public static function references(string $html, string $siteUrl = ''): array
     {
         $refs = [];
+        if ($siteUrl !== '') {
+            $origin = (string) preg_replace('#^(https?://[^/]+).*$#i', '$1', $siteUrl);
+            preg_match_all('#' . preg_quote($siteUrl, '#') . '[^"\'\s<>)\\\\]*#', $html, $m);
+            foreach ($m[0] as $abs) {
+                $refs[] = substr(html_entity_decode($abs, ENT_QUOTES | ENT_HTML5), strlen($origin)); // → "/base/…"
+            }
+        }
         preg_match_all('/\s(?:src|href|poster)="([^"]+)"/i', $html, $m);
         $refs = array_merge($refs, $m[1]);
         preg_match_all('/\ssrcset="([^"]+)"/i', $html, $m);

@@ -95,6 +95,10 @@ if (is_post()) {
             foreach ($more as $key => $message) {
                 str_starts_with($key, 'extra.') ? $extraErrors[substr($key, 6)] = $message : $errors[$key] ??= $message;
             }
+            $seoValues = Engine\Seo::cleanEntry((array) ($_POST['seo'] ?? []));
+            if (isset(Engine\ItemPresenter::SECTION_FOR_TYPE[$type])) {
+                $data['seo'] = $seoValues;
+            }
             if (!$errors && !$extraErrors) {
                 if (($values['new_category'] ?? '') !== '') {
                     $data['category_id'] = ItemCategoryRepository::ensure($siteId, $type, $values['new_category']);
@@ -221,6 +225,7 @@ if ($view !== 'list' && !is_post()) {
     if ($item) {
         $values = ItemForm::values($item);
         $extra = $item['extra'];
+        $seoValues = Engine\Seo::entry($item['seo_json'] ?? null);
     } else {
         $values = ItemForm::defaults($type) + ['category_id' => isset($categoryOptions[query_int('category')]) ? (string) query_int('category') : ''];
     }
@@ -491,6 +496,29 @@ $extraFields = $types->extra($type);
             <div class="card shadow-sm mb-3"><div class="card-body">
                 <?= $form->render($groups['side'], $values, $errors, '', 'item') ?>
             </div></div>
+            <?php if (isset(Engine\ItemPresenter::SECTION_FOR_TYPE[$type])):
+                $publish = ExportRepository::settings($site)['detail'][$type];
+                $seoSettings = SeoRepository::settings($site);
+                $seoName = 'seo';
+                $seoValues ??= Engine\Seo::entry(null);
+                $seoImage = false;
+                $itemName = (string) ($values['name'] ?? '') ?: 'Item name';
+                $siteInfo = SiteRepository::info($siteId);
+                $seoTitle = Engine\Seo::title($seoSettings['title_pattern'], ['page' => $itemName, 'site' => $site['name'],
+                    'city' => trim((string) ($siteInfo['city'] ?? '')) ?: (string) ($siteInfo['client_city'] ?? ''), 'tagline' => (string) ($siteInfo['tagline'] ?? '')]);
+                $seoDescription = Engine\Seo::excerpt((string) ($values['short'] ?? ''));
+                $seoUrl = (Engine\Seo::siteUrl($site) ?: 'https://your-domain/') . $publish['segment'] . '/' . (($values['slug'] ?? '') ?: 'item-name') . '/';
+            ?>
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-body fw-semibold"><i class="bi bi-search"></i> SEO of the detail page</div>
+                <div class="card-body">
+                    <?php if (!$publish['on']): ?>
+                        <div class="alert alert-secondary small py-2">Detail pages for <?= e(mb_strtolower($t['plural'])) ?> are off — switch them on in <a href="<?= e(admin_url('publish.php', ['site' => $siteId])) ?>">Publish</a>. The share image is the item’s first photo.</div>
+                    <?php endif; ?>
+                    <?php require __DIR__ . '/partials/seo_fields.php'; ?>
+                </div>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
     <div class="d-flex flex-wrap gap-2 mb-4 wf-sticky-actions">
@@ -505,4 +533,5 @@ $extraFields = $types->extra($type);
 
 <script src="<?= e(asset('vendor/sortablejs/Sortable.min.js')) ?>"></script>
 <script src="<?= e(asset('admin/items.js')) ?>"></script>
+<script src="<?= e(asset('admin/seo.js')) ?>"></script>
 <?php require __DIR__ . '/partials/footer.php'; ?>

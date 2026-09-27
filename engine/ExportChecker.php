@@ -22,7 +22,7 @@ final class ExportChecker
     private const PLACEHOLDERS = '/\{(business|phone|whatsapp|email|address|city|tagline|year)\}/';
 
     /** @return array{errors: array<int, array{file: string, message: string}>, warnings: array<int, array{file: string, message: string}>, stats: array} */
-    public static function check(string $dir, string $basePath = '/'): array
+    public static function check(string $dir, string $basePath = '/', string $siteUrl = ''): array
     {
         $dir = rtrim(str_replace('\\', '/', $dir), '/');
         $errors = [];
@@ -58,7 +58,7 @@ final class ExportChecker
             }
 
             // Every local link and file must exist.
-            foreach (Exporter::references($html) as $ref) {
+            foreach (Exporter::references($html, $siteUrl) as $ref) {
                 $target = Exporter::resolve($page, $ref, $basePath);
                 if ($target === null) {
                     $errors[] = ['file' => $page, 'message' => "Link leaves the site folder: {$ref}"];
@@ -86,7 +86,8 @@ final class ExportChecker
                 $errors[] = ['file' => $page, 'message' => 'Missing <title>.'];
             }
             $h1 = $xp->query('//h1')->length;
-            if ($h1 !== 1) {
+            $isRedirect = $xp->query('//meta[@http-equiv="refresh"]')->length > 0;
+            if ($h1 !== 1 && !$isRedirect) {
                 $warnings[] = ['file' => $page, 'message' => "Page has {$h1} <h1> headings (should be exactly 1)."];
             }
             $ids = [];
@@ -100,6 +101,19 @@ final class ExportChecker
             $noAlt = $xp->query('//img[not(@alt)]')->length;
             if ($noAlt) {
                 $warnings[] = ['file' => $page, 'message' => "{$noAlt} image(s) without alt text."];
+            }
+        }
+
+        // Every sitemap address must be a page of the export.
+        if (isset($files['sitemap.xml'])) {
+            preg_match_all('#<loc>([^<]+)</loc>#', (string) file_get_contents("{$dir}/sitemap.xml"), $m);
+            foreach ($m[1] as $loc) {
+                $loc = html_entity_decode($loc, ENT_XML1 | ENT_QUOTES);
+                $path = $siteUrl !== '' && str_starts_with($loc, $siteUrl) ? substr($loc, strlen($siteUrl)) : null;
+                $target = $path === null ? null : Exporter::resolve('index.html', $path === '' ? './' : $path, $basePath);
+                if ($target === null || !isset($files[$target])) {
+                    $errors[] = ['file' => 'sitemap.xml', 'message' => "Address not in the export: {$loc}"];
+                }
             }
         }
 

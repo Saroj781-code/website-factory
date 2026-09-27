@@ -21,7 +21,7 @@ date_default_timezone_set(APP_TIMEZONE);
 require APP_ROOT . '/vendor/autoload.php';
 require APP_ROOT . '/includes/db.php';
 require APP_ROOT . '/includes/helpers.php';
-foreach (['SiteRepository', 'PageRepository', 'SectionRepository', 'ThemePresetRepository', 'MediaRepository', 'ItemCategoryRepository', 'ItemRepository', 'VersionRepository', 'ExportRepository'] as $repo) {
+foreach (['SiteRepository', 'PageRepository', 'SectionRepository', 'ThemePresetRepository', 'MediaRepository', 'ItemCategoryRepository', 'ItemRepository', 'VersionRepository', 'ExportRepository', 'RedirectRepository', 'SeoRepository'] as $repo) {
     require APP_ROOT . "/includes/{$repo}.php";
 }
 

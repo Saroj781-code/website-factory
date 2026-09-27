@@ -155,7 +155,7 @@ require __DIR__ . '/partials/site_tabs.php';
                 <div class="mb-3">
                     <label class="form-label fw-semibold small" for="domain">Primary domain</label>
                     <input class="form-control" id="domain" name="domain" value="<?= e((string) ($site['domain'] ?? '')) ?>" placeholder="https://clientsite.com">
-                    <div class="form-text">Used for canonical links, sitemap and sharing (Phase 5B). Pages link to each other relatively, so the export works anywhere.</div>
+                    <div class="form-text">Used for canonical links, sitemap.xml, share images and structured data (SEO tab). Pages link to each other relatively, so the export works anywhere.</div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold small" for="base_path">Base path</label>

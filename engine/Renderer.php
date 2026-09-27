@@ -119,15 +119,26 @@ final class Renderer
             $menu = $this->anchorMenu($views, '') ?: $menu;
         }
 
-        $seo = $this->decode($page['seo_json'] ?? null);
+        $entry = Seo::entry($page['seo_json'] ?? null);
         $isHome = ($page['slug'] ?? '') === 'home';
-        $title = (string) ($seo['title'] ?? '') ?: ($isHome ? $site['name'] . ($ctx['info']['tagline'] !== '' ? ' — ' . $ctx['info']['tagline'] : '') : $page['title'] . ' | ' . $site['name']);
+        $title = $entry['title'] ?: $this->title($ctx, $isHome ? $ctx['seo']['home_title'] : $ctx['seo']['title_pattern'], (string) $page['title']);
+        $description = $entry['description'] ?: $this->defaultDescription($ctx);
+        $path = ExportUrls::pageDir($page);
+
+        $jsonLd = [];
+        if ($isHome) {
+            $jsonLd[] = JsonLd::business($site, $ctx['info'], $info, $ctx['seo'], $ctx['siteUrl'], $description,
+                $this->ogUrl($ctx, 'site'), $this->absolute($ctx, $this->mediaPath((string) ($info['logo'] ?? ''))));
+        } elseif ($ctx['siteUrl'] !== '') {
+            $jsonLd[] = JsonLd::breadcrumb([['name' => $site['name'], 'url' => $ctx['siteUrl']], ['name' => (string) $page['title'], 'url' => $ctx['siteUrl'] . $path]]);
+        }
 
         return $this->assemble($ctx, $pages, $views, $usedTypes, $sectionsCss, $menu, [
             'title'            => (string) $page['title'],
             'slug'             => (string) $page['slug'],
             'meta_title'       => $title,
-            'meta_description' => (string) ($seo['description'] ?? '') ?: $ctx['info']['tagline'],
+            'meta_description' => $description,
+            'seo'              => $this->head($ctx, $path, $title, $description, $entry['noindex'], ['page-' . (int) ($page['id'] ?? 0), 'site'], 'website', $jsonLd, $isHome),
         ], self::pageText($site, $info, $pages, $sections));
     }
 
@@ -172,11 +183,26 @@ final class Renderer
         }
 
         $name = $view['name'];
+        $entry = Seo::entry($item['seo_json'] ?? null);
+        $title = $entry['title'] ?: $this->title($ctx, $ctx['seo']['title_pattern'], $name);
+        $description = $entry['description'] ?: ($view['short'] !== '' ? Seo::excerpt($view['short']) : Seo::excerpt((string) $view['long'])) ?: $this->defaultDescription($ctx);
+        $segment = $this->detailTypes($site)[$item['type']] ?? $item['type'];
+        $path = $segment . '/' . $item['slug'] . '/';
+
+        $jsonLd = [];
+        if ($ctx['siteUrl'] !== '') {
+            $jsonLd[] = JsonLd::breadcrumb([['name' => $site['name'], 'url' => $ctx['siteUrl']], ['name' => $name, 'url' => $ctx['siteUrl'] . $path]]);
+            $images = array_values(array_filter(array_map(fn ($v) => $this->absolute($ctx, $this->mediaPath((string) $v)), array_slice($item['images'] ?? [], 0, 4))));
+            $jsonLd[] = JsonLd::item($view, $ctx['siteUrl'] . $path, $images, $description);
+        }
+
         return $this->assemble($ctx, $pages, [], ['detail' => true], '', $menu, [
             'title'            => $name,
             'slug'             => (string) $item['slug'],
-            'meta_title'       => $name . ' | ' . $site['name'],
-            'meta_description' => $view['short'] ?: trim(mb_substr(strip_tags((string) $view['long']), 0, 155)) ?: $ctx['info']['tagline'],
+            'meta_title'       => $title,
+            'meta_description' => $description,
+            'seo'              => $this->head($ctx, $path, $title, $description, $entry['noindex'], ['item-' . (int) $item['id'], 'site'],
+                                      $item['type'] === 'product' ? 'product' : 'website', $jsonLd),
         ], $name . ' ' . $view['short'], [
             'template' => 'detail.twig',
             'd'        => $view,
@@ -198,6 +224,7 @@ final class Renderer
         }
         return $this->assemble($ctx, $pages, [], ['notfound' => true], '', $menu, [
             'title' => 'Page not found', 'slug' => '404', 'meta_title' => 'Page not found | ' . $site['name'], 'meta_description' => '',
+            'seo'   => $this->head($ctx, null, '', '', true, [], 'website', []),
         ], (string) $site['name'], ['template' => 'notfound.twig']);
     }
 
@@ -217,7 +244,79 @@ final class Renderer
             'items'    => $items,
             'ph'       => $placeholders,
             'resolved' => $this->theme->resolve($this->decode($site['theme_json'] ?? null), $customPreset),
+            'seo'      => Seo::settings($this->decode($site['settings_json'] ?? null)),
+            'siteUrl'  => Seo::siteUrl($site),
         ];
+    }
+
+    /** Title from a pattern ({page} | {site} …). */
+    private function title(array $ctx, string $pattern, string $page): string
+    {
+        return Seo::title($pattern, ['page' => $page, 'site' => $ctx['site']['name'], 'city' => $ctx['info']['city'], 'tagline' => $ctx['info']['tagline']]);
+    }
+
+    private function defaultDescription(array $ctx): string
+    {
+        return Seo::excerpt($ctx['seo']['description'] ?: $ctx['info']['tagline']);
+    }
+
+    /**
+     * Everything SEO in <head> (and the tracking code at the end of <body>).
+     * @param ?string  $path    page path inside the site ("" home, "about/"), null for the 404 page
+     * @param string[] $ogKeys  share image keys to try, in order (OgImage files)
+     */
+    private function head(array $ctx, ?string $path, string $title, string $description, bool $noindex, array $ogKeys, string $ogType, array $jsonLd, bool $isHome = false): array
+    {
+        $url = $path !== null && $ctx['siteUrl'] !== '' ? $ctx['siteUrl'] . $path : '';
+        $image = '';
+        foreach ($ogKeys as $key) {
+            if ($image = $this->ogUrl($ctx, $key)) {
+                break;
+            }
+        }
+        $tracking = $this->mode === 'export' ? Seo::tracking($ctx['seo']) : ['head' => '', 'body' => '', 'body_end' => ''];
+        return [
+            'canonical'    => $noindex ? '' : $url,
+            'robots'       => $noindex ? 'noindex, follow' : '',
+            'og'           => $path === null ? null : [
+                'type' => $ogType, 'title' => $title, 'description' => $description, 'url' => $url, 'image' => $image,
+                'site_name' => (string) $ctx['site']['name'],
+            ],
+            'verification' => $isHome ? Seo::verification($ctx['seo']) : [],
+            'jsonld'       => new Markup(JsonLd::scripts($jsonLd), 'UTF-8'),
+            'head_code'    => new Markup($tracking['head'], 'UTF-8'), // IDs validated by Seo::clean; custom code is the admin's own
+            'body_code'    => new Markup($tracking['body'], 'UTF-8'),
+            'body_end'     => new Markup($tracking['body_end'], 'UTF-8'),
+        ];
+    }
+
+    /** Absolute URL of a generated share image ('' without a domain or file). */
+    private function ogUrl(array $ctx, string $key): string
+    {
+        $file = $ctx['siteUrl'] !== '' ? (new OgImage(APP_ROOT))->find((int) $ctx['site']['id'], $key) : null;
+        return $file ? $ctx['siteUrl'] . $file : '';
+    }
+
+    /** Site-root-relative path → absolute URL ('' without a domain). */
+    private function absolute(array $ctx, ?string $path): string
+    {
+        return $path && $ctx['siteUrl'] !== '' ? $ctx['siteUrl'] . ltrim($path, '/') : '';
+    }
+
+    /** File of a media:ID image for sharing / structured data: the largest normal variant. */
+    private function mediaPath(string $value): ?string
+    {
+        $m = ($id = UrlRules::mediaId(trim($value))) ? ($this->media[$id] ?? null) : null;
+        if (!$m) {
+            return null;
+        }
+        $best = null;
+        foreach ($m['variants'] as $v) {
+            if (empty($v['wide']) && (!$best || (int) $v['w'] > (int) $best['w'])) {
+                $best = $v;
+            }
+        }
+        return $best['path'] ?? $m['path'];
     }
 
     /**
