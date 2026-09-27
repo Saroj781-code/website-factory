@@ -33,6 +33,9 @@
 {% include header.template with {h: header.h, hv: header} %}
 
 <main id="main">
+{% if body %}
+    {% include body.template with body|merge({info: info, home_url: home_url, site: site, mode: mode}) only %}
+{% endif %}
 {% for s in sections %}
     {% if s.missing %}
         {% if mode == 'preview' %}<!-- section {{ s.id }}: "{{ s.type }}/{{ s.variant }}" is not installed — skipped -->{% endif %}
@@ -44,7 +47,7 @@
     </section>
     {% endif %}
 {% else %}
-    {% if mode == 'preview' %}
+    {% if mode == 'preview' and not body %}
     <div class="container empty-page"><p>This page has no sections yet. Add one from the editor.</p></div>
     {% endif %}
 {% endfor %}

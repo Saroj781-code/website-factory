@@ -465,3 +465,9 @@ a.wf-stat:hover {
 .wf-bulk-bar { position: sticky; top: .5rem; z-index: 5; border-color: var(--bs-primary-border-subtle); background: var(--bs-primary-bg-subtle); }
 .wf-import-map td, .wf-import-map th { vertical-align: middle; }
 .wf-import-preview td { font-size: .85rem; }
+
+/* Publish tab: export steps */
+.wf-export-steps { padding-left: 1.2rem; color: var(--bs-secondary-color); }
+.wf-export-steps .is-active { color: var(--bs-primary); font-weight: 600; }
+.wf-export-steps .is-done { color: var(--bs-success); }
+.wf-export-steps .is-done::marker { content: "✓ "; }

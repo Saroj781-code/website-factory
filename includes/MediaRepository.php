@@ -131,6 +131,11 @@ final class MediaRepository
         return $id;
     }
 
+    public static function updateVariants(int $id, array $variants): void
+    {
+        DB::update('media', ['variants_json' => json_encode(array_values($variants), JSON_UNESCAPED_SLASHES)], ['id' => $id]);
+    }
+
     public static function updateMeta(int $id, string $alt, string $folder): void
     {
         DB::update('media', ['alt' => $alt !== '' ? $alt : null, 'folder' => $folder !== '' ? $folder : null], ['id' => $id]);

@@ -16,6 +16,8 @@ final class ItemPresenter
     public const SOURCES = ['all' => 'All items', 'featured' => 'Featured only', 'category' => 'One category'];
     public const SORTS = ['manual' => 'Manual order', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low', 'newest' => 'Newest first', 'name' => 'Name A–Z'];
     public const MAX_LIMIT = 100;
+    /** Item types that can have detail pages => the section type that lists them. */
+    public const SECTION_FOR_TYPE = ['product' => 'products', 'service' => 'services', 'menu' => 'menu', 'team' => 'team'];
 
     /** @var array<int, array> category id => row */
     private array $categories = [];
@@ -32,6 +34,7 @@ final class ItemPresenter
         private readonly mixed $image,
         private readonly array $info,
         private readonly Placeholders $ph,
+        private readonly mixed $itemUrl = null, // fn(array $row): ?string — detail page URL, null when off
     ) {
         foreach ($categories as $c) {
             $this->categories[(int) $c['id']] = $c;
@@ -102,6 +105,12 @@ final class ItemPresenter
         return ['items' => $views, 'categories' => $groups];
     }
 
+    /** One item's template view (detail pages). */
+    public function one(array $i): array
+    {
+        return $this->view($i);
+    }
+
     private function view(array $i): array
     {
         $types = ItemTypes::instance();
@@ -140,6 +149,7 @@ final class ItemPresenter
             'type'             => $type,
             'name'             => $name,
             'slug'             => (string) $i['slug'],
+            'url'              => $this->itemUrl ? ($this->itemUrl)($i) : null, // detail page, when switched on
             'short'            => $this->ph->text((string) ($i['short_description'] ?? '')),
             'long'             => new Markup($this->ph->html((string) ($i['description'] ?? '')), 'UTF-8'), // sanitized on save
             'sku'              => (string) ($i['sku'] ?? ''),

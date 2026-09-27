@@ -26,7 +26,7 @@
                 <div class="dish-body">
                     <div class="dish-title">
                         {% if it.extra.diet ?? false %}<span class="diet-mark diet-mark--{{ it.extra.diet }}" role="img" aria-label="{{ it.extra_text.diet }}" title="{{ it.extra_text.diet }}"></span>{% endif %}
-                        <h4>{{ it.name }}</h4>
+                        <h4>{% if it.url %}<a class="item-link" href="{{ it.url }}">{{ it.name }}</a>{% else %}{{ it.name }}{% endif %}</h4>
                     </div>
                     {% if it.short %}<p class="menu-desc">{{ it.short }}</p>{% endif %}
                     {% include '@sections/menu/_dish_meta.twig' with {c: c|merge({show_order: false})} %}

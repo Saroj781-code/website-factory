@@ -1,0 +1,82 @@
+{#
+  Detail page of one Content-tab item (product, service, menu item, team member).
+  d = ItemPresenter view, type = {key, label, plural}, facts = [{label, text}], related = views, listing = URL or null.
+#}
+{% set photos = d.images %}
+<article class="detail detail--{{ type.key }}">
+    <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="{{ home_url }}">Home</a></li>
+                <li>{% if listing %}<a href="{{ listing }}">{{ type.plural }}</a>{% else %}{{ type.plural }}{% endif %}</li>
+                <li aria-current="page">{{ d.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="detail-grid{{ photos ? '' : ' detail-grid--text' }}">
+            {% if photos %}
+            <div class="detail-media">
+                <a class="detail-main" href="{{ image_url(photos|first, 1600) }}" data-lightbox="detail">
+                    {{ image(photos|first, {alt: d.name, class: 'detail-img', sizes: '(min-width: 900px) 50vw, 100vw', eager: true}) }}
+                    {% if d.discount_percent and not d.out_of_stock %}<span class="badge-sale">{{ d.discount_percent }}% off</span>{% endif %}
+                </a>
+                {% if photos|length > 1 %}
+                <div class="detail-thumbs">
+                    {% for p in photos|slice(1) %}
+                    <a href="{{ image_url(p, 1600) }}" data-lightbox="detail">{{ image(p, {alt: d.name ~ ' — photo ' ~ (loop.index + 1), class: 'detail-thumb', sizes: '120px'}) }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <template data-lb-icons>{{ icon('x-lg') }}{{ icon('chevron-left') }}{{ icon('chevron-right') }}</template>
+            </div>
+            {% endif %}
+
+            <div class="detail-info">
+                {% if d.category %}<span class="eyebrow">{{ d.category }}</span>{% endif %}
+                <h1 class="detail-title">
+                    {% if type.key == 'menu' and (d.extra.diet ?? false) %}<span class="diet-mark diet-mark--{{ d.extra.diet }}" role="img" aria-label="{{ d.extra_text.diet }}"></span>{% endif %}
+                    {{ d.name }}
+                </h1>
+                {% if type.key == 'team' and (d.extra_text.role ?? '') %}<p class="detail-role">{{ d.extra_text.role }}</p>{% endif %}
+                {% if d.price_label %}
+                <p class="detail-price">
+                    <span class="price">{{ d.price_label }}</span>
+                    {% if d.mrp_label %}<s class="price-mrp">{{ d.mrp_label }}</s><span class="price-off">Save {{ d.discount_percent }}%</span>{% endif %}
+                </p>
+                {% endif %}
+                {% if d.out_of_stock %}<p class="detail-stock">{{ icon('x-circle') }} Currently out of stock</p>{% endif %}
+                {% if d.short %}<p class="lead">{{ d.short }}</p>{% endif %}
+
+                {% if facts %}
+                <dl class="detail-facts">
+                    {% for f in facts %}<div><dt>{{ f.label }}</dt><dd>{{ f.text }}</dd></div>{% endfor %}
+                </dl>
+                {% endif %}
+
+                <div class="btn-group">
+                    {% if d.cta.enabled %}<a class="btn btn-primary" {{ cta_attrs(d.cta) }}>{{ icon(d.cta.icon) }}<span>{{ d.cta.label }}</span></a>{% endif %}
+                    {% if info.phone and d.cta.type != 'call' %}<a class="btn btn-outline" href="{{ info.phone.href }}">{{ icon('telephone') }}<span>Call</span></a>{% endif %}
+                </div>
+
+                {% if d.long|length %}<div class="detail-long prose">{{ d.long }}</div>{% endif %}
+            </div>
+        </div>
+
+        {% if related %}
+        <section class="detail-related" aria-labelledby="related-title">
+            <h2 id="related-title">More {{ type.plural|lower }}</h2>
+            <div class="related-grid">
+                {% for r in related %}
+                <a class="related-card" href="{{ r.url ?? '#' }}">
+                    <span class="related-photo">
+                        {% if r.image %}{{ image(r.image, {alt: '', class: 'related-img', sizes: '(min-width: 900px) 25vw, 50vw'}) }}{% else %}{{ icon('image') }}{% endif %}
+                    </span>
+                    <span class="related-name">{{ r.name }}</span>
+                    {% if r.price_label %}<span class="price">{{ r.price_label }}</span>{% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</article>

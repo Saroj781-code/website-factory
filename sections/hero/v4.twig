@@ -5,7 +5,7 @@
     <div class="hero-track" data-slider-track>
         {% for sl in slides %}
         <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ slides|length }}">
-            {{ image(sl.image, {alt: '', class: 'hero-bg', sizes: '100vw', eager: s.first and loop.first}) }}
+            {{ image(sl.image, {alt: '', class: 'hero-bg', sizes: '100vw', wide: true, eager: s.first and loop.first}) }}
             <div class="hero-overlay" style="opacity: {{ dark }}"></div>
             <div class="container hero-center">
                 {% if loop.first and c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}

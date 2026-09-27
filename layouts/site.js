@@ -62,6 +62,21 @@
     });
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape') setNav(false); });
 
+    // Forms: until a form endpoint exists (Phase 6), send the filled-in form as a WhatsApp message.
+    d.addEventListener('submit', function (e) {
+        var form = e.target.closest('[data-wa-form]');
+        if (!form || form.getAttribute('data-form-endpoint')) return;
+        e.preventDefault();
+        var wa = form.getAttribute('data-wa');
+        var lines = [];
+        [].forEach.call(form.querySelectorAll('input, textarea, select'), function (el) {
+            if (!el.name || !el.value.trim()) return;
+            var label = form.querySelector('label[for="' + el.id + '"]');
+            lines.push((label ? label.textContent.trim() : el.name) + ': ' + el.value.trim());
+        });
+        if (wa && lines.length) window.open(wa + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+    });
+
     // Header shadow / shrink / solid background, and the back-to-top button.
     var backTop = d.querySelector('[data-back-to-top]');
     function onScroll() {

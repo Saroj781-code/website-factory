@@ -14,4 +14,7 @@ interface UrlStrategy
 
     /** URL of a local asset path such as "uploads/logo.png" or "assets/vendor/…". */
     public function asset(string $path): string;
+
+    /** URL of an item's detail page, e.g. "products/masala-box/". */
+    public function item(string $segment, string $slug, int $id): string;
 }

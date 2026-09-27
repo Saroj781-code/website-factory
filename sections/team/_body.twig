@@ -1,7 +1,7 @@
 {% set rows = [] %}
 {% if c.source == 'library' %}
     {% for it in c.library.items %}
-        {% set rows = rows|merge([{name: it.name, role: it.extra_text.role ?? '', qualification: it.extra_text.qualification ?? '', experience: it.extra_text.experience ?? '', bio: it.short, photo: it.image, cta: it.cta}]) %}
+        {% set rows = rows|merge([{name: it.name, role: it.extra_text.role ?? '', qualification: it.extra_text.qualification ?? '', experience: it.extra_text.experience ?? '', bio: it.short, photo: it.image, cta: it.cta, url: it.url}]) %}
     {% endfor %}
 {% else %}
     {% for r in c.items %}
@@ -24,7 +24,7 @@
                 {% endif %}
             </div>
             <div class="team-body">
-                <h3 class="team-name">{{ p.name }}</h3>
+                <h3 class="team-name">{% if p.url ?? false %}<a class="item-link" href="{{ p.url }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</h3>
                 {% if p.role %}<p class="team-role">{{ p.role }}</p>{% endif %}
                 {% if p.qualification %}<p class="team-qual">{{ icon('mortarboard') }} {{ p.qualification }}</p>{% endif %}
                 {% if p.experience %}<span class="chip chip-primary">{{ icon('award') }} {{ p.experience }}</span>{% endif %}

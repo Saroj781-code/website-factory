@@ -17,7 +17,7 @@
             </div>
             <div class="product-body">
                 {% if it.category %}<span class="product-cat">{{ it.category }}</span>{% endif %}
-                <h3 class="product-name">{{ it.name }}</h3>
+                <h3 class="product-name">{% if it.url %}<a class="item-link" href="{{ it.url }}">{{ it.name }}</a>{% else %}{{ it.name }}{% endif %}</h3>
                 {% set unit = it.extra_text.unit ?? '' %}
                 {% if unit %}<span class="product-unit">{{ unit }}</span>{% endif %}
                 {% if it.price_label %}

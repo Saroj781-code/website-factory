@@ -260,6 +260,12 @@ final class ItemRepository
         return $count;
     }
 
+    /** A raw items row (e.g. from a version snapshot) in the decoded shape the renderer uses. */
+    public static function decodeRow(array $row): array
+    {
+        return self::decode($row);
+    }
+
     private static function decode(array $row): array
     {
         foreach (['images' => 'images_json', 'cta' => 'cta_json', 'extra' => 'extra_json'] as $key => $col) {

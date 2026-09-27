@@ -14,6 +14,7 @@ $tabs = [
     'design'  => ['Design', 'bi-palette', admin_url('design.php', ['site' => $siteId])],
     'elements' => ['Header & footer', 'bi-layout-three-columns', admin_url('site-elements.php', ['site' => $siteId])],
     'media'    => ['Media', 'bi-images', admin_url('media.php', ['site' => $siteId])],
+    'publish'  => ['Publish', 'bi-rocket-takeoff', admin_url('publish.php', ['site' => $siteId])],
 ];
 ?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">

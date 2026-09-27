@@ -197,6 +197,23 @@ site + page + sections + Business info + theme
 - **Opening hours text:** a slot ("11:00 AM – 3:30 PM") never wraps inside; lines break only between slots (no-break spaces + a word joiner after the dash).
 - `image()` takes `loading: 'eager'` for images that must not be lazy (before/after pair) without a priority boost.
 
+### Export & versions (Phase 5A)
+
+- **Publish tab (`admin/publish.php`):** settings (primary domain, base path, detail pages per item type + URL folder), "Export now", export history (download ZIP, LIVE pin, delete, check report) and versions.
+- **`Engine\Exporter`** renders with `Renderer` only (mode `export`, `Engine\ExportUrls`):
+  - `index.html`, `about/index.html`, detail pages `products/{slug}/index.html`, and `404.html`.
+  - All links are **relative** to the page (`../`, `../../`), so one ZIP works at a domain root and in a subfolder. Only `404.html` uses the absolute **base path** (it can be served at any depth).
+  - It copies **exactly the files the HTML refers to** (`src`, `srcset`, `href`, CSS `url()`) from `uploads/`, `assets/`, `stock/` — never PHP, `.htaccess` or config. No `.htaccess` is needed (clean-URL folders).
+  - Images: WebP variants only (400/800/1600). The original is used only when no variant covers its size. A **wide** WebP (≤2400px) is made on upload for images wider than 1800px and is offered only to full-width heroes (`image(…, {wide: true})`) and section backgrounds (large screens). Media tab → "Make large sizes" adds it to older images.
+- **`Engine\ExportChecker`** checks the finished folder:
+  - errors: broken internal links / missing files, leftover `media:` or `{placeholder}`, missing `<title>`, duplicate ids, `javascript:` links, forbidden files
+  - warnings: not exactly one `<h1>`, images without alt, pages over 500 KB, HTML parser complaints
+- **Files:** `exports/{slug}/{stamp}/site/` (the site), `…/report.json`, `exports/{slug}/{slug}-{stamp}.zip` (files at the ZIP root). History in the `exports` table (migration 005). The newest 10 are kept; the one marked **LIVE** is never removed automatically (one per site).
+- **Detail pages:** `layouts/detail.twig` (photos + lightbox, price / MRP / % off, stock, facts from the type's fields, order / call buttons, description, related items). Item names in lists link to them when the type is switched on. Preview: `preview.php?site=5&item=12`; 404: `preview.php?site=5&notfound=1`.
+- **Forms:** until the Phase 6 endpoint exists (`data-form-endpoint`), the contact form opens WhatsApp with the filled-in fields.
+- **Versions (`site_versions`):** a JSON snapshot of site theme/settings/domain, `site_info`, pages, sections, items and categories (media stays referenced). Saved on every export and by hand. Preview any version (`preview.php?…&version=ID`, nothing is changed). Restore saves the current state first, then puts the rows back with their original ids; images missing from the library are listed.
+- **Local checks:** `php tools/render-static.php <site-id>` builds a copy into `cache/static/{slug}/` with the same exporter and prints the check report (no version / export record). `tools/static-server.php` serves it like hosting (gzip, cache headers, nearest `404.html`).
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

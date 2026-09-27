@@ -115,6 +115,11 @@ final class SectionStyle
                     $decl[] = "background: {$overlay} url(\"{$src}\") center / cover no-repeat";
                     $rules[] = "{$sel}::before { content: \"\"; position: absolute; inset: 0; background: {$overlay}; opacity: " . ($opacity / 100) . '; pointer-events: none; }';
                     $rules[] = "{$sel} > .container { position: relative; z-index: 1; }";
+                    // Large screens get the 2400px image (phones keep the lighter 1600px one).
+                    $wideSrc = self::cssUrl((string) $style['bg_image'], fn ($v) => $backgroundUrl($v, true));
+                    if ($wideSrc !== null && $wideSrc !== $src) {
+                        $rules[] = "@media (min-width: 1400px) { {$sel} { background-image: url(\"{$wideSrc}\"); } }";
+                    }
                     $vars['s-bg'] = $overlay;
                     $classes[] = 's-has-image';
                     if ($opacity >= 40) {

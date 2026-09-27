@@ -11,7 +11,7 @@
         {%- for it in cat.items %}
             {%- set rows = rows|merge([{
                 title: it.name, description: it.short, price: it.price_label, mrp: it.mrp_label, off: it.discount_percent,
-                icon: it.extra.icon ?? '', image: it.image, meta: it.extra_text.duration ?? '', cta: it.cta, out: it.out_of_stock
+                icon: it.extra.icon ?? '', image: it.image, meta: it.extra_text.duration ?? '', cta: it.cta, out: it.out_of_stock, url: it.url
             }]) %}
         {%- endfor %}
         {%- set groups = groups|merge([{name: cat.name, rows: rows}]) %}

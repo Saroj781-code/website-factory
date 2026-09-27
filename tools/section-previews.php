@@ -82,7 +82,7 @@ foreach ($media as $m) {
 
 $tmp = "{$root}/_previews";
 @mkdir($tmp, 0775, true);
-$urls = new StaticUrls();
+$urls = ExportUrls::atDepth(1); // previews live in _previews/
 $renderer = Renderer::create($urls, 'export');
 $made = 0;
 foreach ($registry->all() as $type => $def) {
@@ -104,7 +104,7 @@ foreach ($registry->all() as $type => $def) {
         // Only the section: no header/footer/floating buttons, animations off.
         $html = preg_replace('#<header[^>]*data-site-header.*?</header>#s', '', $html);
         $html = preg_replace('#<footer.*?</footer>#s', '', $html);
-        $html = str_replace('</head>', '<base href="../"><style>.float-actions,.bottom-bar,.back-to-top,.holiday-banner,.announce{display:none!important}*{animation:none!important;transition:none!important}.reveal{opacity:1!important;transform:none!important}</style></head>', $html);
+        $html = str_replace('</head>', '<style>.float-actions,.bottom-bar,.back-to-top,.holiday-banner,.announce{display:none!important}*{animation:none!important;transition:none!important}.reveal{opacity:1!important;transform:none!important}</style></head>', $html);
         $file = "{$type}-{$variant}.html";
         // Headless screenshots don't always trigger lazy loading: load every image up front.
         file_put_contents("{$tmp}/{$file}", str_replace([' loading="lazy"', ' decoding="async"'], '', $html));

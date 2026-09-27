@@ -7,7 +7,7 @@
             <div class="icon-box">{{ icon(item.icon) }}</div>
         {% endif %}
         <div class="service-body">
-            <h3>{{ item.title }}</h3>
+            <h3>{% if item.url ?? false %}<a class="item-link" href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
             {% if item.meta %}<p class="service-meta">{{ icon('clock') }} {{ item.meta }}</p>{% endif %}
             {% if item.description %}<p>{{ item.description }}</p>{% endif %}
             {% if item.cta and item.cta.enabled %}

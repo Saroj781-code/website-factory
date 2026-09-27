@@ -1,0 +1,5 @@
+/* 404 page */
+.notfound { padding-block: calc(var(--space-section) * 1.4); text-align: center; background: radial-gradient(closest-side, var(--tint), transparent) center / 100% 100% no-repeat; }
+.notfound .container { max-width: 680px; }
+.notfound-code { margin: 0; font-family: var(--font-heading); font-size: clamp(5rem, 22vw, 9rem); line-height: 1; color: var(--primary); opacity: .9; }
+.notfound h1 { margin-top: .5rem; }

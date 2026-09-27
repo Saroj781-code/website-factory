@@ -39,6 +39,8 @@ require __DIR__ . '/ItemCategoryRepository.php';
 require __DIR__ . '/ItemRepository.php';
 require __DIR__ . '/ItemForm.php';
 require __DIR__ . '/ItemCsv.php';
+require __DIR__ . '/VersionRepository.php';
+require __DIR__ . '/ExportRepository.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

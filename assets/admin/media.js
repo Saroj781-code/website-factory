@@ -90,6 +90,28 @@
         queue.innerHTML = '';
         M.uploadFiles(files, {queueEl: queue, folder: folderSel.value, onItem: function (item) { activeId = item.id; }}).then(load);
     }
+    // "Make large sizes": add the 2400px variant to older images, a few per request.
+    var regen = root.querySelector('[data-regenerate]');
+    if (regen) {
+        regen.addEventListener('click', function () {
+            var label = regen.innerHTML, total = 0;
+            regen.disabled = true;
+            (function step() {
+                M.api('regenerate', {}).then(function (res) {
+                    total += res.done;
+                    if (res.left > 0) {
+                        regen.textContent = 'Working… ' + res.left + ' left';
+                        step();
+                    } else {
+                        regen.innerHTML = label;
+                        regen.disabled = false;
+                        toast(total ? total + ' image(s) now have a large size.' : 'All images already have their sizes.');
+                    }
+                }).catch(function (e) { regen.innerHTML = label; regen.disabled = false; toast(e.message || 'Failed', 'danger'); });
+            })();
+        });
+    }
+
     root.querySelector('[data-upload-input]').addEventListener('change', function (ev) { upload(ev.target.files); ev.target.value = ''; });
     var zone = root.querySelector('[data-dropzone]');
     ['dragenter', 'dragover'].forEach(function (t) {

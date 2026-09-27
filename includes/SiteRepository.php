@@ -218,13 +218,19 @@ final class SiteRepository
     /** Deletes the site (pages, sections, items, media rows … cascade) and its uploads folder. */
     public static function delete(int $id): void
     {
+        $slug = (string) DB::value('SELECT slug FROM sites WHERE id = ?', [$id]);
         DB::delete('sites', ['id' => $id]);
         self::removeDir(APP_ROOT . '/uploads/site-' . $id);
+        if ($slug !== '') {
+            self::removeDir(APP_ROOT . '/exports/' . $slug); // its static exports and ZIPs
+        }
     }
 
     private static function removeDir(string $dir): void
     {
-        if (!is_dir($dir) || !str_contains(str_replace('\\', '/', $dir), '/uploads/site-')) {
+        $norm = str_replace('\\', '/', $dir);
+        // Only a site's upload folder or its exports folder may be removed.
+        if (!is_dir($dir) || (!str_contains($norm, '/uploads/site-') && !preg_match('#/exports/[a-z0-9-]+$#', $norm))) {
             return;
         }
         $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);

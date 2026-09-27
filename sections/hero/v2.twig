@@ -1,4 +1,4 @@
-{% if c.image %}{{ image(c.image, {alt: c.image_alt, class: 'hero-bg', sizes: '100vw', eager: s.first}) }}{% endif %}
+{% if c.image %}{{ image(c.image, {alt: c.image_alt, class: 'hero-bg', sizes: '100vw', wide: true, eager: s.first}) }}{% endif %}
 <div class="hero-overlay" style="opacity: {{ ((c.overlay ?? 55) / 100)|number_format(2, '.', '') }}"></div>
 <div class="container hero-center">
     {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}

@@ -65,8 +65,10 @@ final class TwigExtension extends AbstractExtension
         if (!empty($opts['class'])) {
             $attrs['class'] = (string) $opts['class'];
         }
-        if ($img->sources) {
-            $attrs['srcset'] = $img->srcset();
+        // The wide (≤2400px) variant is offered only where asked for: full-width heroes / backgrounds.
+        $sources = empty($opts['wide']) ? array_values(array_filter($img->sources, fn ($s) => empty($s['wide']))) : $img->sources;
+        if (count($sources) > 1) {
+            $attrs['srcset'] = implode(', ', array_map(fn ($s) => $s['url'] . ' ' . $s['w'] . 'w', $sources));
             $attrs['sizes'] = (string) ($opts['sizes'] ?? '100vw');
         }
         if ($img->width && $img->height) {

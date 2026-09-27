@@ -27,6 +27,12 @@ final class Renderer
     ) {
     }
 
+    /** Same renderer, different link strategy (the exporter renders each page at its own folder depth). */
+    public function withUrls(UrlStrategy $urls): self
+    {
+        return new self($this->twig, $this->registry, $this->theme, $this->form, $urls, $this->mode, $this->layouts);
+    }
+
     /** @var array<int, array> media rows of the site being rendered */
     private array $media = [];
 
@@ -104,15 +110,141 @@ final class Renderer
      */
     public function render(array $site, array $info, array $pages, array $page, array $sections, ?array $customPreset = null, array $media = [], array $items = [], array $itemCategories = []): string
     {
+        $ctx = $this->context($site, $info, $customPreset, $media, $items, $itemCategories);
+        [$views, $usedTypes, $sectionsCss] = $this->buildViews($sections, $ctx);
+
+        // Single-page sites (one menu page) get a menu of the page's own sections.
+        $menu = $this->menu($pages, (string) $page['slug']);
+        if (count($menu) <= 1) {
+            $menu = $this->anchorMenu($views, '') ?: $menu;
+        }
+
+        $seo = $this->decode($page['seo_json'] ?? null);
+        $isHome = ($page['slug'] ?? '') === 'home';
+        $title = (string) ($seo['title'] ?? '') ?: ($isHome ? $site['name'] . ($ctx['info']['tagline'] !== '' ? ' — ' . $ctx['info']['tagline'] : '') : $page['title'] . ' | ' . $site['name']);
+
+        return $this->assemble($ctx, $pages, $views, $usedTypes, $sectionsCss, $menu, [
+            'title'            => (string) $page['title'],
+            'slug'             => (string) $page['slug'],
+            'meta_title'       => $title,
+            'meta_description' => (string) ($seo['description'] ?? '') ?: $ctx['info']['tagline'],
+        ], self::pageText($site, $info, $pages, $sections));
+    }
+
+    /**
+     * Detail page of one item (/products/{slug}/ …), with the site's header, footer and theme.
+     * @param array $homeSections sections of the home page — for the in-page menu of single-page sites
+     */
+    public function renderItem(array $site, array $info, array $pages, array $homeSections, array $item, ?array $customPreset = null, array $media = [], array $items = [], array $itemCategories = []): string
+    {
+        $ctx = $this->context($site, $info, $customPreset, $media, $items, $itemCategories);
+        $view = $this->items->one($item);
+        $types = ItemTypes::instance();
+        $type = $types->get((string) $item['type']);
+
+        // Facts from the type's extra fields ("Serves: 2", "Qualification: MBBS") — shown as a list.
+        $facts = [];
+        foreach ($types->extra((string) $item['type']) as $f) {
+            $text = trim((string) ($view['extra_text'][$f['name']] ?? ''));
+            if ($text !== '' && !in_array($f['name'], ['icon', 'highlighted'], true)) {
+                $facts[] = ['label' => $f['label'], 'text' => $text];
+            }
+        }
+        // Related: same type and category (or same type), active, up to 4.
+        $related = array_values(array_filter($items, fn ($i) => $i['type'] === $item['type'] && (int) $i['id'] !== (int) $item['id']
+            && $i['status'] !== 'hidden' && (!$item['category_id'] || (int) $i['category_id'] === (int) $item['category_id'])));
+        usort($related, fn ($a, $b) => [empty($a['images']), (int) $a['sort']] <=> [empty($b['images']), (int) $b['sort']]); // with photos first
+        $related = array_map(fn ($i) => $this->items->one($i), array_slice($related, 0, 4));
+
+        [$homeViews] = $this->buildViews($homeSections, $ctx);
+        $homeUrl = $this->urls->page(['slug' => 'home']);
+        $menu = $this->menu($pages, '');
+        if (count($menu) <= 1) {
+            $menu = $this->anchorMenu($homeViews, $homeUrl) ?: $menu;
+        }
+        // "Menu", "Products"…: back to the home section that lists this type, when there is one.
+        $listing = null;
+        foreach ($homeViews as $v) {
+            if (!$v['missing'] && ($v['type'] === ItemPresenter::SECTION_FOR_TYPE[$item['type']] ?? '')) {
+                $listing = $homeUrl . '#' . $v['anchor'];
+                break;
+            }
+        }
+
+        $name = $view['name'];
+        return $this->assemble($ctx, $pages, [], ['detail' => true], '', $menu, [
+            'title'            => $name,
+            'slug'             => (string) $item['slug'],
+            'meta_title'       => $name . ' | ' . $site['name'],
+            'meta_description' => $view['short'] ?: trim(mb_substr(strip_tags((string) $view['long']), 0, 155)) ?: $ctx['info']['tagline'],
+        ], $name . ' ' . $view['short'], [
+            'template' => 'detail.twig',
+            'd'        => $view,
+            'type'     => ['key' => (string) $item['type'], 'label' => (string) ($type['label'] ?? ''), 'plural' => (string) ($type['plural'] ?? '')],
+            'facts'    => $facts,
+            'related'  => $related,
+            'listing'  => $listing,
+        ]);
+    }
+
+    /** 404 page with the site's look. Links are made by the UrlStrategy (absolute base path for exports). */
+    public function renderNotFound(array $site, array $info, array $pages, array $homeSections, ?array $customPreset = null, array $media = [], array $items = [], array $itemCategories = []): string
+    {
+        $ctx = $this->context($site, $info, $customPreset, $media, $items, $itemCategories);
+        [$homeViews] = $this->buildViews($homeSections, $ctx);
+        $menu = $this->menu($pages, '');
+        if (count($menu) <= 1) {
+            $menu = $this->anchorMenu($homeViews, $this->urls->page(['slug' => 'home'])) ?: $menu;
+        }
+        return $this->assemble($ctx, $pages, [], ['notfound' => true], '', $menu, [
+            'title' => 'Page not found', 'slug' => '404', 'meta_title' => 'Page not found | ' . $site['name'], 'meta_description' => '',
+        ], (string) $site['name'], ['template' => 'notfound.twig']);
+    }
+
+    /** Everything every page of a site needs: theme, prepared Business info, placeholders, presenters. */
+    private function context(array $site, array $info, ?array $customPreset, array $media, array $items, array $itemCategories): array
+    {
         $this->media = $media;
         $placeholders = $this->placeholders($site, $info);
         $infoView = $this->prepareInfo($site, $info, $placeholders);
-        $this->items = new ItemPresenter($items, $itemCategories, fn (string $v) => $this->image($v), $infoView, $placeholders);
+        $detail = $this->detailTypes($site);
+        $this->items = new ItemPresenter($items, $itemCategories, fn (string $v) => $this->image($v), $infoView, $placeholders,
+            fn (array $row) => isset($detail[$row['type']]) ? $this->urls->item($detail[$row['type']], (string) $row['slug'], (int) $row['id']) : null);
+        return [
+            'site'     => $site,
+            'info'     => $infoView,
+            'rawInfo'  => $info,
+            'items'    => $items,
+            'ph'       => $placeholders,
+            'resolved' => $this->theme->resolve($this->decode($site['theme_json'] ?? null), $customPreset),
+        ];
+    }
 
+    /**
+     * Item types with detail pages switched on (Publish tab): type => URL segment.
+     * @return array<string, string>
+     */
+    public function detailTypes(array $site): array
+    {
+        $out = [];
+        foreach ((array) ($this->decode($site['settings_json'] ?? null)['publish']['detail'] ?? []) as $type => $d) {
+            $segment = strtolower(trim((string) ($d['segment'] ?? '')));
+            if (!empty($d['on']) && isset(ItemPresenter::SECTION_FOR_TYPE[$type]) && preg_match('/^[a-z0-9][a-z0-9-]{0,40}$/', $segment)) {
+                $out[$type] = $segment;
+            }
+        }
+        return $out;
+    }
+
+    /** @return array{0: array, 1: array<string,bool>, 2: string} [views, used section types, sections CSS] */
+    private function buildViews(array $sections, array $ctx): array
+    {
+        $placeholders = $ctx['ph'];
+        $infoView = $ctx['info'];
+        $resolved = $ctx['resolved'];
         $views = [];
         $usedTypes = [];
         $anchors = [];
-        $resolved = $this->theme->resolve($this->decode($site['theme_json'] ?? null), $customPreset);
         $sectionsCss = '';
         $styleFields = SectionStyle::fields();
 
@@ -134,7 +266,7 @@ final class Renderer
             // Section Style tab (style_json + custom_css), scoped to this section.
             $style = $this->form->normalize($styleFields, $this->decode($row['style_json'] ?? null));
             $isFirst = !array_filter($views, fn ($v) => !$v['missing']);
-            $compiled = SectionStyle::compile((int) $row['id'], $style, (string) ($row['custom_css'] ?? ''), $resolved['tokens'], fn (string $v) => $this->backgroundUrl($v), $isFirst);
+            $compiled = SectionStyle::compile((int) $row['id'], $style, (string) ($row['custom_css'] ?? ''), $resolved['tokens'], fn (string $v, bool $wide = false) => $this->backgroundUrl($v, $wide), $isFirst);
             $prepared = $this->prepare($definition['fields'], $content, $placeholders, $infoView);
 
             // "expire": {"list": "offers", "date": "ends"} — drop entries whose end date has passed
@@ -177,10 +309,34 @@ final class Renderer
             ];
             $usedTypes[$type] = true;
         }
+        return [$views, $usedTypes, $sectionsCss];
+    }
+
+    /**
+     * CSS, header/footer, fonts and the page template around a body of section views
+     * (or a detail / 404 body).
+     * @param array<string,bool> $usedTypes section types on the page, plus "detail" / "notfound" for those bodies
+     * @param array|null         $body      ['template' => 'detail.twig', …vars] for non-section pages
+     */
+    private function assemble(array $ctx, array $pages, array $views, array $usedTypes, string $sectionsCss, array $menu, array $pageMeta, string $pageText, ?array $body = null): string
+    {
+        $site = $ctx['site'];
+        $info = $ctx['rawInfo'];
+        $infoView = $ctx['info'];
+        $resolved = $ctx['resolved'];
+        $placeholders = $ctx['ph'];
 
         $css = (string) @file_get_contents(APP_ROOT . '/layouts/base.css');
         $sectionsJs = '';
         foreach (array_keys($usedTypes) as $type) {
+            if ($type === 'detail' || $type === 'notfound') {
+                $css .= "\n/* {$type} page */\n" . (string) @file_get_contents(APP_ROOT . "/layouts/{$type}.css");
+                if ($type === 'detail') { // photo gallery on detail pages uses the gallery lightbox
+                    $sectionsJs .= "\n/* lightbox */\n" . $this->registry->js('gallery');
+                    $css .= "\n" . CssPrune::byVariants($this->registry->css('gallery'), ['s-gallery' => ['none']]);
+                }
+                continue;
+            }
             $js = $this->registry->js($type);
             $sectionsJs .= $js !== '' ? "\n/* section: {$type} */\n" . $js : '';
             $css .= "\n/* section: {$type} */\n" . $this->registry->css($type);
@@ -203,30 +359,17 @@ final class Renderer
 
         $assets = $this->themeAssets(
             $resolved,
-            FontLibrary::detectScripts(self::pageText($site, $info, $pages, $sections)),
+            // Indian scripts on the page (fonts are added only for those): page text + Content-tab item names.
+            FontLibrary::detectScripts($pageText . ' ' . implode(' ', array_column($ctx['items'], 'name'))),
             $chrome['e']['dark_toggle']
         );
-
-        // Single-page sites (one menu page) get a menu of the page's own sections.
-        $menu = $this->menu($pages, (string) $page['slug']);
-        if (count($menu) <= 1) {
-            $menu = $this->anchorMenu($views) ?: $menu;
-        }
-
-        $seo = $this->decode($page['seo_json'] ?? null);
-        $isHome = ($page['slug'] ?? '') === 'home';
-        $title = (string) ($seo['title'] ?? '') ?: ($isHome ? $site['name'] . ($infoView['tagline'] !== '' ? ' — ' . $infoView['tagline'] : '') : $page['title'] . ' | ' . $site['name']);
 
         TwigExtension::resetIcons();
         $html = $this->twig->render('page.twig', [
             'mode'      => $this->mode,
             'site'      => ['id' => (int) $site['id'], 'name' => (string) $site['name'], 'slug' => (string) $site['slug']],
-            'page'      => [
-                'title'            => (string) $page['title'],
-                'slug'             => (string) $page['slug'],
-                'meta_title'       => $title,
-                'meta_description' => (string) ($seo['description'] ?? '') ?: $infoView['tagline'],
-            ],
+            'page'      => $pageMeta,
+            'body'      => $body,
             'menu'      => $menu,
             'header'    => $chrome['header'],
             'footer'    => $chrome['footer'],
@@ -401,7 +544,8 @@ final class Renderer
     }
 
     /** Menu of in-page anchors for single-page sites. */
-    private function anchorMenu(array $views): array
+    /** @param string $prefix '' on the page itself, the home URL from other pages ("../#menu") */
+    private function anchorMenu(array $views, string $prefix): array
     {
         $items = [];
         foreach ($views as $v) {
@@ -410,7 +554,7 @@ final class Renderer
             }
             $items[] = [
                 'title'  => $v['menu_label'] !== '' ? $v['menu_label'] : $this->registry->get($v['type'])['label'],
-                'url'    => '#' . $v['anchor'],
+                'url'    => $prefix . '#' . $v['anchor'],
                 'active' => false,
             ];
         }
@@ -625,33 +769,41 @@ final class Renderer
             if ($m === null) {
                 return ''; // deleted or belongs to another site
             }
+            // WebP variants (400/800/1600, + a wide one ≤2400 for full-width use). The original is
+            // used only when no variant covers its size (small images, SVG) — exports stay light.
             $v = '?v=' . (strtotime((string) ($m['updated_at'] ?? '')) ?: 1);
             $sources = [];
             foreach ($m['variants'] as $variant) {
-                $sources[] = ['w' => (int) $variant['w'], 'url' => $this->urls->asset($variant['path']) . $v];
+                $sources[] = ['w' => (int) $variant['w'], 'url' => $this->urls->asset($variant['path']) . $v, 'wide' => !empty($variant['wide']) || (int) $variant['w'] > 1600];
             }
-            $src = $this->urls->asset($m['path']) . $v;
-            if ($sources && $m['width']) {
-                $sources[] = ['w' => (int) $m['width'], 'url' => $src];
+            usort($sources, fn ($a, $b) => $a['w'] <=> $b['w']);
+            $normal = array_values(array_filter($sources, fn ($s) => !$s['wide']));
+            $original = $this->urls->asset($m['path']) . $v;
+            $width = (int) ($m['width'] ?? 0);
+            if ($normal && $width > end($normal)['w'] && $width <= 1600) {
+                $sources[] = ['w' => $width, 'url' => $original, 'wide' => false]; // no variant as big as the original
+                usort($sources, fn ($a, $b) => $a['w'] <=> $b['w']);
+                $normal[] = end($sources);
             }
-            return new ImageRef($src, $sources, $m['width'] ? (int) $m['width'] : null, $m['height'] ? (int) $m['height'] : null, (string) ($m['alt'] ?? ''), $id);
+            $src = $normal ? end($normal)['url'] : $original;
+            return new ImageRef($src, $sources, $width ?: null, $m['height'] ? (int) $m['height'] : null, (string) ($m['alt'] ?? ''), $id);
         }
         return new ImageRef(UrlRules::isHttpUrl($value) ? $value : $this->urls->asset($value));
     }
 
-    /** URL for a CSS background: the 1600px variant when there is one. */
-    private function backgroundUrl(string $value): ?string
+    /** URL for a CSS background: the 1600px variant, or with $wide the 2400px one (large screens). */
+    private function backgroundUrl(string $value, bool $wide = false): ?string
     {
         $img = $this->image($value);
         if (!$img instanceof ImageRef) {
             return null;
         }
         foreach (array_reverse($img->sources) as $s) {
-            if ($s['w'] <= 1600) {
+            if ($wide ? !empty($s['wide']) : empty($s['wide'])) {
                 return $s['url'];
             }
         }
-        return $img->src;
+        return $wide ? null : $img->src;
     }
 
     private function menu(array $pages, string $current): array

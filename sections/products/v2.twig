@@ -16,7 +16,7 @@
             </div>
             <div class="product-body">
                 <div class="product-head">
-                    <h3 class="product-name">{{ it.name }}</h3>
+                    <h3 class="product-name">{% if it.url %}<a class="item-link" href="{{ it.url }}">{{ it.name }}</a>{% else %}{{ it.name }}{% endif %}</h3>
                     {% if it.discount_percent and not it.out_of_stock %}<span class="chip chip-primary">{{ it.discount_percent }}% off</span>{% endif %}
                     {% if it.out_of_stock %}<span class="chip">Out of stock</span>{% endif %}
                 </div>

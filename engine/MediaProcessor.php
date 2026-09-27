@@ -22,6 +22,9 @@ final class MediaProcessor
     public const MAX_EDGE = 2560;
     public const MAX_PIXELS = 40_000_000;
     public const VARIANTS = [400, 800, 1600];
+    /** Extra large WebP for full-width heroes and section backgrounds only (made when the original is wider than WIDE_FROM). */
+    public const WIDE = 2400;
+    public const WIDE_FROM = 1800;
     public const FAVICON_SIZES = [32, 180, 192, 512];
 
     /** Accepted MIME types => stored extension, and the upload extensions allowed for each. */
@@ -174,6 +177,9 @@ final class MediaProcessor
             imagedestroy($small);
             $variants[] = ['w' => $w, 'h' => $h, 'path' => $vPath, 'size' => (int) filesize($this->abs($vPath))];
         }
+        if ($wide = $this->wideVariant($img, $base)) {
+            $variants[] = $wide;
+        }
         imagedestroy($img);
 
         return [
@@ -293,9 +299,51 @@ final class MediaProcessor
 
     private function deleteVariants(string $base): void
     {
-        foreach (self::VARIANTS as $w) {
+        foreach (array_merge(self::VARIANTS, [self::WIDE]) as $w) {
             @unlink($this->abs("{$base}-{$w}.webp"));
         }
+        foreach (glob($this->abs("{$base}-*.webp")) ?: [] as $f) { // wide variant of a narrower original (e.g. -1920.webp)
+            if (preg_match('/-\d+\.webp$/', $f)) {
+                @unlink($f);
+            }
+        }
+    }
+
+    /** The wide WebP (up to 2400 px) when the image is wide enough, else null. */
+    private function wideVariant(GdImage $img, string $base): ?array
+    {
+        $width = imagesx($img);
+        if ($width <= self::WIDE_FROM) {
+            return null;
+        }
+        $w = min(self::WIDE, $width);
+        $h = (int) round(imagesy($img) * $w / $width);
+        $big = $this->canvas($w, $h);
+        imagecopyresampled($big, $img, 0, 0, 0, 0, $w, $h, $width, imagesy($img));
+        $vPath = "{$base}-{$w}.webp";
+        imagewebp($big, $this->abs($vPath), 78);
+        imagedestroy($big);
+        return ['w' => $w, 'h' => $h, 'path' => $vPath, 'size' => (int) filesize($this->abs($vPath)), 'wide' => true];
+    }
+
+    /**
+     * Add the wide variant to an image uploaded before it existed.
+     * @return array|null the new variants list, or null when nothing was needed
+     */
+    public function addWide(array $media): ?array
+    {
+        if (($media['kind'] ?? 'image') !== 'image' || (int) $media['width'] <= self::WIDE_FROM
+            || array_filter($media['variants'], fn ($v) => !empty($v['wide']))) {
+            return null;
+        }
+        $img = @imagecreatefromstring((string) @file_get_contents($this->abs($media['path'])));
+        if (!$img instanceof GdImage) {
+            return null;
+        }
+        $ext = strtolower(pathinfo($media['path'], PATHINFO_EXTENSION));
+        $wide = $this->wideVariant($img, substr($media['path'], 0, -strlen($ext) - 1));
+        imagedestroy($img);
+        return $wide ? array_merge($media['variants'], [$wide]) : null;
     }
 
     private function newBase(int $siteId): string

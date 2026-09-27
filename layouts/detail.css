@@ -1,0 +1,36 @@
+/* Detail pages of Content-tab items */
+.detail { padding-block: calc(var(--space-section) * .6) var(--space-section); }
+.crumbs ol { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 1.75rem; padding: 0; list-style: none; font-size: .88rem; color: var(--muted); }
+.crumbs li + li::before { content: "›"; margin-right: .35rem; }
+.crumbs a { color: var(--muted); }
+.crumbs [aria-current] { color: var(--heading); font-weight: var(--weight-bold); }
+.detail-grid { display: grid; gap: 2rem; align-items: start; }
+@media (min-width: 900px) {
+    .detail-grid { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+    .detail-grid--text { grid-template-columns: minmax(0, 760px); }
+}
+.detail-main { position: relative; display: block; overflow: hidden; border-radius: var(--radius-image); background: var(--surface-2); cursor: zoom-in; }
+.detail-img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.detail--team .detail-img { aspect-ratio: 4 / 5; }
+.detail-thumbs { display: flex; gap: .6rem; margin-top: .75rem; overflow-x: auto; }
+.detail-thumbs a { flex: 0 0 5.5rem; border-radius: calc(var(--radius-image) * .6); overflow: hidden; }
+.detail-thumb { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.detail-title { display: flex; align-items: center; gap: .6rem; margin: 0 0 .5rem; }
+.detail-title .diet-mark { width: 1.25rem; height: 1.25rem; }
+.detail-role { margin: 0 0 .75rem; font-weight: var(--weight-bold); color: var(--primary); }
+.detail-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; margin: .5rem 0 1rem; }
+.detail-price .price { font-family: var(--font-heading); font-size: 2rem; }
+.detail-stock { display: flex; gap: .4rem; align-items: center; color: var(--error); font-weight: var(--weight-bold); }
+.detail-facts { display: grid; gap: .1rem; margin: 1.25rem 0; }
+.detail-facts > div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+.detail-facts dt { color: var(--muted); }
+.detail-facts dd { margin: 0; font-weight: var(--weight-bold); color: var(--heading); text-align: right; }
+.detail-long { margin-top: 2rem; }
+.detail-related { margin-top: calc(var(--space-section) * .8); }
+.related-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); }
+@media (min-width: 900px) { .related-grid { grid-template-columns: repeat(4, 1fr); } }
+.related-card { display: grid; gap: .35rem; color: var(--heading); text-decoration: none; }
+.related-photo { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-image); background: var(--surface-2); color: var(--muted); font-size: 1.5rem; }
+.related-img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.related-card:hover .related-img { transform: scale(1.05); }
+.related-name { font-weight: var(--weight-bold); }

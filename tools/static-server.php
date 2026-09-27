@@ -16,7 +16,19 @@ if ($path === '/' || str_ends_with($path, '/')) {
 }
 $file = realpath($root . $path);
 if ($file === false || !str_starts_with($file, realpath($root)) || !is_file($file)) {
+    // Like hosting with an error page: the nearest 404.html up the path (site root or subfolder).
     http_response_code(404);
+    for ($dir = dirname($path); ; $dir = dirname($dir)) {
+        $candidate = $root . rtrim(str_replace('\\', '/', $dir), '/') . '/404.html';
+        if (is_file($candidate)) {
+            header('Content-Type: text/html; charset=utf-8');
+            readfile($candidate);
+            exit;
+        }
+        if ($dir === '/' || $dir === '.' || $dir === '\\') {
+            break;
+        }
+    }
     exit('Not found');
 }
 

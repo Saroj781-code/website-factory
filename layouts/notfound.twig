@@ -1,0 +1,13 @@
+{# 404 page (exported as 404.html). Links come from the export's base path, so they work at any URL depth. #}
+<section class="notfound">
+    <div class="container">
+        <p class="notfound-code" aria-hidden="true">404</p>
+        <h1>Sorry, this page isn't here</h1>
+        <p class="lead">The link may be old or mistyped. Try the home page, or ask us directly.</p>
+        <div class="btn-group btn-group--center">
+            <a class="btn btn-primary" href="{{ home_url }}">{{ icon('house-door') }}<span>Go to home page</span></a>
+            {% if info.whatsapp %}<a class="btn btn-outline" href="{{ info.whatsapp.href }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}<span>WhatsApp us</span></a>{% endif %}
+            {% if info.phone %}<a class="btn btn-outline" href="{{ info.phone.href }}">{{ icon('telephone') }}<span>Call</span></a>{% endif %}
+        </div>
+    </div>
+</section>

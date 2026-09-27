@@ -15,6 +15,11 @@ final class PreviewUrls implements UrlStrategy
         return rtrim($this->baseUrl, '/') . '/admin/preview.php?' . http_build_query(['site' => $this->siteId, 'page' => $page['slug']]);
     }
 
+    public function item(string $segment, string $slug, int $id): string
+    {
+        return rtrim($this->baseUrl, '/') . '/admin/preview.php?' . http_build_query(['site' => $this->siteId, 'item' => $id]);
+    }
+
     public function asset(string $path): string
     {
         return rtrim($this->baseUrl, '/') . '/' . ltrim($path, '/');

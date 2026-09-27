@@ -4,7 +4,8 @@
     </div>
     <div class="contact-grid{{ c.show_form ? '' : ' contact-grid--info-only' }}">
         {% if c.show_form %}
-        <form class="card contact-form" action="#" method="post" onsubmit="return false;">
+        {# Phase 6 will post to a central endpoint (data-form-endpoint). Until then site.js sends the message on WhatsApp. #}
+        <form class="card contact-form" action="" method="post" data-form-endpoint="" data-wa-form data-wa="{{ info.whatsapp.href ?? '' }}">
             {% if c.form_title %}<h3>{{ c.form_title }}</h3>{% endif %}
             <div class="field">
                 <label for="cf-name-{{ s.id }}">Your name</label>
@@ -18,7 +19,8 @@
                 <label for="cf-message-{{ s.id }}">Message</label>
                 <textarea id="cf-message-{{ s.id }}" name="message" rows="4"></textarea>
             </div>
-            <button class="btn btn-primary" type="submit" disabled>{{ c.button_label ?: 'Send message' }}</button>
+            <button class="btn btn-primary" type="submit">{{ icon('whatsapp') }}<span>{{ c.button_label ?: 'Send message' }}</span></button>
+            {% if info.whatsapp %}<p class="form-note">Opens WhatsApp with your message ready to send.</p>{% endif %}
         </form>
         {% endif %}
 
