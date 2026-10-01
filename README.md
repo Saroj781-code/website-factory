@@ -240,6 +240,8 @@ site + page + sections + Business info + theme
 - The Renderer and the admin pages of a site call `Region::set()`, so `Money::format()` / `Money::inr()` (same thing), `PhoneRules`, `UrlRules::whatsappNumber()` and `BusinessHours::now()` follow the site without extra parameters. Pages carry `<html data-tz data-tz-offset>` for `site.js`.
 - **Menu items** have three more fields: *Name in second language* (shown under the dish name with `dir="auto"` and the right `lang`), *Calories (kcal)* and *Note* (chips). "Veg / non-veg" has a *Not specified* option (no mark). Fields may list other import headers in `import_as` (`"Arabic name"`, `"kcal"`); `Price (SAR)`-style headers map to the price.
 - **Arabic** text uses Tajawal (`assets/fonts/tajawal/`, loaded only on pages that contain Arabic).
+- **Menu section:** "Group by category" can be switched off for a short selection without category headings (e.g. "Popular dishes" = featured items, photo cards); dish names are then `h3` instead of `h4`.
+- **Images:** besides 400 / 800 / 1600, every raster image gets a WebP at its own width when that is not one of those sizes (a 1254px PNG, a 206px logo), so pages never load the original. Media → "Make large sizes" adds it to images uploaded earlier. Gallery links without alt text get an `aria-label`.
 
 ### Adding a section type
 

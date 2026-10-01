@@ -25,6 +25,8 @@ final class MediaProcessor
     /** Extra large WebP for full-width heroes and section backgrounds only (made when the original is wider than WIDE_FROM). */
     public const WIDE = 2400;
     public const WIDE_FROM = 1800;
+    /** Images at least this wide get a WebP at their own width (icons below it stay as uploaded). */
+    public const FULL_MIN = 64;
     public const FAVICON_SIZES = [32, 180, 192, 512];
 
     /** Accepted MIME types => stored extension, and the upload extensions allowed for each. */
@@ -177,6 +179,9 @@ final class MediaProcessor
             imagedestroy($small);
             $variants[] = ['w' => $w, 'h' => $h, 'path' => $vPath, 'size' => (int) filesize($this->abs($vPath))];
         }
+        if ($full = $this->fullVariant($img, $base)) {
+            $variants[] = $full;
+        }
         if ($wide = $this->wideVariant($img, $base)) {
             $variants[] = $wide;
         }
@@ -310,6 +315,26 @@ final class MediaProcessor
     }
 
     /** The wide WebP (up to 2400 px) when the image is wide enough, else null. */
+    /**
+     * WebP at the image's own width, for sizes the fixed variants do not cover: between them
+     * (a 1254px PNG: 400, 800 and this one) and below them (a 206px logo) — so pages never need
+     * the heavy original.
+     */
+    private function fullVariant(GdImage $img, string $base): ?array
+    {
+        $w = imagesx($img);
+        $h = imagesy($img);
+        if ($w < self::FULL_MIN || $w > max(self::VARIANTS) || in_array($w, self::VARIANTS, true)) {
+            return null;
+        }
+        $copy = $this->canvas($w, $h);
+        imagecopy($copy, $img, 0, 0, 0, 0, $w, $h);
+        $vPath = "{$base}-{$w}.webp";
+        imagewebp($copy, $this->abs($vPath), 80);
+        imagedestroy($copy);
+        return ['w' => $w, 'h' => $h, 'path' => $vPath, 'size' => (int) filesize($this->abs($vPath))];
+    }
+
     private function wideVariant(GdImage $img, string $base): ?array
     {
         $width = imagesx($img);
@@ -327,13 +352,14 @@ final class MediaProcessor
     }
 
     /**
-     * Add the wide variant to an image uploaded before it existed.
+     * Add the sizes an image uploaded earlier is missing: the wide variant (full-width use) and
+     * the WebP at its own width.
      * @return array|null the new variants list, or null when nothing was needed
      */
     public function addWide(array $media): ?array
     {
-        if (($media['kind'] ?? 'image') !== 'image' || (int) $media['width'] <= self::WIDE_FROM
-            || array_filter($media['variants'], fn ($v) => !empty($v['wide']))) {
+        [$needWide, $needFull] = self::missingSizes($media);
+        if (!$needWide && !$needFull) {
             return null;
         }
         $img = @imagecreatefromstring((string) @file_get_contents($this->abs($media['path'])));
@@ -341,9 +367,24 @@ final class MediaProcessor
             return null;
         }
         $ext = strtolower(pathinfo($media['path'], PATHINFO_EXTENSION));
-        $wide = $this->wideVariant($img, substr($media['path'], 0, -strlen($ext) - 1));
+        $base = substr($media['path'], 0, -strlen($ext) - 1);
+        $added = array_values(array_filter([$needFull ? $this->fullVariant($img, $base) : null, $needWide ? $this->wideVariant($img, $base) : null]));
         imagedestroy($img);
-        return $wide ? array_merge($media['variants'], [$wide]) : null;
+        return $added ? array_merge($media['variants'], $added) : null;
+    }
+
+    /** @return array{0: bool, 1: bool} [wide variant missing, own-width WebP missing] */
+    public static function missingSizes(array $media): array
+    {
+        if (($media['kind'] ?? 'image') !== 'image' || !preg_match('/\.(jpe?g|png|webp)$/i', (string) $media['path'])) {
+            return [false, false];
+        }
+        $width = (int) $media['width'];
+        return [
+            $width > self::WIDE_FROM && !array_filter($media['variants'], fn ($v) => !empty($v['wide'])),
+            $width >= self::FULL_MIN && $width <= max(self::VARIANTS) && !in_array($width, self::VARIANTS, true)
+                && !array_filter($media['variants'], fn ($v) => (int) $v['w'] === $width),
+        ];
     }
 
     private function newBase(int $siteId): string

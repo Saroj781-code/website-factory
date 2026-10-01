@@ -11,6 +11,7 @@
         { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "What's cooking today" },
         { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
         { "name": "library", "type": "items", "label": "Which dishes", "item_type": "menu" },
+        { "name": "grouped", "type": "toggle", "label": "Group by category", "default": true, "help": "Off: one list without category headings (for a short \"Popular dishes\" selection)." },
         { "name": "show_jump", "type": "toggle", "label": "Category buttons at the top", "default": true, "help": "Jump to Starters, Main course … (shown when there are 2+ categories)." },
         { "name": "show_order", "type": "toggle", "label": "Order button on each dish", "default": true },
         { "name": "note", "type": "text", "label": "Note under the menu", "max": 160, "default": "Prices include GST. Please tell us about any allergies when you order." },

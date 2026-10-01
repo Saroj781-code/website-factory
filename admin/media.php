@@ -134,9 +134,8 @@ if (is_post()) {
             json_response(['ok' => true, 'item' => MediaRepository::toJson(MediaRepository::find((int) $m['id']))]);
 
         case 'regenerate':
-            // Add the wide (2400px) variant to older images, a few per request (the page repeats until done).
-            $todo = array_values(array_filter(MediaRepository::forSite($siteId), fn ($m) => ($m['kind'] ?? 'image') === 'image'
-                && (int) $m['width'] > MediaProcessor::WIDE_FROM && !array_filter($m['variants'], fn ($v) => !empty($v['wide']))));
+            // Add missing sizes (wide 2400px, WebP at the image's own width) to older images, a few per request (the page repeats until done).
+            $todo = array_values(array_filter(MediaRepository::forSite($siteId), fn ($m) => in_array(true, MediaProcessor::missingSizes($m), true)));
             $done = 0;
             foreach (array_slice($todo, 0, 4) as $m) {
                 if ($variants = $processor->addWide($m)) {
@@ -179,7 +178,7 @@ require __DIR__ . '/partials/site_tabs.php';
                 <i class="bi bi-cloud-arrow-up"></i> Upload images
                 <input type="file" class="d-none" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.svg" data-upload-input>
             </label>
-            <button type="button" class="btn btn-outline-secondary" data-regenerate title="Create the extra 2400px size (full-width heroes and backgrounds) for images uploaded earlier"><i class="bi bi-aspect-ratio"></i> Make large sizes</button>
+            <button type="button" class="btn btn-outline-secondary" data-regenerate title="Create missing sizes for images uploaded earlier: the 2400px one (full-width heroes and backgrounds) and a WebP at the image's own width"><i class="bi bi-aspect-ratio"></i> Make large sizes</button>
             <select class="form-select w-auto" data-folder-filter aria-label="Folder"><option value="">All folders</option></select>
             <input type="search" class="form-control w-auto flex-grow-1" placeholder="Search name or alt text" data-search style="min-width: 180px">
             <div class="form-check form-switch m-0">

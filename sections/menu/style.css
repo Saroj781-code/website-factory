@@ -47,7 +47,7 @@
 .s-menu--v2 .dish-photo-empty { display: grid; place-items: center; height: 100%; font-size: 2.5rem; color: var(--primary); opacity: .5; }
 .s-menu--v2 .dish-body { display: flex; flex-direction: column; flex: 1; padding: 1.1rem 1.2rem 1.25rem; }
 .s-menu--v2 .dish-title { display: flex; align-items: center; gap: .5rem; }
-.s-menu--v2 .dish-title h4 { margin: 0; font-size: 1.1rem; }
+.s-menu--v2 .dish-title .dish-name { margin: 0; font-size: 1.1rem; }
 .s-menu--v2 .dish-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; padding-top: .9rem; }
 .s-menu--v2 .dish-foot .price { font-size: 1.15rem; }
 

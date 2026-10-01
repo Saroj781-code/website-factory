@@ -1,8 +1,10 @@
-{% set groups = c.library.categories %}
+{# Grouped by category, or (grouped off) one list without headings. #}
+{% set groups = (c.grouped ?? true) ? c.library.categories : (c.library.items ? [{name: '', slug: 'all', items: c.library.items}] : []) %}
 <div class="container">
     <div class="section-head">
         {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
     </div>
+    {% set dish_h = groups|length > 1 ? 'h4' : 'h3' %}{# no category headings: dish names follow the section's h2 #}
     {% if not groups %}{% include '@sections/_shared/empty.twig' with {message: 'No dishes yet — add them in the Content tab (Menu).'} %}{% endif %}
     {% if c.show_jump and groups|length > 1 %}
     <nav class="jump-bar jump-bar--center" aria-label="Menu categories">
@@ -18,7 +20,7 @@
                 <li class="menu-row{{ it.out_of_stock ? ' is-out' }}">
                     <div class="menu-row-top">
                         {% if (it.extra.diet ?? 'none') != 'none' %}<span class="diet-mark diet-mark--{{ it.extra.diet }}" role="img" aria-label="{{ it.extra_text.diet }}" title="{{ it.extra_text.diet }}"></span>{% endif %}
-                        <h4 class="menu-name">{% if it.url %}<a class="item-link" href="{{ it.url }}">{{ it.name }}</a>{% else %}{{ it.name }}{% endif %}</h4>
+                        <{{ dish_h }} class="menu-name">{% if it.url %}<a class="item-link" href="{{ it.url }}">{{ it.name }}</a>{% else %}{{ it.name }}{% endif %}</{{ dish_h }}>
                         <span class="menu-dots" aria-hidden="true"></span>
                         {% if it.price_label %}<span class="price">{% if it.mrp_label %}<s class="price-mrp">{{ it.mrp_label }}</s> {% endif %}{{ it.price_label }}</span>{% endif %}
                     </div>

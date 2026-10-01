@@ -1,7 +1,7 @@
 {# Gallery tiles. Links open the photo (works without JS); script.js turns them into a lightbox. #}
 {% set shown = c.limit > 0 ? c.limit : c.images|length %}
 {% for img in c.images %}
-<a class="gal-item{{ loop.index > shown ? ' is-extra' }}" href="{{ image_url(img, 1600) }}" data-lightbox="{{ s.id }}"{% if img.alt ?? '' %} data-caption="{{ img.alt }}"{% endif %}{% if loop.index > shown %} hidden{% endif %}>
+<a class="gal-item{{ loop.index > shown ? ' is-extra' }}" href="{{ image_url(img, 1600) }}" data-lightbox="{{ s.id }}"{% if img.alt ?? '' %} data-caption="{{ img.alt }}"{% endif %}{% if not (img.alt ?? '') %} aria-label="Photo {{ loop.index }}"{% endif %}{% if loop.index > shown %} hidden{% endif %}>
     {{ image(img, {class: 'gal-img', sizes: sizes}) }}
     {% if loop.index == shown and c.images|length > shown %}<span class="gal-more">+{{ c.images|length - shown }} more</span>{% endif %}
 </a>

@@ -27,7 +27,7 @@
         <div class="contact-info">
             <ul class="contact-list">
                 {% for p in info.phones %}
-                <li>{{ icon('telephone') }}<div><strong>Phone</strong><a href="{{ p.href }}">{{ p.display }}</a></div></li>
+                <li>{{ icon('telephone') }}<div><strong>{{ p.label ?: 'Phone' }}</strong><a href="{{ p.href }}">{{ p.display }}</a></div></li>
                 {% endfor %}
                 {% if info.whatsapp %}
                 <li>{{ icon('whatsapp') }}<div><strong>WhatsApp</strong><a href="{{ info.whatsapp.href }}" target="_blank" rel="noopener">{{ info.whatsapp.display }}</a></div></li>
