@@ -94,13 +94,9 @@ final class UrlRules
         return (str_starts_with($value, '+') ? '+' : '') . $digits;
     }
 
-    /** International number for wa.me — 10-digit Indian mobiles get 91 prepended. */
+    /** International number for wa.me — local mobiles get the site's country code (91, 966 …) prepended. */
     public static function whatsappNumber(string $value): string
     {
-        $digits = preg_replace('/\D+/', '', $value) ?? '';
-        if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
-            $digits = substr($digits, 1);
-        }
-        return strlen($digits) === 10 ? '91' . $digits : $digits;
+        return Region::current()->whatsappNumber($value);
     }
 }

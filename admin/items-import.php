@@ -17,6 +17,7 @@ const PREVIEW_ROWS = 500;
 
 $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(404, 'Site not found.');
 $siteId = (int) $site['id'];
+Engine\Region::set(Engine\Region::of($site)); // prices in the site's currency
 $types = ItemTypes::instance();
 $type = query('type') ?: input('type');
 $t = $types->get($type) ?? abort(404, 'Unknown item type.');

@@ -15,8 +15,14 @@ final class PhoneRules
     public const LANDLINE = 'landline';
     public const TOLL_FREE = 'tollfree';
 
-    /** mobile | landline | tollfree, or null when not a valid Indian number. */
+    /** mobile | landline | tollfree, or null when not a valid number in the current site's country. */
     public static function kind(string $value): ?string
+    {
+        return Region::current()->phoneKind($value);
+    }
+
+    /** mobile | landline | tollfree, or null when not a valid Indian number. */
+    public static function indian(string $value): ?string
     {
         $value = trim($value);
         if ($value === '' || !preg_match('/^\+?[0-9\s\-().]{6,20}$/', $value)) {

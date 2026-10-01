@@ -95,7 +95,8 @@ final class ItemTypes
 
     public function name(string $type, string $field): string
     {
-        return $this->types[$type]['names'][$field] ?? self::DEFAULT_NAMES[$field] ?? $field;
+        // "Price (₹)" → the current site's currency.
+        return str_replace('(₹)', '(' . Region::current()->currencyLabel() . ')', $this->types[$type]['names'][$field] ?? self::DEFAULT_NAMES[$field] ?? $field);
     }
 
     public function extra(string $type): array

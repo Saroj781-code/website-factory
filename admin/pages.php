@@ -7,6 +7,7 @@ require_login();
 
 $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(404, 'Site not found.');
 $siteId = (int) $site['id'];
+Engine\Region::set(Engine\Region::of($site)); // legal templates use the site's country
 $self = admin_url('pages.php', ['site' => $siteId]);
 $errors = [];
 $addForm = ['title' => '', 'slug' => '', 'in_menu' => true];

@@ -258,15 +258,19 @@ final class ItemCsv
         foreach (ItemTypes::instance()->extra($type) as $f) {
             $extraLabels[self::norm($f['name'])] = 'extra_' . $f['name'];
             $extraLabels[self::norm($f['label'])] = 'extra_' . $f['name'];
+            foreach ($f['import_as'] ?? [] as $alias) { // other headers people use: "Arabic name", "kcal"
+                $extraLabels[self::norm($alias)] = 'extra_' . $f['name'];
+            }
         }
         $map = [];
         $used = [];
         foreach ($headers as $i => $h) {
             $n = self::norm($h);
+            $bare = (string) preg_replace('/(inr|rs|sar|aed|usd)$/', '', $n); // "Price (SAR)" → "price"
             $key = isset($columns[$h]) ? $h : ''; // exact key, e.g. from our own export
             if ($key === '') {
                 foreach (self::SYNONYMS as $k => $words) {
-                    if (isset($columns[$k]) && in_array($n, $words, true)) {
+                    if (isset($columns[$k]) && (in_array($n, $words, true) || ($bare !== '' && in_array($bare, $words, true)))) {
                         $key = $k;
                         break;
                     }

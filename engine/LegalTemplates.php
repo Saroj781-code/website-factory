@@ -35,7 +35,7 @@ final class LegalTemplates
         };
         $body .= self::contact($info);
         if (trim((string) ($info['city'] ?? '')) === '' && trim((string) ($info['client_city'] ?? '')) === '') {
-            $body = str_replace('Courts at {city} have jurisdiction.', 'Courts in India have jurisdiction.', $body);
+            $body = str_replace('Courts at {city} have jurisdiction.', 'Courts in ' . Region::current()->country_name . ' have jurisdiction.', $body);
         }
         return ['title' => $title, 'slug' => $slug, 'body' => $body];
     }
@@ -58,7 +58,7 @@ final class LegalTemplates
             . '</ul>'
             . '<h3>Sharing</h3><p>We do not sell or rent your personal information. We share it only with people who help us serve you (for example, a delivery partner or payment provider), and when the law requires it.</p>'
             . '<h3>How long we keep it</h3><p>We keep your details only as long as needed for the purpose above, or as long as the law requires.</p>'
-            . '<h3>Your rights</h3><p>Under the Digital Personal Data Protection Act, 2023 you can ask us what information we hold about you, ask us to correct or delete it, and withdraw your consent. Contact us using the details below.</p>'
+            . '<h3>Your rights</h3><p>Under ' . Region::current()->privacy_law . ' you can ask us what information we hold about you, ask us to correct or delete it, and withdraw your consent. Contact us using the details below.</p>'
             . '<h3>Changes</h3><p>We may update this policy. The date at the top shows when it was last changed.</p>';
     }
 
@@ -71,13 +71,13 @@ final class LegalTemplates
             default      => 'Services, products and prices may change without notice. Photos are for illustration.',
         };
         return '<p>By using this website of {business} you agree to these terms.</p>'
-            . '<h3>Information on this website</h3><p>' . $offer . ' Prices are in Indian Rupees (₹). We try to keep everything correct, but mistakes can happen; the price and details confirmed by us at the time of your order or booking apply.</p>'
+            . '<h3>Information on this website</h3><p>' . $offer . ' Prices are in ' . Region::current()->currency_name . '. We try to keep everything correct, but mistakes can happen; the price and details confirmed by us at the time of your order or booking apply.</p>'
             . '<h3>Orders and bookings</h3><p>An order or booking is confirmed only when we confirm it by phone, WhatsApp, email or bill. We may refuse or cancel an order or booking, for example if an item is not available or details are incorrect; any amount you have paid for it will then be refunded.</p>'
             . '<h3>Payments</h3><p>Payments are accepted by the methods we tell you at the time of ordering. Online payments are handled by the payment provider; we do not store your card or bank details.</p>'
             . '<h3>Use of the website</h3><p>Do not misuse this website, try to break into it, or copy its text, photos or logo for commercial use without our written permission.</p>'
             . '<h3>Links</h3><p>Links to other websites (maps, social media, payment pages) are for your convenience. We are not responsible for their content or policies.</p>'
-            . '<h3>Liability</h3><p>To the extent the law allows, {business} is not liable for indirect losses arising from the use of this website. Nothing in these terms limits your rights as a consumer under Indian law.</p>'
-            . '<h3>Governing law</h3><p>These terms are governed by the laws of India. Courts at {city} have jurisdiction.</p>';
+            . '<h3>Liability</h3><p>To the extent the law allows, {business} is not liable for indirect losses arising from the use of this website. Nothing in these terms limits your rights as a consumer under the law.</p>'
+            . '<h3>Governing law</h3><p>These terms are governed by ' . Region::current()->law . '. Courts at {city} have jurisdiction.</p>';
     }
 
     private static function refund(string $type): string
@@ -98,7 +98,7 @@ final class LegalTemplates
         };
         return '<p>This policy explains how cancellations and refunds work at {business}.</p>'
             . $specific
-            . '<h3>How refunds are paid</h3><p>Approved refunds are paid back to the original payment method (or by UPI / bank transfer for cash payments) within 7 working days. Your bank may take a few more days to show it.</p>'
+            . '<h3>How refunds are paid</h3><p>Approved refunds are paid back to the original payment method (or ' . Region::current()->refund_method . ' for cash payments) within 7 working days. Your bank may take a few more days to show it.</p>'
             . '<h3>How to ask</h3><p>Contact us with your name, the date of your order or visit, and the reason. We reply within 2 working days.</p>';
     }
 

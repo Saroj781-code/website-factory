@@ -87,12 +87,14 @@
     window.addEventListener('scroll', onScroll, {passive: true});
     requestAnimationFrame(onScroll); // not synchronously: reading the scroll position here would force an early layout
 
-    // Dates are judged in India time (Asia/Kolkata), not the visitor's timezone.
+    // Dates and opening hours are judged in the business's time zone (<html data-tz>), not the visitor's.
+    var TZ = document.documentElement.getAttribute('data-tz') || 'Asia/Kolkata';
+    var TZ_OFFSET = parseInt(document.documentElement.getAttribute('data-tz-offset') || '330', 10);
     function indiaToday() {
         try {
-            return new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+            return new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
         } catch (e) {
-            var t = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000);
+            var t = new Date(Date.now() + (TZ_OFFSET + new Date().getTimezoneOffset()) * 60000);
             return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
         }
     }
@@ -131,11 +133,11 @@
         var now = (function () {
             try {
                 var p = {};
-                new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Kolkata', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})
+                new Intl.DateTimeFormat('en-GB', {timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})
                     .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
                 return {day: KEYS.indexOf(p.weekday.toLowerCase().slice(0, 3)), time: p.hour + ':' + p.minute};
             } catch (e) {
-                var t = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000);
+                var t = new Date(Date.now() + (TZ_OFFSET + new Date().getTimezoneOffset()) * 60000);
                 return {day: (t.getDay() + 6) % 7, time: ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2)};
             }
         })();

@@ -58,6 +58,7 @@ if (is_post()) {
             }
         }
         $errors = Validator::validate($data, $rules, ['client_id' => 'Client', 'name' => 'Business name']);
+        $region = array_key_exists(input('region'), Engine\Region::options()) ? input('region') : Engine\Region::DEFAULT;
 
         // New sites need an active client; an existing site may keep its (now archived) client.
         if (!isset($errors['client_id'])) {
@@ -81,6 +82,13 @@ if (is_post()) {
                 ['id' => $id, 'slug' => $savedSlug] = SiteRepository::create($data);
                 SiteRepository::saveTheme($id, ['preset' => $designPreset]);
                 flash('success', 'Site created as Draft, with default pages for its website type.');
+            }
+            // Country: currency, phone rules, timezone (Engine\Region).
+            $saved = SiteRepository::find($id);
+            $settings = SiteRepository::settings($saved);
+            if (($settings['region'] ?? Engine\Region::DEFAULT) !== $region) {
+                $settings['region'] = $region;
+                SiteRepository::saveSettings($id, $settings);
             }
             if ($savedSlug !== $requestedSlug) {
                 flash('info', "Slug \"{$requestedSlug}\" was already taken, so \"{$savedSlug}\" was used.");
@@ -306,6 +314,13 @@ require __DIR__ . '/partials/header.php';
                         <?= select_options(Options::PACKAGES, $site['package']) ?>
                     </select>
                     <?= field_error($errors, 'package') ?>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="region">Region</label>
+                    <select class="form-select" id="region" name="region">
+                        <?= select_options(Engine\Region::options(), is_post() ? input('region') : Engine\Region::of($site)->code) ?>
+                    </select>
+                    <div class="form-text">Currency, phone numbers, postal code and time zone of the business.</div>
                 </div>
                 <?php if ($site['id']): ?>
                     <div class="col-md-6">

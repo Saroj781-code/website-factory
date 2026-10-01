@@ -24,6 +24,7 @@ const SOCIAL_NETWORKS = [
 
 $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(404, 'Site not found.');
 $siteId = (int) $site['id'];
+Engine\Region::set($region = Engine\Region::of($site)); // phone rules, postal code, currency of this site
 $self = admin_url('site-info.php', ['site' => $siteId]);
 $form = (new SchemaForm(rtrim(BASE_URL, '/')))->withMediaThumbs(MediaRepository::thumbMap($siteId));
 
@@ -43,13 +44,13 @@ $groups = [
              ['name' => 'number', 'type' => 'text', 'label' => 'Number', 'required' => true, 'max' => 20, 'placeholder' => '98765 43210'],
          ],
          'help' => 'The first number is used for {phone} and Call buttons.'],
-        ['name' => 'whatsapp', 'type' => 'text', 'label' => 'WhatsApp number', 'max' => 20, 'placeholder' => '98765 43210'],
+        ['name' => 'whatsapp', 'type' => 'text', 'label' => 'WhatsApp number', 'max' => 20, 'placeholder' => $region->phone_example],
         ['name' => 'email', 'type' => 'text', 'label' => 'Email', 'max' => 190],
     ],
     'Location' => [
         ['name' => 'address', 'type' => 'textarea', 'label' => 'Address', 'max' => 500, 'rows' => 2],
         ['name' => 'city', 'type' => 'text', 'label' => 'City', 'max' => 100, 'help' => 'Used for {city}. Empty = the client\'s city.'],
-        ['name' => 'pincode', 'type' => 'text', 'label' => 'PIN code', 'max' => 6, 'placeholder' => '753001'],
+        ['name' => 'pincode', 'type' => 'text', 'label' => $region->postal_label, 'max' => 6, 'placeholder' => $region->postal_example],
         ['name' => 'map_url', 'type' => 'textarea', 'label' => 'Google Maps embed URL', 'rows' => 2, 'help' => 'Google Maps → Share → Embed a map → copy (the whole <iframe> code works too). Latitude/longitude are filled from it when empty.'],
         ['name' => 'lat', 'type' => 'text', 'label' => 'Latitude', 'max' => 20, 'placeholder' => '20.4625'],
         ['name' => 'lng', 'type' => 'text', 'label' => 'Longitude', 'max' => 20, 'placeholder' => '85.8830'],
@@ -137,16 +138,18 @@ if (is_post()) {
     csrf_verify();
     [$values, $errors] = $form->clean($allFields, $_POST['info'] ?? []);
 
-    // Indian phone numbers.
+    // Phone numbers of the site's country.
     foreach ($values['phones'] as $i => $p) {
         if ($p['number'] !== '' && !PhoneRules::isValid($p['number'])) {
-            $errors["phones.{$i}.number"] = 'Enter an Indian mobile (98765 43210), landline with STD code (0671-2000000) or 1800 number.';
+            $errors["phones.{$i}.number"] = $region->code === 'IN'
+                ? 'Enter an Indian mobile (98765 43210), landline with STD code (0671-2000000) or 1800 number.'
+                : "Enter a valid {$region->label} number, e.g. {$region->phone_example}.";
         }
     }
     if ($values['whatsapp'] !== '') {
         $kind = PhoneRules::kind($values['whatsapp']);
         if ($kind === null) {
-            $errors['whatsapp'] = 'Enter a valid Indian number.';
+            $errors['whatsapp'] = "Enter a valid {$region->label} number, e.g. {$region->phone_example}.";
         } elseif ($kind !== PhoneRules::MOBILE) {
             $warnings[] = 'The WhatsApp number looks like a landline — that only works if it is registered on WhatsApp Business.';
         }
@@ -154,8 +157,8 @@ if (is_post()) {
     if ($values['email'] !== '' && !filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
         $errors['email'] = 'Enter a valid email address.';
     }
-    if ($values['pincode'] !== '' && !preg_match('/^[1-9]\d{5}$/', $values['pincode'])) {
-        $errors['pincode'] = 'PIN code is 6 digits.';
+    if ($values['pincode'] !== '' && !$region->postalValid($values['pincode'])) {
+        $errors['pincode'] = $region->postal_hint;
     }
     if ($values['map_url'] !== '') {
         $embed = UrlRules::mapEmbed($values['map_url']);
@@ -188,7 +191,7 @@ if (is_post()) {
     }
     foreach ($values['branches'] as $i => $b) {
         if ($b['phone'] !== '' && !PhoneRules::isValid($b['phone'])) {
-            $errors["branches.{$i}.phone"] = 'Enter a valid Indian phone number.';
+            $errors["branches.{$i}.phone"] = "Enter a valid {$region->label} phone number.";
         }
         if ($b['map_url'] !== '') {
             $embed = UrlRules::mapEmbed($b['map_url']);

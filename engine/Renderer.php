@@ -166,7 +166,9 @@ final class Renderer
         $facts = [];
         foreach ($types->extra((string) $item['type']) as $f) {
             $text = trim((string) ($view['extra_text'][$f['name']] ?? ''));
-            if ($text !== '' && !in_array($f['name'], ['icon', 'highlighted'], true)) {
+            // Shown elsewhere on the page (second-language name) or saying nothing ("Not specified").
+            $skip = in_array($f['name'], ['icon', 'highlighted', 'name_alt'], true) || ($f['name'] === 'diet' && ($view['extra']['diet'] ?? '') === 'none');
+            if ($text !== '' && !$skip) {
                 $facts[] = ['label' => $f['label'], 'text' => $text];
             }
         }
@@ -241,6 +243,7 @@ final class Renderer
     private function context(array $site, array $info, ?array $customPreset, array $media, array $items, array $itemCategories): array
     {
         $this->media = $media;
+        Region::set($region = Region::of($site)); // currency, phone rules, timezone of this site
         $placeholders = $this->placeholders($site, $info);
         $infoView = $this->prepareInfo($site, $info, $placeholders);
         $detail = $this->detailTypes($site);
@@ -256,6 +259,7 @@ final class Renderer
             'seo'      => Seo::settings($this->decode($site['settings_json'] ?? null)),
             'siteUrl'  => Seo::siteUrl($site),
             'demo'     => ($site['status'] ?? '') === 'demo',
+            'region'   => $region,
         ];
     }
 
@@ -472,7 +476,8 @@ final class Renderer
         $assets = $this->themeAssets(
             $resolved,
             // Indian scripts on the page (fonts are added only for those): page text + Content-tab item names.
-            FontLibrary::detectScripts($pageText . ' ' . implode(' ', array_column($ctx['items'], 'name'))),
+            FontLibrary::detectScripts($pageText . ' ' . implode(' ', array_column($ctx['items'], 'name'))
+                . ' ' . implode(' ', array_map(fn ($i) => (string) ($i['extra']['name_alt'] ?? ''), $ctx['items']))),
             $chrome['e']['dark_toggle']
         );
 
@@ -492,6 +497,7 @@ final class Renderer
             'home_url'  => $this->urls->page(['slug' => 'home']),
             'legal_links' => $this->legalLinks($pages),
             'demo'      => $ctx['demo'],
+            'region'    => ['og_locale' => $ctx['region']->og_locale, 'timezone' => $ctx['region']->timezone, 'utc_offset' => $ctx['region']->utc_offset],
             'info'      => $infoView,
             'sections'  => $views,
             'theme_css'    => new Markup($assets['theme_css'], 'UTF-8'),

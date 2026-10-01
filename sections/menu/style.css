@@ -50,3 +50,9 @@
 .s-menu--v2 .dish-title h4 { margin: 0; font-size: 1.1rem; }
 .s-menu--v2 .dish-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; padding-top: .9rem; }
 .s-menu--v2 .dish-foot .price { font-size: 1.15rem; }
+
+/* Second-language dish name (Arabic, Hindi …), calories and note */
+.s-menu .menu-alt { margin: .15rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.5; text-align: left; }
+.s-menu--v1 .menu-alt { padding-left: 1.55rem; }
+.s-menu .chip-kcal { color: var(--muted); }
+.s-menu .chip-note { background: var(--tint-accent, var(--surface-2)); color: var(--heading); }

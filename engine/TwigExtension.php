@@ -16,6 +16,8 @@ final class TwigExtension extends AbstractExtension
         return [
             // {{ 100000|inr }} → ₹1,00,000
             new TwigFilter('inr', [Money::class, 'inr']),
+            // {{ 5|money }} → the site's currency: ₹5 / SAR 5
+            new TwigFilter('money', [Money::class, 'format']),
         ];
     }
 

@@ -7,8 +7,11 @@
     "names": { "name": "Dish name", "short": "Short description" },
     "cta_default": { "type": "whatsapp", "label": "Order on WhatsApp" },
     "extra": [
-        { "name": "diet", "type": "select", "label": "Veg / non-veg", "default": "veg", "options": { "veg": "Veg", "non_veg": "Non-veg", "egg": "Egg" } },
+        { "name": "name_alt", "type": "text", "label": "Name in second language", "max": 200, "placeholder": "Arabic / Hindi / Odia name", "import_as": ["Arabic name", "Hindi name", "Odia name", "Local name", "Second name"] },
+        { "name": "diet", "type": "select", "label": "Veg / non-veg", "default": "veg", "options": { "veg": "Veg", "non_veg": "Non-veg", "egg": "Egg", "none": "Not specified" } },
         { "name": "spicy", "type": "select", "label": "Spicy level", "default": "none", "options": { "none": "Not spicy", "mild": "Mild", "medium": "Medium", "hot": "Hot" } },
-        { "name": "serves", "type": "text", "label": "Serves / portion", "max": 30, "placeholder": "Serves 2 / Half plate" }
+        { "name": "serves", "type": "text", "label": "Serves / portion", "max": 30, "placeholder": "Serves 2 / Half plate" },
+        { "name": "calories", "type": "text", "label": "Calories (kcal)", "max": 10, "placeholder": "150", "import_as": ["Calories", "kcal", "Cal"] },
+        { "name": "note", "type": "text", "label": "Note", "max": 120, "placeholder": "Fridays only / Contains nuts", "import_as": ["Notes", "Remark", "Remarks"] }
     ]
 }

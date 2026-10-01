@@ -34,9 +34,10 @@
             <div class="detail-info">
                 {% if d.category %}<span class="eyebrow">{{ d.category }}</span>{% endif %}
                 <h1 class="detail-title">
-                    {% if type.key == 'menu' and (d.extra.diet ?? false) %}<span class="diet-mark diet-mark--{{ d.extra.diet }}" role="img" aria-label="{{ d.extra_text.diet }}"></span>{% endif %}
+                    {% if type.key == 'menu' and (d.extra.diet ?? 'none') != 'none' %}<span class="diet-mark diet-mark--{{ d.extra.diet }}" role="img" aria-label="{{ d.extra_text.diet }}"></span>{% endif %}
                     {{ d.name }}
                 </h1>
+                {% if d.extra_text.name_alt ?? '' %}<p class="detail-alt" dir="auto"{% if d.alt_lang %} lang="{{ d.alt_lang }}"{% endif %}>{{ d.extra_text.name_alt }}</p>{% endif %}
                 {% if type.key == 'team' and (d.extra_text.role ?? '') %}<p class="detail-role">{{ d.extra_text.role }}</p>{% endif %}
                 {% if d.price_label %}
                 <p class="detail-price">

@@ -1,11 +1,15 @@
-{# Chips under a dish: popular, spicy, serves, sold out, order link. Expects `it`, `c`. #}
+{# Chips under a dish: popular, spicy, serves, calories, note, sold out, order link. Expects `it`, `c`. #}
 {% set spicy = it.extra.spicy ?? 'none' %}
 {% set serves = it.extra_text.serves ?? '' %}
-{% if it.featured or spicy != 'none' or serves or it.out_of_stock or (c.show_order and it.cta.enabled) %}
+{% set kcal = it.extra_text.calories ?? '' %}
+{% set note = it.extra_text.note ?? '' %}
+{% if it.featured or spicy != 'none' or serves or kcal or note or it.out_of_stock or (c.show_order and it.cta.enabled) %}
 <div class="dish-meta">
     {% if it.featured %}<span class="chip chip-primary">{{ icon('star-fill') }} Popular</span>{% endif %}
     {% if spicy != 'none' %}<span class="chip chip-spicy">{{ icon('fire') }} {{ it.extra_text.spicy }}</span>{% endif %}
     {% if serves %}<span class="chip">{{ serves }}</span>{% endif %}
+    {% if kcal %}<span class="chip chip-kcal">{{ kcal }} kcal</span>{% endif %}
+    {% if note %}<span class="chip chip-note">{{ note }}</span>{% endif %}
     {% if it.out_of_stock %}<span class="chip">Sold out today</span>{% endif %}
     {% if c.show_order and it.cta.enabled %}<a class="dish-order" {{ cta_attrs(it.cta) }} aria-label="{{ it.cta.label }}: {{ it.name }}">{{ icon(it.cta.icon) }}<span>{{ it.cta.type == 'whatsapp' ? 'Order' : it.cta.label }}</span></a>{% endif %}
 </div>

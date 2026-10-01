@@ -10,7 +10,7 @@ namespace Engine;
  */
 final class FontLibrary
 {
-    public const SCRIPT_FONTS = ['devanagari', 'oriya'];
+    public const SCRIPT_FONTS = ['devanagari', 'oriya', 'arabic'];
 
     /**
      * Characters left out of a subset's unicode-range. The rupee sign is in the Devanagari and
@@ -78,7 +78,7 @@ final class FontLibrary
         $generic = $category === 'serif'
             ? "Georgia, 'Times New Roman', serif"
             : "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
-        $names = [$this->name($id, $customFonts), $this->name($devanagari), $this->name('noto-sans-oriya')];
+        $names = [$this->name($id, $customFonts), $this->name($devanagari), $this->name('noto-sans-oriya'), $this->name('tajawal')];
         return implode(', ', array_map(fn ($n) => "'" . str_replace("'", '', $n) . "'", array_unique($names))) . ', ' . $generic;
     }
 
@@ -96,6 +96,9 @@ final class FontLibrary
         }
         if (in_array('oriya', $scripts, true)) {
             $uses['noto-sans-oriya'] = $weights;
+        }
+        if (in_array('arabic', $scripts, true)) {
+            $uses['tajawal'] = $weights;
         }
 
         $css = '';
@@ -176,7 +179,7 @@ final class FontLibrary
         return $range;
     }
 
-    /** Which Indian scripts appear in $text. @return string[] */
+    /** Which non-Latin scripts (Hindi, Odia, Arabic) appear in $text. @return string[] */
     public static function detectScripts(string $text): array
     {
         $found = [];
@@ -185,6 +188,9 @@ final class FontLibrary
         }
         if (preg_match('/[\x{0B00}-\x{0B7F}]/u', $text)) {
             $found[] = 'oriya';
+        }
+        if (preg_match('/[\x{0600}-\x{06FF}]/u', $text)) {
+            $found[] = 'arabic';
         }
         return $found;
     }

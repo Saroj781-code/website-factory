@@ -1,0 +1,2 @@
+{# The dish name in the second language (Arabic, Hindi …): its own direction and language. Expects `it`. #}
+{% if it.extra_text.name_alt ?? '' %}<p class="menu-alt" dir="auto"{% if it.alt_lang %} lang="{{ it.alt_lang }}"{% endif %}>{{ it.extra_text.name_alt }}</p>{% endif %}

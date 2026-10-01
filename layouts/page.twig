@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"{% if e.dark_toggle %} data-scheme-key="wf-scheme-{{ site.slug }}"{% endif %}>
+<html lang="en" data-tz="{{ region.timezone }}" data-tz-offset="{{ region.utc_offset }}"{% if e.dark_toggle %} data-scheme-key="wf-scheme-{{ site.slug }}"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,7 +27,7 @@
     {% endif %}
     {%- endif %}
     {%- if seo.og %}<meta property="og:site_name" content="{{ seo.og.site_name }}">
-    <meta property="og:locale" content="en_IN">
+    <meta property="og:locale" content="{{ region.og_locale }}">
     <meta name="twitter:card" content="{{ seo.og.image ? 'summary_large_image' : 'summary' }}">
     {% endif %}
     {{- seo.jsonld }}

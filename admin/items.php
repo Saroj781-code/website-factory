@@ -13,6 +13,7 @@ use Engine\SchemaForm;
 
 $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(404, 'Site not found.');
 $siteId = (int) $site['id'];
+Engine\Region::set(Engine\Region::of($site)); // prices in the site's currency
 $types = ItemTypes::instance();
 if (!$types->all()) {
     abort(500, 'No item types found in blueprints/item-types.');
@@ -322,9 +323,9 @@ $statusBadge = function (string $status): string {
                 <input type="number" step="any" name="percent" class="form-control form-control-sm" style="width: 90px" placeholder="10" aria-label="Percent">
                 <span class="small">%</span>
                 <select name="round" class="form-select form-select-sm w-auto" aria-label="Rounding">
-                    <option value="1">round to ₹1</option>
-                    <option value="5">round to ₹5</option>
-                    <option value="10">round to ₹10</option>
+                    <option value="1">round to <?= e(Engine\Region::current()->currencyLabel()) ?> 1</option>
+                    <option value="5">round to <?= e(Engine\Region::current()->currencyLabel()) ?> 5</option>
+                    <option value="10">round to <?= e(Engine\Region::current()->currencyLabel()) ?> 10</option>
                     <option value="0">no rounding (paise)</option>
                 </select>
                 <span class="small text-secondary">use -5 to reduce</span>

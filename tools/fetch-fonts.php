@@ -40,6 +40,7 @@ $families = [
     'mukta'                => ['Mukta', 'sans', ['devanagari']],
     'noto-sans-devanagari' => ['Noto Sans Devanagari', 'sans', ['devanagari']],
     'noto-sans-oriya'      => ['Noto Sans Oriya', 'sans', ['oriya']],
+    'tajawal'              => ['Tajawal', 'sans', ['arabic']],
 ];
 
 // Curated heading + body pairs shown in the Design tab.
@@ -62,6 +63,7 @@ $ranges = [
     'latin-ext'  => 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF',
     'devanagari' => 'U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09',
     'oriya'      => 'U+0951-0952, U+0964-0965, U+0B01-0B77, U+200C-200D, U+20B9, U+25CC',
+    'arabic'     => 'U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC',
 ];
 
 $root = dirname(__DIR__) . '/assets/fonts';

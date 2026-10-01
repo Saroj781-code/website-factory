@@ -234,6 +234,13 @@ site + page + sections + Business info + theme
 - **Publish checklist** (`PublishChecklist`, Publish tab): builds a throw-away copy into `exports/{slug}/_check/` and checks contact details, address, hours, logo, favicon, domain, descriptions and title lengths, share image, legal pages, stock photos, demo mode, plus everything `ExportChecker` finds. Score = 100 − 20 per error − 5 per warning; every item has a **Fix** link. With errors, "Export now" asks first; such an export is stored with status `errors` and **cannot be marked LIVE** (button disabled, refused by the server too).
 - **Demo mode** (site status "Demo"): "Demo website" badge, `noindex, nofollow` on every page, no tracking, `robots.txt` with `Disallow: /` and no sitemap, and "Sample images — for demonstration only." in the footer when stock photos are shown. Stock photos are recognised by `Engine\StockPhotos`: library images whose `media.hash` is the sha1 of a file in `stock/`.
 
+### Regions and second-language names
+
+- **Region** (Details tab, `sites.settings_json → region`, default India): `Engine\Region` holds what differs per country — currency and price format (`₹1,00,000` / `SAR 5`, `SAR 1.50`), phone rules and the WhatsApp country code, time zone (offer dates, open-now), postal code format, country / currency in structured data, `og:locale`, the WhatsApp order text, and the wording of the legal templates. India and Saudi Arabia exist; add a country in `Region::REGIONS`.
+- The Renderer and the admin pages of a site call `Region::set()`, so `Money::format()` / `Money::inr()` (same thing), `PhoneRules`, `UrlRules::whatsappNumber()` and `BusinessHours::now()` follow the site without extra parameters. Pages carry `<html data-tz data-tz-offset>` for `site.js`.
+- **Menu items** have three more fields: *Name in second language* (shown under the dish name with `dir="auto"` and the right `lang`), *Calories (kcal)* and *Note* (chips). "Veg / non-veg" has a *Not specified* option (no mark). Fields may list other import headers in `import_as` (`"Arabic name"`, `"kcal"`); `Price (SAR)`-style headers map to the price.
+- **Arabic** text uses Tajawal (`assets/fonts/tajawal/`, loaded only on pages that contain Arabic).
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

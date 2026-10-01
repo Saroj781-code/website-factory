@@ -66,7 +66,7 @@ final class JsonLd
             $node['department'][] = array_filter([
                 '@type'     => $type,
                 'name'      => $b['name'],
-                'address'   => $b['address'] !== '' ? ['@type' => 'PostalAddress', 'streetAddress' => $b['address'], 'addressCountry' => 'IN'] : null,
+                'address'   => $b['address'] !== '' ? ['@type' => 'PostalAddress', 'streetAddress' => $b['address'], 'addressCountry' => Region::current()->country] : null,
                 'telephone' => self::phone($b['phone']['display'] ?? ''),
             ]);
         }
@@ -98,7 +98,7 @@ final class JsonLd
         $offer = array_filter([
             '@type'         => 'Offer',
             'price'         => number_format((float) $view['price'], 2, '.', ''),
-            'priceCurrency' => 'INR',
+            'priceCurrency' => Region::current()->currency,
             'availability'  => 'https://schema.org/' . ($view['out_of_stock'] ? 'OutOfStock' : 'InStock'),
             'url'           => $url,
         ]);
@@ -141,7 +141,7 @@ final class JsonLd
             'streetAddress'   => $street,
             'addressLocality' => $city,
             'postalCode'      => $pincode,
-            'addressCountry'  => 'IN',
+            'addressCountry'  => Region::current()->country,
         ]);
     }
 
@@ -169,10 +169,6 @@ final class JsonLd
     /** "+91 98765 43210" style; the displayed number when it cannot be read. */
     private static function phone(string $display): string
     {
-        $digits = UrlRules::phoneDigits($display);
-        if (preg_match('/^(?:\+?91|0)?([6-9]\d{9})$/', ltrim($digits, '+'), $m)) {
-            return '+91-' . $m[1];
-        }
-        return trim($display);
+        return trim($display) === '' ? '' : Region::current()->internationalPhone($display);
     }
 }

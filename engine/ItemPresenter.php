@@ -149,6 +149,7 @@ final class ItemPresenter
             'type'             => $type,
             'name'             => $name,
             'slug'             => (string) $i['slug'],
+            'alt_lang'         => self::lang((string) ($extraText['name_alt'] ?? '')), // of the second-language name
             'url'              => $this->itemUrl ? ($this->itemUrl)($i) : null, // detail page, when switched on
             'short'            => $this->ph->text((string) ($i['short_description'] ?? '')),
             'long'             => new Markup($this->ph->html((string) ($i['description'] ?? '')), 'UTF-8'), // sanitized on save
@@ -171,6 +172,17 @@ final class ItemPresenter
         ];
     }
 
+    /** Language code of a text by its script, for the lang attribute ('' for Latin). */
+    private static function lang(string $text): string
+    {
+        return match (FontLibrary::detectScripts($text)[0] ?? '') {
+            'arabic'     => 'ar',
+            'devanagari' => 'hi',
+            'oriya'      => 'or',
+            default      => '',
+        };
+    }
+
     private function cta(array $cta, string $name, ?float $price, bool $outOfStock): array
     {
         $type = (string) ($cta['type'] ?? 'none');
@@ -181,13 +193,13 @@ final class ItemPresenter
         $wa = $this->info['whatsapp']['href'] ?? '';
         switch ($type) {
             case 'whatsapp':
-                $text = "Hi, mujhe *{$name}* order karna hai" . ($price !== null ? ' (' . Money::inr($price) . ')' : '') . '.';
+                $text = Region::current()->orderText($name, $price !== null ? Money::format($price) : '');
                 $href = $wa !== '' ? $wa . '?text=' . rawurlencode($text) : '';
                 $external = true;
                 $label = $label !== '' ? $label : 'Order on WhatsApp';
                 break;
             case 'enquire':
-                $text = "Hi, mujhe *{$name}* ke baare mein jaankari chahiye.";
+                $text = Region::current()->enquireText($name);
                 $href = $wa !== '' ? $wa . '?text=' . rawurlencode($text) : '';
                 $external = true;
                 $label = $label !== '' ? $label : 'Enquire';

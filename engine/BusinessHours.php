@@ -76,7 +76,7 @@ final class BusinessHours
 
     public static function now(): DateTimeImmutable
     {
-        return new DateTimeImmutable('now', new DateTimeZone(self::TIMEZONE));
+        return Region::current()->now(); // the site's country (Asia/Kolkata by default)
     }
 
     /**
