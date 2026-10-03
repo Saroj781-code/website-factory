@@ -1,0 +1,9 @@
+{#
+  Small photo of a dish (v1 rows). Its own photo opens larger (lightbox); a category photo standing
+  in for a dish without one does not. Expects `it`, `thumb`, `s`.
+#}
+{% if it.thumb_own %}
+<a class="menu-thumb" href="{{ image_url(thumb, 800) }}" data-lightbox="{{ s.id }}" data-caption="{{ it.name }}" aria-label="Photo: {{ it.name }}">{{ image(thumb, {alt: '', class: 'menu-thumb-img', sizes: '64px', max: 400}) }}</a>
+{% else %}
+<span class="menu-thumb" aria-hidden="true">{{ image(thumb, {alt: '', class: 'menu-thumb-img', sizes: '64px', max: 400}) }}</span>
+{% endif %}

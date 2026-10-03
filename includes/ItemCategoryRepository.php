@@ -82,6 +82,12 @@ final class ItemCategoryRepository
         DB::update('item_categories', ['name' => self::cleanName($name)], ['id' => $id]);
     }
 
+    /** Category photo ("media:12", or null): shown beside items without their own photo. Needs migration 008. */
+    public static function setImage(int $id, ?string $image): void
+    {
+        DB::update('item_categories', ['image' => $image !== null && $image !== '' ? $image : null], ['id' => $id]);
+    }
+
     /** Items of the category become uncategorized (FK ON DELETE SET NULL). */
     public static function delete(int $id): void
     {

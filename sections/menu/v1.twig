@@ -14,7 +14,9 @@
             {% if groups|length > 1 %}<h3 class="menu-group-title"><span>{{ g.name ?: 'More dishes' }}</span></h3>{% endif %}
             <ul class="menu-list">
                 {% for it in g.items %}
-                <li class="menu-row{{ it.out_of_stock ? ' is-out' }}">
+                {% set thumb = (c.show_photos ?? false) ? it.thumb : '' %}
+                <li class="menu-row{{ it.out_of_stock ? ' is-out' }}{{ thumb ? ' has-thumb' }}">
+                    {% if thumb %}{% include '@sections/menu/_thumb.twig' %}{% endif %}
                     <div class="menu-row-top">
                         {% if (it.extra.diet ?? 'none') != 'none' %}<span class="diet-mark diet-mark--{{ it.extra.diet }}" role="img" aria-label="{{ it.extra_text.diet }}" title="{{ it.extra_text.diet }}"></span>{% endif %}
                         <{{ dish_h }} class="menu-name">{% if it.url %}<a class="item-link" href="{{ it.url }}">{{ it.name }}</a>{% else %}{{ it.name }}{% endif %}</{{ dish_h }}>

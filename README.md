@@ -241,7 +241,9 @@ site + page + sections + Business info + theme
 - **Menu items** have three more fields: *Name in second language* (shown under the dish name with `dir="auto"` and the right `lang`), *Calories (kcal)* and *Note* (chips). "Veg / non-veg" has a *Not specified* option (no mark). Fields may list other import headers in `import_as` (`"Arabic name"`, `"kcal"`); `Price (SAR)`-style headers map to the price.
 - **Arabic** text uses Tajawal (`assets/fonts/tajawal/`, loaded only on pages that contain Arabic).
 - **Menu section:** "Group by category" can be switched off for a short selection without category headings (e.g. "Popular dishes" = featured items, photo cards); dish names are then `h3` instead of `h4`.
-- **Images:** besides 400 / 800 / 1600, every raster image gets a WebP at its own width when that is not one of those sizes (a 1254px PNG, a 206px logo), so pages never load the original. Media → "Make large sizes" adds it to images uploaded earlier. Gallery links without alt text get an `aria-label`.
+- **Menu category tabs:** "Show one category at a time" turns the category buttons into tabs (`sections/menu/script.js`): every category stays in the HTML, the others are `hidden` (shown without JavaScript). The first photo of a page (first eager image with size variants) is preloaded from `<head>`.
+- **Item photos in menus:** "Show item photos" puts a 60px thumbnail beside each dish in the classic menu — the item's own photo (tap to enlarge, gallery lightbox), else its **category photo** (`item_categories.image`, migration 008; set in Content → Categories → photo button; no zoom), else nothing. Photo cards (v2) use the category photo the same way. Hidden categories' thumbnails are lazy and load only when their tab opens.
+- **Images:** variants are 200 (thumbnails) / 400 / 600 / 800 / 1600. Besides those, every raster image gets a WebP at its own width when that is not one of those sizes (a 1254px PNG, a 206px logo), so pages never load the original. Media → "Make large sizes" adds it to images uploaded earlier. Gallery links without alt text get an `aria-label`.
 
 ### Adding a section type
 

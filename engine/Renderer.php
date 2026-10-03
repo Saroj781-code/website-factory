@@ -457,6 +457,12 @@ final class Renderer
             $sectionsJs .= $js !== '' ? "\n/* section: {$type} */\n" . $js : '';
             $css .= "\n/* section: {$type} */\n" . $this->registry->css($type);
         }
+        // Menu item photos open in the gallery lightbox: bring it along when the page has no gallery.
+        $menuPhotos = array_filter($views, fn ($v) => !$v['missing'] && $v['type'] === 'menu' && !empty($v['c']['show_photos']));
+        if ($menuPhotos && !isset($usedTypes['gallery'])) {
+            $sectionsJs .= "\n/* lightbox */\n" . $this->registry->js('gallery');
+            $css .= "\n" . CssPrune::byVariants($this->registry->css('gallery'), ['s-gallery' => ['none']]);
+        }
 
         $layouts = $this->layouts ?? LayoutRegistry::instance();
         $css .= "\n/* header, footer, site elements */\n" . $layouts->css();

@@ -59,3 +59,11 @@
 
 /* Category tabs (one category at a time): buttons wrap on wide screens, scroll sideways on phones */
 @media (min-width: 768px) { .s-menu .menu-tabs { flex-wrap: wrap; overflow: visible; } }
+
+/* Item photos ("Show item photos"): a small thumbnail on the left of each row */
+.s-menu--v1 .menu-row.has-thumb { position: relative; padding-left: 76px; min-height: 64px; }
+.s-menu--v1 .menu-thumb { position: absolute; left: 0; top: .15rem; width: 60px; height: 60px; border-radius: calc(var(--radius-image) * .5); overflow: hidden; background: var(--surface-2); }
+.s-menu--v1 a.menu-thumb { cursor: zoom-in; }
+.s-menu--v1 .menu-thumb-img { width: 100%; height: 100%; object-fit: cover; }
+.s-menu--v1 .menu-row.has-thumb .menu-alt, .s-menu--v1 .menu-row.has-thumb .menu-desc, .s-menu--v1 .menu-row.has-thumb .dish-meta { padding-left: 0; }
+.s-menu--v1 .menu-row.has-thumb .diet-mark { margin-right: .1rem; }

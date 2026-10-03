@@ -14,6 +14,7 @@
         { "name": "grouped", "type": "toggle", "label": "Group by category", "default": true, "help": "Off: one list without category headings (for a short \"Popular dishes\" selection)." },
         { "name": "show_jump", "type": "toggle", "label": "Category buttons at the top", "default": true, "help": "Jump to Starters, Main course … (shown when there are 2+ categories)." },
         { "name": "one_open", "type": "toggle", "label": "Show one category at a time", "default": false, "help": "For long menus: the category buttons switch between categories, starting with the first. Every dish stays in the page for search engines." },
+        { "name": "show_photos", "type": "toggle", "label": "Show item photos", "default": false, "help": "A small photo beside each dish: its own photo, else its category’s photo (Content → Categories). Dishes without either show no photo." },
         { "name": "show_order", "type": "toggle", "label": "Order button on each dish", "default": true },
         { "name": "note", "type": "text", "label": "Note under the menu", "max": 160, "default": "Prices include GST. Please tell us about any allergies when you order." },
         { "name": "cta", "type": "cta", "label": "Button", "default": { "label": "Order on WhatsApp", "type": "whatsapp", "value": "" } }

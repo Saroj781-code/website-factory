@@ -9,7 +9,7 @@ use Engine\SchemaForm;
 
 // Content tab: items of one site (services, products, menu …), one item type at a time.
 // GET:  list | action=new | action=edit&id= | action=export (CSV)
-// POST: save | duplicate | delete | bulk | reorder (JSON) | cat_add | cat_rename | cat_delete | cat_reorder (JSON)
+// POST: save | duplicate | delete | bulk | reorder (JSON) | cat_add | cat_rename | cat_image | cat_delete | cat_reorder (JSON)
 
 $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(404, 'Site not found.');
 $siteId = (int) $site['id'];
@@ -201,6 +201,17 @@ if (is_post()) {
             } else {
                 ItemCategoryRepository::create($siteId, $type, $name);
                 flash('success', "Category “{$name}” added.");
+            }
+            redirect($urlFor(['cats' => '1']));
+
+        case 'cat_image':
+            $cat = $ownCategory(input_int('id')) ?? abort(404, 'Category not found.');
+            $image = input('image');
+            if ($image !== '' && (!Engine\UrlRules::isMediaRef($image) || !MediaRepository::findForSite($siteId, (int) Engine\UrlRules::mediaId($image)))) {
+                flash('danger', 'Choose the category photo from this site’s Media library.');
+            } else {
+                ItemCategoryRepository::setImage((int) $cat['id'], $image);
+                flash('success', $image !== '' ? "Photo set for “{$cat['name']}”." : "Photo removed from “{$cat['name']}”.");
             }
             redirect($urlFor(['cats' => '1']));
 
@@ -440,6 +451,14 @@ $statusBadge = function (string $status): string {
                                     <input type="text" name="name" value="<?= e($c['name']) ?>" class="form-control form-control-sm" maxlength="150" required aria-label="Category name">
                                     <button class="btn btn-sm btn-outline-secondary" type="submit" title="Rename"><i class="bi bi-check-lg"></i></button>
                                 </form>
+                                <?php $catImage = (string) ($c['image'] ?? ''); ?>
+                                <form method="post" action="<?= e($self) ?>" class="d-flex gap-1 align-items-center" data-image-field data-cat-image>
+                                    <?= csrf_field() ?><input type="hidden" name="action" value="cat_image"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
+                                    <input type="hidden" name="image" value="<?= e($catImage) ?>" data-image-input>
+                                    <img class="wf-thumb wf-thumb-sm<?= $catImage === '' ? ' d-none' : '' ?>" src="<?= e($thumbs[$catImage] ?? '') ?>" alt="" data-image-preview>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-media-pick data-bs-dismiss="modal" title="Category photo — shown beside dishes without their own photo"><i class="bi bi-image"></i></button>
+                                    <?php if ($catImage !== ''): ?><button class="btn btn-sm btn-outline-secondary" type="submit" name="image" value="" title="Remove photo"><i class="bi bi-x-lg"></i></button><?php endif; ?>
+                                </form>
                                 <span class="badge text-bg-light" title="Items"><?= (int) $c['item_count'] ?></span>
                                 <form method="post" action="<?= e($self) ?>" data-confirm="Delete category “<?= e($c['name']) ?>”? Its <?= (int) $c['item_count'] ?> item(s) become Uncategorized (they are not deleted)." data-confirm-button="Delete">
                                     <?= csrf_field() ?><input type="hidden" name="action" value="cat_delete"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
@@ -448,7 +467,7 @@ $statusBadge = function (string $status): string {
                             </li>
                         <?php endforeach; ?>
                     </ul>
-                    <div class="form-text">Drag to set the order categories appear on the website.</div>
+                    <div class="form-text">Drag to set the order categories appear on the website. <i class="bi bi-image"></i> sets a category photo: sections with “Show item photos” use it for items without their own photo.</div>
                 <?php endif; ?>
             </div>
         </div>
@@ -529,8 +548,8 @@ $extraFields = $types->extra($type);
         <a class="btn btn-link" href="<?= e($return) ?>">Cancel</a>
     </div>
 </form>
-<?php require __DIR__ . '/partials/media_picker.php'; ?>
 <?php endif; ?>
+<?php require __DIR__ . '/partials/media_picker.php'; // item photos (edit) and category photos (list) ?>
 
 <script src="<?= e(asset('vendor/sortablejs/Sortable.min.js')) ?>"></script>
 <script src="<?= e(asset('admin/items.js')) ?>"></script>

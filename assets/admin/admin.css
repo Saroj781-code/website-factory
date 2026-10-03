@@ -483,3 +483,4 @@ a.wf-stat:hover {
 .wf-snippet-desc { font-size: .85rem; line-height: 1.45; }
 .wf-snippet.is-noindex { opacity: .6; }
 .wf-og-preview { width: 100%; max-width: 480px; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: .5rem; border: 1px solid var(--bs-border-color); background: var(--bs-tertiary-bg); }
+.wf-thumb-sm { width: 32px; height: 28px; }

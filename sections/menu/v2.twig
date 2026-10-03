@@ -15,8 +15,9 @@
             {% for it in g.items %}
             <article class="dish-card{{ it.out_of_stock ? ' is-out' }}">
                 <div class="dish-photo">
-                    {% if it.image %}
-                        {{ image(it.image, {alt: it.name, class: 'dish-img', sizes: '(min-width: 1100px) 360px, (min-width: 640px) 45vw, 83vw'}) }}
+                    {% set photo = it.image ?: ((c.show_photos ?? false) ? it.thumb : '') %}
+                    {% if photo %}
+                        {{ image(photo, {alt: it.thumb_own ? it.name : '', class: 'dish-img', sizes: '(min-width: 1100px) 360px, (min-width: 640px) 45vw, 83vw'}) }}
                     {% else %}
                         <span class="dish-photo-empty" aria-hidden="true">{{ icon('egg-fried') }}</span>
                     {% endif %}

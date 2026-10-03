@@ -164,12 +164,26 @@ final class ItemPresenter
             'discount_percent' => $hasSale ? Money::discountPercent($price, $sale) : 0,
             'image'            => $images[0] ?? '',
             'images'           => $images,
+            'thumb'            => $images[0] ?? $this->categoryImage($catId),
+            'thumb_own'        => isset($images[0]),
             'featured'         => (bool) $i['is_featured'],
             'out_of_stock'     => $outOfStock,
             'extra'            => $extra,
             'extra_text'       => $extraText,
             'cta'              => $this->cta($i['cta'] ?: $types->get($type)['cta_default'] ?? [], $name, $shown, $outOfStock),
         ];
+    }
+
+    /** @var array<int, mixed> category id => ImageRef|'' (resolved once per category) */
+    private array $categoryImages = [];
+
+    /** The category's photo (item_categories.image): stands in for items without a photo of their own. */
+    private function categoryImage(?int $catId): mixed
+    {
+        if ($catId === null || !isset($this->categories[$catId])) {
+            return '';
+        }
+        return $this->categoryImages[$catId] ??= ($this->image)((string) ($this->categories[$catId]['image'] ?? ''));
     }
 
     /** Language code of a text by its script, for the lang attribute ('' for Latin). */

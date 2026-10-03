@@ -69,6 +69,11 @@ final class TwigExtension extends AbstractExtension
         }
         // The wide (≤2400px) variant is offered only where asked for: full-width heroes / backgrounds.
         $sources = empty($opts['wide']) ? array_values(array_filter($img->sources, fn ($s) => empty($s['wide']))) : $img->sources;
+        // {max: 400}: thumbnails offer only the small files (exports copy every file a page lists).
+        if (!empty($opts['max']) && ($small = array_values(array_filter($sources, fn ($s) => $s['w'] <= (int) $opts['max'])))) {
+            $sources = $small;
+            $attrs['src'] = end($small)['url'];
+        }
         if (count($sources) > 1) {
             $attrs['srcset'] = implode(', ', array_map(fn ($s) => $s['url'] . ' ' . $s['w'] . 'w', $sources));
             $attrs['sizes'] = (string) ($opts['sizes'] ?? '100vw');

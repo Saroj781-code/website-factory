@@ -89,14 +89,33 @@
 
     // Re-open the categories modal after adding / renaming / deleting one.
     var catModal = document.getElementById('catModal');
-    if (catModal && catModal.hasAttribute('data-open') && window.bootstrap) {
-        bootstrap.Modal.getOrCreateInstance(catModal).show();
-        catModal.addEventListener('hidden.bs.modal', function () { location.replace(location.href.replace(/([?&])cats=1&?/, '$1').replace(/[?&]$/, '')); }, {once: true});
+    if (catModal && catModal.hasAttribute('data-open')) {
+        // Bootstrap's script comes after this one (page footer): wait until the page is parsed.
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!window.bootstrap) return;
+            bootstrap.Modal.getOrCreateInstance(catModal).show();
+            catModal.addEventListener('hidden.bs.modal', function () {
+                if (catModal.dataset.picking) return; // closed to choose a category photo: stay on this page
+                location.replace(location.href.replace(/([?&])cats=1&?/, '$1').replace(/[?&]$/, ''));
+            }, {once: true});
+        });
     } else if (catModal) {
         // Counts / order may have changed: refresh the list when the modal closes after a drag.
         var dragged = false;
         catModal.addEventListener('pointerup', function (ev) { if (ev.target.closest('.wf-drag')) dragged = true; });
         catModal.addEventListener('hidden.bs.modal', function () { if (dragged) location.reload(); });
+    }
+
+    // Category photo: the photo button closes this modal and opens the Media library; the chosen
+    // image is saved at once (the page comes back with the categories open).
+    if (catModal) {
+        catModal.addEventListener('click', function (ev) {
+            if (ev.target.closest('[data-cat-image] [data-media-pick]')) catModal.dataset.picking = '1';
+        }, true);
+        catModal.addEventListener('change', function (ev) {
+            var form = ev.target.closest('[data-cat-image]');
+            if (form && ev.target.matches('[data-image-input]')) form.submit();
+        });
     }
 
     // --- Edit form: warn about unsaved changes ---------------------------------

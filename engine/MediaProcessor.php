@@ -21,7 +21,7 @@ final class MediaProcessor
     public const MAX_BYTES = 10 * 1024 * 1024;
     public const MAX_EDGE = 2560;
     public const MAX_PIXELS = 40_000_000;
-    public const VARIANTS = [400, 600, 800, 1600];
+    public const VARIANTS = [200, 400, 600, 800, 1600]; // 200: thumbnails (menu rows)
     /** Extra large WebP for full-width heroes and section backgrounds only (made when the original is wider than WIDE_FROM). */
     public const WIDE = 2400;
     public const WIDE_FROM = 1800;
