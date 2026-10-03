@@ -56,3 +56,6 @@
 .s-menu--v1 .menu-alt { padding-left: 1.55rem; }
 .s-menu .chip-kcal { color: var(--muted); }
 .s-menu .chip-note { background: var(--tint-accent, var(--surface-2)); color: var(--heading); }
+
+/* Category tabs (one category at a time): buttons wrap on wide screens, scroll sideways on phones */
+@media (min-width: 768px) { .s-menu .menu-tabs { flex-wrap: wrap; overflow: visible; } }

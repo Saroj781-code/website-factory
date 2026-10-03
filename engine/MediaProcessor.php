@@ -21,7 +21,7 @@ final class MediaProcessor
     public const MAX_BYTES = 10 * 1024 * 1024;
     public const MAX_EDGE = 2560;
     public const MAX_PIXELS = 40_000_000;
-    public const VARIANTS = [400, 800, 1600];
+    public const VARIANTS = [400, 600, 800, 1600];
     /** Extra large WebP for full-width heroes and section backgrounds only (made when the original is wider than WIDE_FROM). */
     public const WIDE = 2400;
     public const WIDE_FROM = 1800;
@@ -358,8 +358,8 @@ final class MediaProcessor
      */
     public function addWide(array $media): ?array
     {
-        [$needWide, $needFull] = self::missingSizes($media);
-        if (!$needWide && !$needFull) {
+        [$needWide, $needFull, $widths] = self::missingSizes($media);
+        if (!$needWide && !$needFull && !$widths) {
             return null;
         }
         $img = @imagecreatefromstring((string) @file_get_contents($this->abs($media['path'])));
@@ -369,21 +369,37 @@ final class MediaProcessor
         $ext = strtolower(pathinfo($media['path'], PATHINFO_EXTENSION));
         $base = substr($media['path'], 0, -strlen($ext) - 1);
         $added = array_values(array_filter([$needFull ? $this->fullVariant($img, $base) : null, $needWide ? $this->wideVariant($img, $base) : null]));
+        foreach ($widths as $w) { // a standard size added after this image was uploaded (e.g. 600)
+            $h = (int) round(imagesy($img) * $w / imagesx($img));
+            $small = $this->canvas($w, $h);
+            imagecopyresampled($small, $img, 0, 0, 0, 0, $w, $h, imagesx($img), imagesy($img));
+            $vPath = "{$base}-{$w}.webp";
+            imagewebp($small, $this->abs($vPath), 80);
+            imagedestroy($small);
+            $added[] = ['w' => $w, 'h' => $h, 'path' => $vPath, 'size' => (int) filesize($this->abs($vPath))];
+        }
         imagedestroy($img);
-        return $added ? array_merge($media['variants'], $added) : null;
+        if (!$added) {
+            return null;
+        }
+        $all = array_merge($media['variants'], $added);
+        usort($all, fn ($a, $b) => [!empty($a['wide']), (int) $a['w']] <=> [!empty($b['wide']), (int) $b['w']]);
+        return $all;
     }
 
-    /** @return array{0: bool, 1: bool} [wide variant missing, own-width WebP missing] */
+    /** @return array{0: bool, 1: bool, 2: int[]} [wide variant missing, own-width WebP missing, missing standard widths] */
     public static function missingSizes(array $media): array
     {
         if (($media['kind'] ?? 'image') !== 'image' || !preg_match('/\.(jpe?g|png|webp)$/i', (string) $media['path'])) {
-            return [false, false];
+            return [false, false, []];
         }
         $width = (int) $media['width'];
+        $have = array_map(fn ($v) => (int) $v['w'], $media['variants']);
         return [
             $width > self::WIDE_FROM && !array_filter($media['variants'], fn ($v) => !empty($v['wide'])),
             $width >= self::FULL_MIN && $width <= max(self::VARIANTS) && !in_array($width, self::VARIANTS, true)
                 && !array_filter($media['variants'], fn ($v) => (int) $v['w'] === $width),
+            array_values(array_filter(self::VARIANTS, fn ($w) => $w < $width && !in_array($w, $have, true))),
         ];
     }
 

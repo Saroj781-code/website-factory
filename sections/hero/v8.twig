@@ -8,7 +8,7 @@
     {% if c.image %}
     <div class="hero-arch">
         <div class="hero-arch-shape" aria-hidden="true"></div>
-        {{ image(c.image, {alt: c.image_alt, class: 'hero-arch-img', sizes: '(min-width: 900px) 40vw, 86vw', eager: s.first}) }}
+        {{ image(c.image, {alt: c.image_alt, class: 'hero-arch-img', sizes: '(min-width: 900px) 430px, calc(100vw - 72px)', eager: s.first}) }}
         {% for b in c.badges|slice(0, 3) %}
         <div class="float-badge float-badge--{{ loop.index }}">
             <strong>{{ b.value }}</strong>{% if b.label %}<span>{{ b.label }}</span>{% endif %}

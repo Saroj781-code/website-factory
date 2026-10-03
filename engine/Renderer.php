@@ -515,6 +515,8 @@ final class Renderer
         $note = $ctx['demo'] && StockPhotos::used(StockPhotos::stems($this->media, APP_ROOT), $html) ? '<span class="footer-demo-note">Sample images — for demonstration only.</span>' : '';
         $html = str_replace('<!--wf-demo-note-->', $note, $html);
 
+        $html = str_replace('<!--wf-image-preload-->', TwigExtension::imagePreload(), $html);
+
         // Every icon() used on the page, once, as <symbol>s at the top of <body>.
         return str_replace('<!--wf-icon-sprite-->', TwigExtension::iconSprite(), $html);
     }

@@ -6,14 +6,11 @@
     </div>
     {% set dish_h = groups|length > 1 ? 'h4' : 'h3' %}{# no category headings: dish names follow the section's h2 #}
     {% if not groups %}{% include '@sections/_shared/empty.twig' with {message: 'No dishes yet — add them in the Content tab (Menu).'} %}{% endif %}
-    {% if c.show_jump and groups|length > 1 %}
-    <nav class="jump-bar jump-bar--center" aria-label="Menu categories">
-        {% for g in groups %}<a href="#{{ s.anchor }}-{{ g.slug }}">{{ g.name ?: 'More dishes' }}</a>{% endfor %}
-    </nav>
-    {% endif %}
+    {% set tabs = (c.one_open ?? false) and groups|length > 1 %}
+    {% include '@sections/menu/_tabs.twig' %}
     <div class="menu-book">
         {% for g in groups %}
-        <div class="menu-group" id="{{ s.anchor }}-{{ g.slug }}">
+        <div class="menu-group" id="{{ s.anchor }}-{{ g.slug }}"{% if tabs %} role="tabpanel" aria-labelledby="{{ s.anchor }}-tab-{{ g.slug }}" data-tabpanel{% if not loop.first %} hidden{% endif %}{% endif %}>
             {% if groups|length > 1 %}<h3 class="menu-group-title"><span>{{ g.name ?: 'More dishes' }}</span></h3>{% endif %}
             <ul class="menu-list">
                 {% for it in g.items %}

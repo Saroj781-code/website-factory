@@ -39,9 +39,12 @@
     {# Apply the visitor's saved light/dark choice before first paint. #}
     <script>try{var k=document.documentElement.getAttribute('data-scheme-key');if(localStorage.getItem(k)==='alt')document.documentElement.setAttribute('data-scheme','alt')}catch(e){}</script>
     {% endif %}
+    <!--wf-image-preload-->
     {% for href in font_preloads %}<link rel="preload" href="{{ href }}" as="font" type="font/woff2" crossorigin>
     {% endfor %}
     {% if not info.favicons %}<link rel="icon" href="data:,">{% endif %}    {# Separate blocks so the Design tab can swap fonts/theme/preset/custom CSS live. #}
+    {# Without JavaScript, tab panels (menu categories) are all shown. #}
+    <noscript><style>[data-tabpanel][hidden]{display:block!important}</style></noscript>
     <style id="wf-fonts">{{ fonts_css }}</style>
     <style id="wf-theme">{{ theme_css }}</style>
     <style id="wf-base">{{ css }}</style>

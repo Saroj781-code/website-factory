@@ -273,7 +273,7 @@ main > .s:not(:first-child):not(.has-divider-top):not(.has-divider-bottom) { con
     text-decoration: none;
     cursor: pointer;
 }
-.jump-bar a:hover, .jump-bar button:hover, .jump-bar [aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); }
+.jump-bar a:hover, .jump-bar button:hover, .jump-bar [aria-pressed="true"], .jump-bar [aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); }
 .jump-bar--center { justify-content: center; }
 @media (max-width: 767px) { .jump-bar--center { justify-content: flex-start; } }
 

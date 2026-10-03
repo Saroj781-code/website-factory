@@ -79,6 +79,11 @@ final class TwigExtension extends AbstractExtension
         }
         if (!empty($opts['eager'])) {
             $attrs['fetchpriority'] = 'high'; // above the fold: load first
+            // The first photo is also preloaded from <head> (usually the largest paint of the page).
+            // Images without size variants (the header logo) are not worth a preload.
+            if (isset($attrs['srcset'])) {
+                self::$preload ??= ['href' => $attrs['src'], 'srcset' => $attrs['srcset'], 'sizes' => $attrs['sizes']];
+            }
         } elseif (($opts['loading'] ?? '') !== 'eager') {
             $attrs['loading'] = 'lazy'; // {loading: 'eager'} = normal loading, no priority boost
         }
@@ -117,10 +122,27 @@ final class TwigExtension extends AbstractExtension
         return new Markup('<svg class="' . $cls . '" aria-hidden="true" focusable="false"><use href="#bi-' . $name . '"/></svg>', 'UTF-8');
     }
 
-    /** Start collecting icons for a new page. */
+    /** Start collecting icons (and the image to preload) for a new page. */
     public static function resetIcons(): void
     {
         self::$used = [];
+        self::$preload = null;
+    }
+
+    /** @var array{href: string, srcset: string, sizes: string}|null first eager image of the page being rendered */
+    private static ?array $preload = null;
+
+    /** <link rel="preload" as="image"> for the first eager image since resetIcons(), or ''. */
+    public static function imagePreload(): string
+    {
+        if (self::$preload === null) {
+            return '';
+        }
+        $h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $p = self::$preload;
+        return '<link rel="preload" as="image" href="' . $h($p['href']) . '"'
+            . ($p['srcset'] !== '' ? ' imagesrcset="' . $h($p['srcset']) . '" imagesizes="' . $h($p['sizes']) . '"' : '')
+            . ' fetchpriority="high">';
     }
 
     /** Hidden SVG sprite with a <symbol> for every icon used since resetIcons(). */

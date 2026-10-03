@@ -135,7 +135,7 @@ if (is_post()) {
 
         case 'regenerate':
             // Add missing sizes (wide 2400px, WebP at the image's own width) to older images, a few per request (the page repeats until done).
-            $todo = array_values(array_filter(MediaRepository::forSite($siteId), fn ($m) => in_array(true, MediaProcessor::missingSizes($m), true)));
+            $todo = array_values(array_filter(MediaRepository::forSite($siteId), fn ($m) => (bool) array_filter(MediaProcessor::missingSizes($m))));
             $done = 0;
             foreach (array_slice($todo, 0, 4) as $m) {
                 if ($variants = $processor->addWide($m)) {
