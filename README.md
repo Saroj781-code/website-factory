@@ -245,6 +245,13 @@ site + page + sections + Business info + theme
 - **Item photos in menus:** "Show item photos" puts a 60px thumbnail beside each dish in the classic menu — the item's own photo (tap to enlarge, gallery lightbox), else its **category photo** (`item_categories.image`, migration 008; set in Content → Categories → photo button; no zoom), else nothing. Photo cards (v2) use the category photo the same way. Hidden categories' thumbnails are lazy and load only when their tab opens.
 - **Images:** variants are 200 (thumbnails) / 400 / 600 / 800 / 1600. Besides those, every raster image gets a WebP at its own width when that is not one of those sizes (a 1254px PNG, a 206px logo), so pages never load the original. Media → "Make large sizes" adds it to images uploaded earlier. Gallery links without alt text get an `aria-label`.
 
+### Backups
+
+- `php tools/backup.php` (or **Backup now** on the dashboard, or `tools\backup.bat` from Windows Task Scheduler) writes `wf-YYYYMMDD-HHMM.zip` with `database.sql` (mysqldump), `uploads/` and `manifest.json` into `BACKUP_DIR` (default `backups/`, git-ignored and blocked from the web). Not included: `config.php`, `exports/`, `cache/`, `vendor/`, the code.
+- `config.php` (optional): `BACKUP_DIR` (use a synced folder), `BACKUP_KEEP` (default 14, older ZIPs are deleted), `BACKUP_PASSWORD` (AES-256), `MYSQLDUMP_PATH`.
+- The dashboard shows the last backup and warns about a failed run, a backup older than 2 days, a missing password and a destination inside the project.
+- Restore steps, Task Scheduler set-up and the record of the test restore: `tools/restore.md`.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

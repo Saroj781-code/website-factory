@@ -14,3 +14,13 @@ define('BASE_URL', 'http://localhost/website-factory');
 // 'local' shows PHP errors on screen, anything else hides them.
 define('APP_ENV', 'local');
 define('APP_TIMEZONE', 'Asia/Kolkata');
+
+// Backups (tools/backup.php, dashboard "Backup now") — see tools/restore.md. All optional.
+// Where the ZIP files go. Use a folder that leaves this computer, e.g. the Google Drive
+// desktop folder. Default when not set: backups/ inside the project (this computer only).
+// define('BACKUP_DIR', 'G:/My Drive/website-factory-backups');
+// How many backups to keep (the oldest are deleted).
+define('BACKUP_KEEP', 14);
+// AES-256 password of the ZIP files. Empty = not encrypted (the dashboard warns).
+// Keep a copy of it OUTSIDE this file too — without it a backup cannot be opened.
+define('BACKUP_PASSWORD', '');

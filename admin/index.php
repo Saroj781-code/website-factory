@@ -106,4 +106,37 @@ require __DIR__ . '/partials/header.php';
         </div>
     <?php endif; ?>
 </div>
+
+<?php $backup = Backup::overview(); $latest = $backup['latest']; ?>
+<div class="card shadow-sm mt-4" id="backup">
+    <div class="card-header bg-body d-flex align-items-center gap-2">
+        <span class="fw-semibold"><i class="bi bi-hdd-stack"></i> Backup</span>
+        <form method="post" action="<?= e(admin_url('backup.php')) ?>" class="ms-auto" data-backup-form>
+            <?= csrf_field() ?>
+            <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-cloud-arrow-up"></i> Backup now</button>
+        </form>
+    </div>
+    <div class="card-body">
+        <?php if ($latest): ?>
+            <p class="mb-1"><strong>Last backup:</strong> <?= e(date('d M Y, H:i', $latest['time'])) ?>
+                <span class="text-secondary">(<?= e(number_format($latest['bytes'] / 1048576, 1)) ?> MB · <?= e($latest['file']) ?>)</span></p>
+        <?php else: ?>
+            <p class="mb-1"><strong>Last backup:</strong> never</p>
+        <?php endif; ?>
+        <p class="small text-secondary mb-2"><?= (int) $backup['count'] ?> backup(s) in <code><?= e($backup['dir']) ?></code> · the newest <?= (int) $backup['keep'] ?> are kept ·
+            database + uploads<?= Backup::encrypted() ? ' · AES-256 encrypted' : '' ?></p>
+        <?php foreach ($backup['warnings'] as $warning): ?>
+            <div class="alert alert-warning small py-2 mb-2"><i class="bi bi-exclamation-triangle"></i> <?= e($warning) ?></div>
+        <?php endforeach; ?>
+        <p class="small text-secondary mb-0">Nightly: Windows Task Scheduler runs <code>tools\backup.bat</code>. Restore steps: <code>tools/restore.md</code>.</p>
+    </div>
+</div>
+<script>
+// A backup takes a while: show that it is running and block a second click.
+document.querySelector('[data-backup-form]').addEventListener('submit', function () {
+    var btn = this.querySelector('button');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Backing up…';
+});
+</script>
 <?php require __DIR__ . '/partials/footer.php'; ?>

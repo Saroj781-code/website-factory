@@ -10,3 +10,4 @@ exports/*
 Thumbs.db
 .idea/
 .vscode/
+/backups/
