@@ -1,0 +1,800 @@
+{
+    "format": 1,
+    "name": "Gym",
+    "business_type": "gym",
+    "website_type": "single",
+    "region": "IN",
+    "stock_folder": "gym",
+    "theme": {
+        "preset": "bold",
+        "choices": [],
+        "colors": [],
+        "overrides": [],
+        "custom_css": ""
+    },
+    "preset_layer": null,
+    "settings": {
+        "header": {
+            "variant": "",
+            "settings": {
+                "sticky": true,
+                "shrink": true,
+                "mobile_menu": "slide",
+                "logo_height": 42,
+                "cta": {
+                    "label": "Free trial",
+                    "type": "call",
+                    "value": ""
+                },
+                "topbar_phone": true,
+                "topbar_email": false,
+                "topbar_hours": "",
+                "topbar_offer": ""
+            }
+        },
+        "footer": {
+            "variant": "",
+            "settings": {
+                "about": "{tagline}",
+                "show_columns": true,
+                "show_hours": true,
+                "show_social": true,
+                "banner_heading": "Ready to start at {business}?",
+                "banner_text": "Call or WhatsApp us — we reply fast.",
+                "banner_cta": {
+                    "label": "Chat on WhatsApp",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "copyright": "© {year} {business}. All rights reserved.",
+                "credit": true,
+                "credit_url": ""
+            }
+        },
+        "elements": {
+            "variant": "",
+            "settings": {
+                "floating": "whatsapp",
+                "floating_side": "right",
+                "whatsapp_message": "Hi {business}, I found you on your website.",
+                "bottom_bar": true,
+                "bottom_bar_items": [
+                    {
+                        "action": "call",
+                        "label": "Call"
+                    },
+                    {
+                        "action": "whatsapp",
+                        "label": "WhatsApp"
+                    },
+                    {
+                        "action": "direction",
+                        "label": "Directions"
+                    }
+                ],
+                "announce": false,
+                "announce_text": "",
+                "announce_link": "",
+                "announce_bg": "",
+                "announce_color": "",
+                "announce_start": "",
+                "announce_end": "",
+                "back_to_top": true,
+                "dark_toggle": true
+            }
+        },
+        "seo": {
+            "title_pattern": "{page} | {site}, {city}",
+            "home_title": "{site} — {tagline}",
+            "delay_tracking": true
+        },
+        "region": "IN"
+    },
+    "pages": [
+        {
+            "title": "Home",
+            "slug": "home",
+            "type": "normal",
+            "in_menu": 1,
+            "sections": [
+                {
+                    "type": "hero",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gym in {city}",
+                        "heading": "Stronger every week",
+                        "text": "<p>Strength, cardio and group classes with certified trainers. First session free.</p>",
+                        "image": "stock/gym/gym-floor.jpg",
+                        "image_alt": "Workout floor at {business}",
+                        "overlay": 55,
+                        "primary_cta": {
+                            "label": "Book a free trial",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "Call us",
+                            "type": "call",
+                            "value": ""
+                        },
+                        "images": [],
+                        "slides": [],
+                        "badges": [
+                            {
+                                "value": "500+",
+                                "label": "Active members"
+                            },
+                            {
+                                "value": "5 AM",
+                                "label": "Opens early"
+                            }
+                        ],
+                        "offer_badge": "Flat 20% off",
+                        "offer_note": "On your first order",
+                        "highlights": "Certified trainers\nSeparate cardio and strength areas\nLockers and showers",
+                        "show_status": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Why train here",
+                        "heading": "Everything you need to stay regular",
+                        "intro": "",
+                        "image": "stock/gym/dumbbell-rack.jpg",
+                        "image_alt": "Dumbbell rack at {business}",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "people",
+                                "title": "Trainers on the floor",
+                                "text": "Form checks and a starter plan for every new member."
+                            },
+                            {
+                                "icon": "lightning-charge",
+                                "title": "Modern equipment",
+                                "text": "Free weights, machines and a full cardio line."
+                            },
+                            {
+                                "icon": "clock",
+                                "title": "Open early, open late",
+                                "text": "Train before work or after dinner."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Book a free trial",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Why us",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "services",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Programs",
+                        "heading": "Pick how you want to train",
+                        "intro": "",
+                        "columns": "4",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "group": false,
+                        "items": [
+                            {
+                                "icon": "lightning-charge",
+                                "title": "Strength training",
+                                "description": "Barbells, dumbbells and machines with a plan that progresses.",
+                                "price": "",
+                                "image": "stock/gym/barbell.jpg"
+                            },
+                            {
+                                "icon": "heart-pulse",
+                                "title": "Cardio",
+                                "description": "Treadmills, bikes and cross-trainers.",
+                                "price": "",
+                                "image": "stock/gym/treadmills.jpg"
+                            },
+                            {
+                                "icon": "people",
+                                "title": "Group classes",
+                                "description": "Functional training, Zumba and yoga batches.",
+                                "price": "",
+                                "image": "stock/gym/yoga-studio.jpg"
+                            },
+                            {
+                                "icon": "award",
+                                "title": "Personal training",
+                                "description": "One-to-one coaching with diet guidance.",
+                                "price": "",
+                                "image": "stock/gym/kettlebells.jpg"
+                            }
+                        ],
+                        "cta": {
+                            "label": "Ask about batches",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Programs",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "pricing",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Membership",
+                        "heading": "Simple plans, no joining fee",
+                        "intro": "All plans include trainer guidance and locker use.",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 4,
+                            "sort": "manual"
+                        },
+                        "popular_label": "Most popular",
+                        "note": "Student and couple discounts on request.",
+                        "cta": {
+                            "label": "Ask about plans",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Plans",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gallery",
+                        "heading": "Take a look inside",
+                        "intro": "",
+                        "images": [
+                            "stock/gym/gym-floor.jpg",
+                            "stock/gym/cardio-area.jpg",
+                            "stock/gym/treadmills.jpg",
+                            "stock/gym/dumbbell-rack.jpg",
+                            "stock/gym/kettlebells.jpg",
+                            "stock/gym/yoga-studio.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Gallery",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "team",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Trainers",
+                        "heading": "Meet your coaches",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Trainer name 1",
+                                "role": "Head Coach",
+                                "qualification": "Certified personal trainer",
+                                "experience": "8 years",
+                                "bio": "Strength and fat-loss programs.",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Trainer name 2",
+                                "role": "Group Class Coach",
+                                "qualification": "Certified Zumba instructor",
+                                "experience": "5 years",
+                                "bio": "Functional training and Zumba batches.",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Trainer name 3",
+                                "role": "Yoga Instructor",
+                                "qualification": "Yoga teacher training, 200 hours",
+                                "experience": "6 years",
+                                "bio": "Morning yoga and mobility.",
+                                "photo": ""
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Trainers",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "testimonials",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Results",
+                        "heading": "What members say",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Customer name 1",
+                                "text": "Lost 9 kg in four months. The trainers actually correct your form.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer name 2",
+                                "text": "Clean, never too crowded in the morning batch, and good music.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer name 3",
+                                "text": "I was a complete beginner and never felt out of place.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            }
+                        ],
+                        "show_summary": true,
+                        "reviews_link": ""
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Reviews",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "faq",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "FAQ",
+                        "heading": "Questions before joining",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "question": "Is the first session free?",
+                                "answer": "Yes. Come for one trial session, meet a trainer and then decide."
+                            },
+                            {
+                                "question": "I am a beginner. Will someone guide me?",
+                                "answer": "Every new member gets a starter plan and form checks from a trainer."
+                            },
+                            {
+                                "question": "Can I pause my membership?",
+                                "answer": "Quarterly and yearly plans can be paused once for travel or medical reasons."
+                            },
+                            {
+                                "question": "Do you have lockers and showers?",
+                                "answer": "Yes, both. Bring your own lock and towel."
+                            }
+                        ],
+                        "open_first": true,
+                        "help_title": "Still have a question?",
+                        "help_text": "Message us on WhatsApp — we usually reply within minutes.",
+                        "cta": {
+                            "label": "Ask a question",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "schema": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "FAQ",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "timings",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Timings",
+                        "heading": "When we are open",
+                        "intro": "",
+                        "show_status": true,
+                        "show_contact": true,
+                        "note": "Ladies-only batch timings are available — ask at the desk."
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Timings",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "contact",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Contact",
+                        "heading": "Book your free trial",
+                        "intro": "Tell us your name and when you would like to come.",
+                        "show_form": true,
+                        "form_title": "Book a free trial",
+                        "button_label": "Send on WhatsApp",
+                        "show_map": true,
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Contact",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                }
+            ]
+        }
+    ],
+    "categories": [],
+    "items": [
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Monthly",
+            "short": "Try us for a month",
+            "long": "",
+            "price": 1500,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Join now",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "1 month",
+                "ott": "",
+                "data": "",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Quarterly",
+            "short": "Most members start here",
+            "long": "",
+            "price": 3999,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Join now",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "3 months",
+                "ott": "",
+                "data": "",
+                "highlighted": true
+            },
+            "featured": 1,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Yearly",
+            "short": "Best value — two months free",
+            "long": "",
+            "price": 11999,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Join now",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "12 months",
+                "ott": "",
+                "data": "",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Personal training",
+            "short": "12 one-to-one sessions with a coach",
+            "long": "",
+            "price": 6000,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask for a coach",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "1 month",
+                "ott": "",
+                "data": "",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        }
+    ],
+    "form": null,
+    "created": "2026-10-06T00:00:00+05:30"
+}

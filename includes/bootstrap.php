@@ -45,6 +45,9 @@ require __DIR__ . '/RedirectRepository.php';
 require __DIR__ . '/SeoRepository.php';
 require __DIR__ . '/PublishChecklist.php';
 require __DIR__ . '/Backup.php';
+require __DIR__ . '/Blueprint.php';
+require __DIR__ . '/BlueprintRepository.php';
+require __DIR__ . '/SiteDuplicator.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

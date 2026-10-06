@@ -55,3 +55,68 @@ Downloaded 2026-09-27, same format as above.
 | samosa.jpg | https://www.pexels.com/photo/delicious-samosas-on-a-wooden-plate-36170557/ | Evan Mahmud Shuvo | Pexels License |
 | dosa.jpg | https://www.pexels.com/photo/traditional-indian-dosa-with-chutney-and-sambar-39051060/ | Siddharth | Pexels License |
 | kebabs-grill.jpg | https://www.pexels.com/photo/juicy-chicken-kebabs-grilled-over-charcoal-31587882/ | Furkan Alakoç | Pexels License |
+
+## clinic/
+
+Downloaded 2026-10-06, same format as above (1920px-wide JPEG). No people, no brand logos.
+
+| File | Pexels photo | Photographer | License |
+|---|---|---|---|
+| doctor-desk.jpg | https://www.pexels.com/photo/desk-and-chairs-in-doctor-office-7789604/ | Ivan Babydov | Pexels License |
+| waiting-room.jpg | https://www.pexels.com/photo/waiting-room-in-a-hospital-8459996/ | Los Muertos Crew | Pexels License |
+| exam-room.jpg | https://www.pexels.com/photo/a-clean-dental-clinic-7108399/ | Pavel Danilyuk | Pexels License |
+| stethoscope-laptop.jpg | https://www.pexels.com/photo/computer-desk-laptop-stethoscope-48604/ | Negative Space | Pexels License |
+| stethoscope-paper.jpg | https://www.pexels.com/photo/a-blank-white-paper-beside-ball-pen-and-stethoscope-7723686/ | Tara Winstead | Pexels License |
+| corridor-seats.jpg | https://www.pexels.com/photo/empty-seats-in-corridor-19921278/ | wutthichai charoenburi | Pexels License |
+
+## dental/
+
+Downloaded 2026-10-06. Kept for a future Dental blueprint; not used by the general Clinic blueprint.
+
+| File | Pexels photo | Photographer | License |
+|---|---|---|---|
+| dental-room.jpg | https://www.pexels.com/photo/a-dental-equipment-in-the-clinic-6812453/ | Pavel Danilyuk | Pexels License |
+| dental-light.jpg | https://www.pexels.com/photo/white-dental-equipment-near-wall-305567/ | Daniel Frank | Pexels License |
+
+## gym/
+
+Downloaded 2026-10-06. (A row-of-treadmills photo, Pexels 20418606, was dropped after download: wall mural with a face.)
+
+| File | Pexels photo | Photographer | License |
+|---|---|---|---|
+| gym-floor.jpg | https://www.pexels.com/photo/empty-interior-of-gym-17227607/ | hi room | Pexels License |
+| cardio-area.jpg | https://www.pexels.com/photo/black-and-gray-exercise-equipment-4716814/ | Denys Gromov | Pexels License |
+| dumbbell-rack.jpg | https://www.pexels.com/photo/close-up-shot-of-dumbbells-equipment-7187871/ | RDNE Stock project | Pexels License |
+| kettlebells.jpg | https://www.pexels.com/photo/a-kettlebell-and-a-barbell-on-a-gym-floor-27810155/ | Jonathan Borba | Pexels License |
+| treadmills.jpg | https://www.pexels.com/photo/treadmills-at-gym-12250460/ | Mario García | Pexels License |
+| barbell.jpg | https://www.pexels.com/photo/close-up-shot-of-a-barbell-6389516/ | Tima Miroshnichenko | Pexels License |
+| yoga-studio.jpg | https://www.pexels.com/photo/sport-mats-and-dumbbells-in-modern-minimalist-studio-13248384/ | Mo Eid | Pexels License |
+
+## shop/
+
+Downloaded 2026-10-06. (A boutique interior, Pexels 5531709, was dropped after download: a name sign on the wall.)
+
+| File | Pexels photo | Photographer | License |
+|---|---|---|---|
+| small-shop.jpg | https://www.pexels.com/photo/interior-of-cozy-small-shop-4947386/ | Maria Orlova | Pexels License |
+| home-goods.jpg | https://www.pexels.com/photo/interior-of-home-goods-store-with-assorted-items-5490931/ | Rachel Claire | Pexels License |
+| jar-shelves.jpg | https://www.pexels.com/photo/rustic-store-shelves-with-assorted-jarred-products-36677741/ | Owen.outdoors | Pexels License |
+| clothes-rack.jpg | https://www.pexels.com/photo/clothes-hanged-on-clothes-rack-3965545/ | Ksenia Chernaya | Pexels License |
+| shopping-bags.jpg | https://www.pexels.com/photo/similar-white-and-red-shopping-bags-on-brick-counter-7319110/ | Angela Roma | Pexels License |
+| new-arrivals.jpg | https://www.pexels.com/photo/newly-arrived-blouses-on-display-9594684/ | Ron Lach | Pexels License |
+| counter-display.jpg | https://www.pexels.com/photo/bags-and-perfume-bottles-on-white-wooden-display-shelves-5531708/ | Rachel Claire | Pexels License |
+
+## isp/
+
+Downloaded 2026-10-06.
+
+| File | Pexels photo | Photographer | License |
+|---|---|---|---|
+| router.jpg | https://www.pexels.com/photo/modern-wireless-router-with-antennas-29711663/ | Jakub Zerdzicki | Pexels License |
+| router-side.jpg | https://www.pexels.com/photo/smart-home-wireless-network-router-device-28348054/ | Jakub Zerdzicki | Pexels License |
+| fiber-panel.jpg | https://www.pexels.com/photo/blue-coated-wire-2420212/ | Brett Sayles | Pexels License |
+| server-cables.jpg | https://www.pexels.com/photo/cables-connected-on-server-2881229/ | Brett Sayles | Pexels License |
+| fiber-lights.jpg | https://www.pexels.com/photo/lights-in-darkness-around-thin-lines-17194840/ | Suki Lee | Pexels License |
+| fiber-colours.jpg | https://www.pexels.com/photo/copper-wire-28286034/ | Nic Wood | Pexels License |
+| tower.jpg | https://www.pexels.com/photo/photo-of-a-wi-fi-tower-under-a-blue-sky-7862565/ | Edouard Matte | Pexels License |
+| towers-sky.jpg | https://www.pexels.com/photo/low-angle-shot-of-telecommunications-towers-under-blue-sky-19851982/ | Nishant Aneja | Pexels License |

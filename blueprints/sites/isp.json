@@ -1,0 +1,891 @@
+{
+    "format": 1,
+    "name": "Internet Provider",
+    "business_type": "isp",
+    "website_type": "single",
+    "region": "IN",
+    "stock_folder": "isp",
+    "theme": {
+        "preset": "corporate",
+        "choices": [],
+        "colors": [],
+        "overrides": [],
+        "custom_css": ""
+    },
+    "preset_layer": null,
+    "settings": {
+        "header": {
+            "variant": "",
+            "settings": {
+                "sticky": true,
+                "shrink": true,
+                "mobile_menu": "slide",
+                "logo_height": 42,
+                "cta": {
+                    "label": "New connection",
+                    "type": "call",
+                    "value": ""
+                },
+                "topbar_phone": true,
+                "topbar_email": false,
+                "topbar_hours": "",
+                "topbar_offer": ""
+            }
+        },
+        "footer": {
+            "variant": "",
+            "settings": {
+                "about": "{tagline}",
+                "show_columns": true,
+                "show_hours": true,
+                "show_social": true,
+                "banner_heading": "Want fibre internet from {business}?",
+                "banner_text": "Call or WhatsApp us — we reply fast.",
+                "banner_cta": {
+                    "label": "Chat on WhatsApp",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "copyright": "© {year} {business}. All rights reserved.",
+                "credit": true,
+                "credit_url": ""
+            }
+        },
+        "elements": {
+            "variant": "",
+            "settings": {
+                "floating": "whatsapp",
+                "floating_side": "right",
+                "whatsapp_message": "Hi {business}, I found you on your website.",
+                "bottom_bar": true,
+                "bottom_bar_items": [
+                    {
+                        "action": "call",
+                        "label": "Call"
+                    },
+                    {
+                        "action": "whatsapp",
+                        "label": "WhatsApp"
+                    },
+                    {
+                        "action": "direction",
+                        "label": "Directions"
+                    }
+                ],
+                "announce": false,
+                "announce_text": "",
+                "announce_link": "",
+                "announce_bg": "",
+                "announce_color": "",
+                "announce_start": "",
+                "announce_end": "",
+                "back_to_top": true,
+                "dark_toggle": true
+            }
+        },
+        "seo": {
+            "title_pattern": "{page} | {site}, {city}",
+            "home_title": "{site} — {tagline}",
+            "delay_tracking": true
+        },
+        "region": "IN"
+    },
+    "pages": [
+        {
+            "title": "Home",
+            "slug": "home",
+            "type": "normal",
+            "in_menu": 1,
+            "sections": [
+                {
+                    "type": "hero",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Fibre broadband in {city}",
+                        "heading": "Fast internet that stays on",
+                        "text": "<p>Unlimited fibre plans from 50 to 300 Mbps. Free installation and local support that picks up the phone.</p>",
+                        "image": "stock/isp/router.jpg",
+                        "image_alt": "Wi-Fi router",
+                        "overlay": 55,
+                        "primary_cta": {
+                            "label": "Get a new connection",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "Call support",
+                            "type": "call",
+                            "value": ""
+                        },
+                        "images": [],
+                        "slides": [],
+                        "badges": [
+                            {
+                                "value": "300 Mbps",
+                                "label": "Top speed"
+                            },
+                            {
+                                "value": "24 hrs",
+                                "label": "Installation"
+                            }
+                        ],
+                        "offer_badge": "Free installation",
+                        "offer_note": "On 6-month plans",
+                        "highlights": "Unlimited data\nFree Wi-Fi router on long plans\nLocal support team",
+                        "show_status": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "about",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "About us",
+                        "heading": "A local network, built street by street",
+                        "text": "<p>{business} runs its own fibre network in {city}. Because the network and the support team are both local, problems get fixed in hours, not days.</p>",
+                        "image": "stock/isp/server-cables.jpg",
+                        "image_alt": "Fibre cables in a network rack",
+                        "stats": [
+                            {
+                                "value": "8+",
+                                "label": "Years"
+                            },
+                            {
+                                "value": "5,000+",
+                                "label": "Connections"
+                            }
+                        ],
+                        "cta": {
+                            "label": "Check availability",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Our network",
+                        "heading": "What carries your internet",
+                        "intro": "",
+                        "images": [
+                            "stock/isp/fiber-panel.jpg",
+                            "stock/isp/fiber-colours.jpg",
+                            "stock/isp/tower.jpg",
+                            "stock/isp/router-side.jpg",
+                            "stock/isp/towers-sky.jpg",
+                            "stock/isp/fiber-lights.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Why choose us",
+                        "heading": "Built for homes and small businesses",
+                        "intro": "",
+                        "image": "stock/isp/fiber-panel.jpg",
+                        "image_alt": "Fibre network equipment",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "wifi",
+                                "title": "True fibre to your home",
+                                "text": "Same upload and download speed on every plan."
+                            },
+                            {
+                                "icon": "tools",
+                                "title": "Installation in 24 hours",
+                                "text": "In covered areas, most connections go live the next day."
+                            },
+                            {
+                                "icon": "people",
+                                "title": "Local support",
+                                "text": "Call or WhatsApp — a technician visits the same day."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Check availability",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Why us",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "pricing",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Plans",
+                        "heading": "Unlimited fibre plans",
+                        "intro": "Prices per month, taxes extra. Longer plans cost less.",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 4,
+                            "sort": "manual"
+                        },
+                        "popular_label": "Most popular",
+                        "note": "Installation is free on 6- and 12-month plans.",
+                        "cta": {
+                            "label": "Ask about plans",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Plans",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "coverage",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Coverage",
+                        "heading": "Areas we cover in {city}",
+                        "intro": "Search for your area. New areas are added every month.",
+                        "areas": "Area 1\nArea 2\nArea 3\nArea 4\nArea 5\nArea 6\nArea 7\nArea 8",
+                        "show_search": true,
+                        "not_listed": "Area not listed? Ask us — we may already be nearby.",
+                        "cta": {
+                            "label": "Check my area",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Coverage",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "services",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Also from us",
+                        "heading": "More than home broadband",
+                        "intro": "",
+                        "columns": "3",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "group": false,
+                        "items": [
+                            {
+                                "icon": "building",
+                                "title": "Business leased line",
+                                "description": "Dedicated bandwidth with an uptime commitment.",
+                                "price": "",
+                                "image": "stock/isp/server-cables.jpg"
+                            },
+                            {
+                                "icon": "router",
+                                "title": "Static IP",
+                                "description": "For CCTV, servers and remote access.",
+                                "price": "",
+                                "image": "stock/isp/router-side.jpg"
+                            },
+                            {
+                                "icon": "wifi",
+                                "title": "Wi-Fi for shops and hostels",
+                                "description": "Planned coverage for large spaces.",
+                                "price": "",
+                                "image": "stock/isp/tower.jpg"
+                            }
+                        ],
+                        "cta": {
+                            "label": "Talk to our team",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Business",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "stats",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "",
+                        "heading": "A network you can rely on",
+                        "items": [
+                            {
+                                "value": "5000",
+                                "prefix": "",
+                                "suffix": "+",
+                                "label": "Connections"
+                            },
+                            {
+                                "value": "99.5",
+                                "prefix": "",
+                                "suffix": "%",
+                                "label": "Uptime"
+                            },
+                            {
+                                "value": "24",
+                                "prefix": "",
+                                "suffix": "hrs",
+                                "label": "Installation"
+                            },
+                            {
+                                "value": "8",
+                                "prefix": "",
+                                "suffix": "+",
+                                "label": "Years of service"
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "testimonials",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Reviews",
+                        "heading": "What customers say",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Customer name 1",
+                                "text": "Connection was installed the next day and the speed is what they promised.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer name 2",
+                                "text": "When the line was cut during road work, they fixed it in three hours.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer name 3",
+                                "text": "Using it for my shop’s CCTV and billing. No downtime in months.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            }
+                        ],
+                        "show_summary": true,
+                        "reviews_link": ""
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Reviews",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "faq",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "FAQ",
+                        "heading": "Before you connect",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "question": "How long does installation take?",
+                                "answer": "In covered areas, usually within 24 hours of your request."
+                            },
+                            {
+                                "question": "Is the data really unlimited?",
+                                "answer": "Yes. There is no data cap on any plan listed here."
+                            },
+                            {
+                                "question": "Do I get a router?",
+                                "answer": "A Wi-Fi router is free on 6- and 12-month plans. You can also use your own."
+                            },
+                            {
+                                "question": "How do I pay my bill?",
+                                "answer": "UPI, bank transfer or cash to our collection staff. You get a receipt on WhatsApp."
+                            }
+                        ],
+                        "open_first": true,
+                        "help_title": "Still have a question?",
+                        "help_text": "Message us on WhatsApp — we usually reply within minutes.",
+                        "cta": {
+                            "label": "Ask a question",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "schema": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "FAQ",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "cta",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Ready?",
+                        "heading": "Get connected this week",
+                        "text": "Send your address on WhatsApp — we confirm availability in minutes.",
+                        "image": "stock/isp/fiber-lights.jpg",
+                        "image_alt": "Optical fibre",
+                        "primary_cta": {
+                            "label": "Get a new connection",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "Call us",
+                            "type": "call",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "contact",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Contact",
+                        "heading": "Request a new connection",
+                        "intro": "Tell us your name, area and the plan you like.",
+                        "show_form": true,
+                        "form_title": "New connection request",
+                        "button_label": "Send on WhatsApp",
+                        "show_map": true,
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Contact",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                }
+            ]
+        }
+    ],
+    "categories": [],
+    "items": [
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Starter 50",
+            "short": "Browsing, classes and video calls",
+            "long": "",
+            "price": 499,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Get this plan",
+                "value": ""
+            },
+            "extra": {
+                "speed": "50 Mbps",
+                "validity": "1 month",
+                "ott": "",
+                "data": "Unlimited",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Family 100",
+            "short": "HD streaming on several devices",
+            "long": "",
+            "price": 699,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Get this plan",
+                "value": ""
+            },
+            "extra": {
+                "speed": "100 Mbps",
+                "validity": "1 month",
+                "ott": "",
+                "data": "Unlimited",
+                "highlighted": true
+            },
+            "featured": 1,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Pro 200",
+            "short": "Work from home and 4K streaming",
+            "long": "",
+            "price": 999,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Get this plan",
+                "value": ""
+            },
+            "extra": {
+                "speed": "200 Mbps",
+                "validity": "1 month",
+                "ott": "",
+                "data": "Unlimited",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Business 300",
+            "short": "Shops and offices, priority support",
+            "long": "",
+            "price": 1499,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Get this plan",
+                "value": ""
+            },
+            "extra": {
+                "speed": "300 Mbps",
+                "validity": "1 month",
+                "ott": "",
+                "data": "Unlimited",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        }
+    ],
+    "form": null,
+    "created": "2026-10-06T00:00:00+05:30"
+}

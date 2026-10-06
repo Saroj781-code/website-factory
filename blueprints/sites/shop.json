@@ -1,0 +1,800 @@
+{
+    "format": 1,
+    "name": "Shop",
+    "business_type": "shop",
+    "website_type": "single",
+    "region": "IN",
+    "stock_folder": "shop",
+    "theme": {
+        "preset": "minimal",
+        "choices": [],
+        "colors": [],
+        "overrides": [],
+        "custom_css": ""
+    },
+    "preset_layer": null,
+    "settings": {
+        "header": {
+            "variant": "",
+            "settings": {
+                "sticky": true,
+                "shrink": true,
+                "mobile_menu": "slide",
+                "logo_height": 42,
+                "cta": {
+                    "label": "Call the shop",
+                    "type": "call",
+                    "value": ""
+                },
+                "topbar_phone": true,
+                "topbar_email": false,
+                "topbar_hours": "",
+                "topbar_offer": ""
+            }
+        },
+        "footer": {
+            "variant": "",
+            "settings": {
+                "about": "{tagline}",
+                "show_columns": true,
+                "show_hours": true,
+                "show_social": true,
+                "banner_heading": "Looking for something at {business}?",
+                "banner_text": "Call or WhatsApp us — we reply fast.",
+                "banner_cta": {
+                    "label": "Chat on WhatsApp",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "copyright": "© {year} {business}. All rights reserved.",
+                "credit": true,
+                "credit_url": ""
+            }
+        },
+        "elements": {
+            "variant": "",
+            "settings": {
+                "floating": "whatsapp",
+                "floating_side": "right",
+                "whatsapp_message": "Hi {business}, I found you on your website.",
+                "bottom_bar": true,
+                "bottom_bar_items": [
+                    {
+                        "action": "call",
+                        "label": "Call"
+                    },
+                    {
+                        "action": "whatsapp",
+                        "label": "WhatsApp"
+                    },
+                    {
+                        "action": "direction",
+                        "label": "Directions"
+                    }
+                ],
+                "announce": false,
+                "announce_text": "",
+                "announce_link": "",
+                "announce_bg": "",
+                "announce_color": "",
+                "announce_start": "",
+                "announce_end": "",
+                "back_to_top": true,
+                "dark_toggle": true
+            }
+        },
+        "seo": {
+            "title_pattern": "{page} | {site}, {city}",
+            "home_title": "{site} — {tagline}",
+            "delay_tracking": true
+        },
+        "region": "IN"
+    },
+    "pages": [
+        {
+            "title": "Home",
+            "slug": "home",
+            "type": "normal",
+            "in_menu": 1,
+            "sections": [
+                {
+                    "type": "hero",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Your neighbourhood store in {city}",
+                        "heading": "Good things, fair prices",
+                        "text": "<p>Browse our collection here, order on WhatsApp and pick up in store or get it delivered.</p>",
+                        "image": "stock/shop/small-shop.jpg",
+                        "image_alt": "Shelves at {business}",
+                        "overlay": 55,
+                        "primary_cta": {
+                            "label": "Order on WhatsApp",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "Get directions",
+                            "type": "link",
+                            "value": ""
+                        },
+                        "images": [],
+                        "slides": [],
+                        "badges": [
+                            {
+                                "value": "500+",
+                                "label": "Products in store"
+                            },
+                            {
+                                "value": "10+",
+                                "label": "Years in {city}"
+                            }
+                        ],
+                        "offer_badge": "New arrivals",
+                        "offer_note": "Fresh stock every week",
+                        "highlights": "Home delivery in the city\nEasy exchange\nUPI and cards accepted",
+                        "show_status": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Why shop with us",
+                        "heading": "Simple, honest shopping",
+                        "intro": "",
+                        "image": "stock/shop/home-goods.jpg",
+                        "image_alt": "Inside {business}",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "truck",
+                                "title": "Home delivery",
+                                "text": "Same-day delivery inside the city on most orders."
+                            },
+                            {
+                                "icon": "shield-check",
+                                "title": "Easy exchange",
+                                "text": "Exchange within 7 days with the bill."
+                            },
+                            {
+                                "icon": "gift",
+                                "title": "Gift wrapping",
+                                "text": "Free gift wrapping on request."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Ask what is in stock",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Why us",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "products",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Products",
+                        "heading": "Popular right now",
+                        "intro": "Prices include GST. Tap a product to order on WhatsApp.",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 8,
+                            "sort": "manual"
+                        },
+                        "columns": "4",
+                        "show_filter": true,
+                        "cta": {
+                            "label": "See the full range",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Products",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "offers",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Offers",
+                        "heading": "This month’s offers",
+                        "intro": "",
+                        "offers": [
+                            {
+                                "badge": "10% off",
+                                "title": "First order offer",
+                                "text": "Mention this website when you order for the first time.",
+                                "code": "WELCOME10",
+                                "ends": "",
+                                "image": "stock/shop/shopping-bags.jpg"
+                            },
+                            {
+                                "badge": "Free delivery",
+                                "title": "Orders above ₹999",
+                                "text": "Free home delivery inside the city.",
+                                "code": "",
+                                "ends": "",
+                                "image": ""
+                            }
+                        ],
+                        "show_countdown": false,
+                        "claim_label": "Claim on WhatsApp"
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Offers",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gallery",
+                        "heading": "A look around the store",
+                        "intro": "",
+                        "images": [
+                            "stock/shop/small-shop.jpg",
+                            "stock/shop/home-goods.jpg",
+                            "stock/shop/clothes-rack.jpg",
+                            "stock/shop/jar-shelves.jpg",
+                            "stock/shop/counter-display.jpg",
+                            "stock/shop/new-arrivals.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Gallery",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "testimonials",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Reviews",
+                        "heading": "What customers say",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Customer name 1",
+                                "text": "Good quality and they exchanged a size without any fuss.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer name 2",
+                                "text": "Ordered on WhatsApp in the morning, delivered by evening.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer name 3",
+                                "text": "Fair prices and the staff actually help you choose.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            }
+                        ],
+                        "show_summary": true,
+                        "reviews_link": ""
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Reviews",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "faq",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "FAQ",
+                        "heading": "Ordering and delivery",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "question": "How do I order?",
+                                "answer": "Tap “Order on WhatsApp” on any product, or call the shop."
+                            },
+                            {
+                                "question": "Do you deliver?",
+                                "answer": "Yes, inside the city. Delivery is free above ₹999."
+                            },
+                            {
+                                "question": "How can I pay?",
+                                "answer": "UPI, cards or cash on delivery."
+                            },
+                            {
+                                "question": "Can I exchange a product?",
+                                "answer": "Yes, within 7 days with the bill, unused and with tags."
+                            }
+                        ],
+                        "open_first": true,
+                        "help_title": "Still have a question?",
+                        "help_text": "Message us on WhatsApp — we usually reply within minutes.",
+                        "cta": {
+                            "label": "Ask a question",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "schema": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "FAQ",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "map",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Visit us",
+                        "heading": "Find the store",
+                        "intro": "",
+                        "landmark": "",
+                        "height": "md",
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Location",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "contact",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Contact",
+                        "heading": "Ask about a product",
+                        "intro": "Send us a message — we reply fast.",
+                        "show_form": true,
+                        "form_title": "Send an enquiry",
+                        "button_label": "Send on WhatsApp",
+                        "show_map": false,
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Contact",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                }
+            ]
+        }
+    ],
+    "categories": [
+        {
+            "type": "product",
+            "name": "Clothing",
+            "image": "stock/shop/clothes-rack.jpg"
+        },
+        {
+            "type": "product",
+            "name": "Gifts & home",
+            "image": "stock/shop/home-goods.jpg"
+        }
+    ],
+    "items": [
+        {
+            "type": "product",
+            "category": "Clothing",
+            "name": "Sample product 1",
+            "short": "One line about the product — fabric, fit, colours",
+            "long": "",
+            "price": 899,
+            "discount_price": 749,
+            "images": [
+                "stock/shop/new-arrivals.jpg"
+            ],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Order on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "brand": "",
+                "unit": "1 pc"
+            },
+            "featured": 1,
+            "status": "active"
+        },
+        {
+            "type": "product",
+            "category": "Clothing",
+            "name": "Sample product 2",
+            "short": "One line about the product",
+            "long": "",
+            "price": 1299,
+            "discount_price": null,
+            "images": [
+                "stock/shop/clothes-rack.jpg"
+            ],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Order on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "brand": "",
+                "unit": "1 pc"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "product",
+            "category": "Clothing",
+            "name": "Sample product 3",
+            "short": "One line about the product",
+            "long": "",
+            "price": 599,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Order on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "brand": "",
+                "unit": "1 pc"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "product",
+            "category": "Clothing",
+            "name": "Sample product 4",
+            "short": "One line about the product",
+            "long": "",
+            "price": 1499,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Order on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "brand": "",
+                "unit": "1 pc"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "product",
+            "category": "Gifts & home",
+            "name": "Sample product 5",
+            "short": "One line about the product — size, material, use",
+            "long": "",
+            "price": 349,
+            "discount_price": null,
+            "images": [
+                "stock/shop/jar-shelves.jpg"
+            ],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Order on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "brand": "",
+                "unit": "1 jar"
+            },
+            "featured": 1,
+            "status": "active"
+        },
+        {
+            "type": "product",
+            "category": "Gifts & home",
+            "name": "Sample product 6",
+            "short": "One line about the product",
+            "long": "",
+            "price": 1999,
+            "discount_price": null,
+            "images": [
+                "stock/shop/counter-display.jpg"
+            ],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Order on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "brand": "",
+                "unit": "1 pc"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "product",
+            "category": "Gifts & home",
+            "name": "Sample gift hamper",
+            "short": "Packed and ready to gift",
+            "long": "",
+            "price": 999,
+            "discount_price": null,
+            "images": [
+                "stock/shop/shopping-bags.jpg"
+            ],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Order on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "brand": "",
+                "unit": "1 box"
+            },
+            "featured": 1,
+            "status": "active"
+        },
+        {
+            "type": "product",
+            "category": "Gifts & home",
+            "name": "Sample product 8",
+            "short": "One line about the product",
+            "long": "",
+            "price": 249,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Order on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "brand": "",
+                "unit": "1 pc"
+            },
+            "featured": 0,
+            "status": "active"
+        }
+    ],
+    "form": null,
+    "created": "2026-10-06T00:00:00+05:30"
+}

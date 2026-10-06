@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require_login();
 
-// Actions — GET: list | add | edit    POST: save | archive | unarchive | delete
+// Actions — GET: list | add | edit    POST: save | duplicate | archive | unarchive | delete
 
 $self = admin_url('sites.php');
 $action = query('action', 'list');
@@ -38,6 +38,13 @@ if (is_post()) {
             'package'       => input('package'),
             'slug'          => input('slug'),
         ];
+        // A new site can start from a blueprint: type, region, pages, sample content and design come from it.
+        $blueprintKey = $existing ? '' : input('blueprint');
+        $blueprint = $blueprintKey !== '' ? BlueprintRepository::find($blueprintKey) : null;
+        if ($blueprint) {
+            $data['business_type'] = $blueprint['business_type'];
+            $data['website_type'] = $blueprint['website_type'];
+        }
         $rules = [
             'client_id'     => 'required|int',
             'name'          => 'required|max:150',
@@ -59,6 +66,9 @@ if (is_post()) {
         }
         $errors = Validator::validate($data, $rules, ['client_id' => 'Client', 'name' => 'Business name']);
         $region = array_key_exists(input('region'), Engine\Region::options()) ? input('region') : Engine\Region::DEFAULT;
+        if ($blueprintKey !== '' && !$blueprint) {
+            $errors['blueprint'] = 'That blueprint no longer exists.';
+        }
 
         // New sites need an active client; an existing site may keep its (now archived) client.
         if (!isset($errors['client_id'])) {
@@ -80,8 +90,20 @@ if (is_post()) {
                 flash('success', 'Site updated.');
             } else {
                 ['id' => $id, 'slug' => $savedSlug] = SiteRepository::create($data);
-                SiteRepository::saveTheme($id, ['preset' => $designPreset]);
-                flash('success', 'Site created as Draft, with default pages for its website type.');
+                if ($blueprint) {
+                    try {
+                        $made = Blueprint::apply($blueprint, $id, $blueprintKey);
+                        $region = input('region_touched') === '1' ? $region : (string) $blueprint['region'];
+                        flash('success', "Site created from “{$blueprint['name']}”: {$made['pages']} page(s), {$made['sections']} sections, {$made['items']} sample items, {$made['photos']} stock photos. Fill in Business info next — the publish checklist lists the sample content that is still there.");
+                    } catch (Throwable $e) {
+                        SiteRepository::delete($id);
+                        flash('danger', 'The blueprint could not be applied: ' . $e->getMessage());
+                        redirect(admin_url('sites.php', ['action' => 'add']));
+                    }
+                } else {
+                    SiteRepository::saveTheme($id, ['preset' => $designPreset]);
+                    flash('success', 'Site created as Draft, with default pages for its website type.');
+                }
             }
             // Country: currency, phone rules, timezone (Engine\Region).
             $saved = SiteRepository::find($id);
@@ -89,6 +111,16 @@ if (is_post()) {
             if (($settings['region'] ?? Engine\Region::DEFAULT) !== $region) {
                 $settings['region'] = $region;
                 SiteRepository::saveSettings($id, $settings);
+            }
+            // A site from a blueprint starts with its legal pages, in the wording of its country
+            // (ones the blueprint brought are kept).
+            if (!$existing && $blueprint) {
+                Engine\Region::set(Engine\Region::get($region));
+                $fresh = SiteRepository::find($id);
+                $keys = in_array($fresh['business_type'], Engine\LegalTemplates::REFUND_DEFAULT, true) ? ['privacy', 'terms', 'refund'] : ['privacy', 'terms'];
+                if ($legalMade = PageRepository::createLegal($fresh, $keys, false)) {
+                    flash('info', 'Legal pages created (' . Engine\Region::options()[$region] . ' wording): ' . implode(', ', $legalMade) . '. Read them once.');
+                }
             }
             if ($savedSlug !== $requestedSlug) {
                 flash('info', "Slug \"{$requestedSlug}\" was already taken, so \"{$savedSlug}\" was used.");
@@ -103,6 +135,22 @@ if (is_post()) {
         $return = safe_return(input('return'), $self);
 
         switch ($postAction) {
+            case 'duplicate':
+                $name = trim(input('name'));
+                $client = ClientRepository::find(input_int('client_id'));
+                if ($name === '' || mb_strlen($name) > 150 || !$client || $client['archived_at']) {
+                    flash('danger', 'Duplicate: give the copy a name (max 150 characters) and choose an active client.');
+                    redirect(admin_url('sites.php', ['action' => 'edit', 'id' => $id]) . '#reuse');
+                }
+                try {
+                    $copy = SiteDuplicator::duplicate($existing, (int) $client['id'], $name);
+                } catch (Throwable $e) {
+                    flash('danger', 'The site could not be copied: ' . $e->getMessage());
+                    redirect(admin_url('sites.php', ['action' => 'edit', 'id' => $id]) . '#reuse');
+                }
+                flash('success', "Copy created as Draft: “{$name}” ({$copy['media']} media file(s) copied). Exports, versions, domain and tracking were not copied.");
+                redirect(admin_url('sites.php', ['action' => 'edit', 'id' => $copy['id']]));
+
             case 'archive':
                 SiteRepository::setArchived($id, true);
                 flash('success', "Site \"{$existing['name']}\" archived.");
@@ -282,6 +330,24 @@ require __DIR__ . '/partials/header.php';
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="id" value="<?= (int) $site['id'] ?>">
             <div class="card-body row g-3">
+                <?php if (!$site['id'] && ($blueprintOptions = BlueprintRepository::options())): ?>
+                <div class="col-12">
+                    <label class="form-label" for="blueprint">Start from a blueprint</label>
+                    <select class="form-select<?= invalid($errors, 'blueprint') ?>" id="blueprint" name="blueprint" data-blueprint-select>
+                        <option value="">— Empty site (default pages only) —</option>
+                        <?php $chosenBlueprint = is_post() ? input('blueprint') : query('blueprint'); foreach ($blueprintOptions as $group => $options): ?>
+                            <optgroup label="<?= e($group) ?>">
+                                <?php foreach (BlueprintRepository::all() as $b): if (!isset($options[$b['key']])) continue; ?>
+                                    <option value="<?= e($b['key']) ?>" data-business="<?= e($b['business_type']) ?>" data-website="<?= e($b['website_type']) ?>" data-region="<?= e($b['region']) ?>"<?= $chosenBlueprint === $b['key'] ? ' selected' : '' ?>><?= e($options[$b['key']]) ?> · <?= (int) $b['pages'] ?> page(s), <?= (int) $b['sections'] ?> sections</option>
+                                <?php endforeach; ?>
+                            </optgroup>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-text">A ready site: pages, sections, sample items and design. Business type, website type and region come from the blueprint. <a href="<?= e(admin_url('blueprints.php')) ?>">Manage blueprints</a></div>
+                    <?= field_error($errors, 'blueprint') ?>
+                    <input type="hidden" name="region_touched" value="0" data-region-touched>
+                </div>
+                <?php endif; ?>
                 <div class="col-md-6">
                     <label class="form-label" for="client_id">Client <span class="text-danger">*</span></label>
                     <select class="form-select<?= invalid($errors, 'client_id') ?>" id="client_id" name="client_id" required>
@@ -362,7 +428,69 @@ require __DIR__ . '/partials/header.php';
                 <a class="btn btn-outline-secondary" href="<?= e($self) ?>">Cancel</a>
             </div>
         </form>
+
+        <?php if ($site['id']): ?>
+        <div class="card shadow-sm mt-4" id="reuse" style="max-width: 900px">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-copy"></i> Reuse this site</div>
+            <div class="card-body row g-4">
+                <form class="col-md-6" method="post" action="<?= e(admin_url('blueprints.php')) ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="from_site">
+                    <input type="hidden" name="site" value="<?= (int) $site['id'] ?>">
+                    <h3 class="h6">Save as blueprint</h3>
+                    <p class="small text-secondary">Pages, sections, design and a few sample items become a starter for new sites. The business’s name, contacts, links, logo and own photos are taken out; saving is refused if anything of the client is left.</p>
+                    <label class="form-label small fw-semibold" for="bp-name">Blueprint name</label>
+                    <div class="input-group">
+                        <input class="form-control" id="bp-name" name="name" maxlength="100" required placeholder="<?= e(Options::label(Options::BUSINESS_TYPES, $site['business_type'])) ?>">
+                        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-bookmark-plus"></i> Save</button>
+                    </div>
+                </form>
+                <form class="col-md-6" method="post" action="<?= e($self) ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="duplicate">
+                    <input type="hidden" name="id" value="<?= (int) $site['id'] ?>">
+                    <h3 class="h6">Duplicate site</h3>
+                    <p class="small text-secondary">A full copy as a new Draft: Business info, pages, items, design and media. Not copied: exports, versions, domain, tracking.</p>
+                    <label class="form-label small fw-semibold" for="dup-name">Name of the copy</label>
+                    <input class="form-control mb-2" id="dup-name" name="name" maxlength="150" required value="<?= e(mb_substr($site['name'] . ' (copy)', 0, 150)) ?>">
+                    <label class="form-label small fw-semibold" for="dup-client">Client</label>
+                    <div class="input-group">
+                        <select class="form-select" id="dup-client" name="client_id" required>
+                            <?= select_options($clientOptions, (string) $site['client_id']) ?>
+                        </select>
+                        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-copy"></i> Duplicate</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <?php endif; ?>
     <?php endif; ?>
 <?php endif; ?>
 
+<script>
+// New site from a blueprint: its business type, website type and region are filled in and locked.
+(function () {
+    var select = document.querySelector('[data-blueprint-select]');
+    if (!select) return;
+    var fields = {business: document.getElementById('business_type'), website: document.getElementById('website_type'), region: document.getElementById('region')};
+    var preset = document.getElementById('design_preset');
+    var touched = document.querySelector('[data-region-touched]');
+    fields.region.addEventListener('change', function () { touched.value = '1'; });
+    function apply() {
+        var opt = select.options[select.selectedIndex];
+        var on = !!select.value;
+        ['business', 'website'].forEach(function (k) {
+            if (on) fields[k].value = opt.dataset[k];
+            // not disabled (a disabled field is not sent): only made read-only to the eye
+            fields[k].style.pointerEvents = on ? 'none' : '';
+            fields[k].classList.toggle('bg-body-secondary', on);
+            fields[k].tabIndex = on ? -1 : 0;
+        });
+        if (on && touched.value !== '1') fields.region.value = opt.dataset.region;
+        if (preset) { preset.disabled = on; }
+    }
+    select.addEventListener('change', apply);
+    apply();
+})();
+</script>
 <?php require __DIR__ . '/partials/footer.php'; ?>

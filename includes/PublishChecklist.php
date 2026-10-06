@@ -117,6 +117,18 @@ stock/") + (str_starts_with($files, 'stock/') ? 1 : 0); // library copies + dire
             $check($stock === 0, 'warning', "{$stock} sample photo(s) from the stock library are still used — replace them with the client’s own.", $url('media.php'), 'Own photos');
         }
 
+        // --- Blueprint sample content that was never changed
+        $samples = Blueprint::remainingSamples($site, $data);
+        if ($samples['texts']) {
+            $items[] = ['level' => 'warning', 'message' => 'Sample text abhi bhi hai (' . count($samples['texts']) . '): ' . self::list($samples['texts']), 'fix' => $url('pages.php')];
+        }
+        if ($samples['items']) {
+            $items[] = ['level' => 'warning', 'message' => "{$samples['items']} sample item(s) from the blueprint are still in the Content tab — replace them with the real ones.", 'fix' => $url('items.php')];
+        }
+        if (!$samples['texts'] && !$samples['items'] && isset(SiteRepository::settings($site)['blueprint'])) {
+            $passed[] = 'Blueprint sample content replaced';
+        }
+
         // --- The built site (ExportChecker), one line per kind of problem
         foreach (['errors' => 'error', 'warnings' => 'warning'] as $list => $level) {
             $groups = [];

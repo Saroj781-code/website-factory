@@ -1,0 +1,980 @@
+{
+    "format": 1,
+    "name": "Clinic",
+    "business_type": "clinic",
+    "website_type": "single",
+    "region": "IN",
+    "stock_folder": "clinic",
+    "theme": {
+        "preset": "modern",
+        "choices": [],
+        "colors": [],
+        "overrides": [],
+        "custom_css": ""
+    },
+    "preset_layer": null,
+    "settings": {
+        "header": {
+            "variant": "",
+            "settings": {
+                "sticky": true,
+                "shrink": true,
+                "mobile_menu": "slide",
+                "logo_height": 42,
+                "cta": {
+                    "label": "Book appointment",
+                    "type": "call",
+                    "value": ""
+                },
+                "topbar_phone": true,
+                "topbar_email": false,
+                "topbar_hours": "",
+                "topbar_offer": ""
+            }
+        },
+        "footer": {
+            "variant": "",
+            "settings": {
+                "about": "{tagline}",
+                "show_columns": true,
+                "show_hours": true,
+                "show_social": true,
+                "banner_heading": "Need to see a doctor at {business}?",
+                "banner_text": "Call or WhatsApp us — we reply fast.",
+                "banner_cta": {
+                    "label": "Chat on WhatsApp",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "copyright": "© {year} {business}. All rights reserved.",
+                "credit": true,
+                "credit_url": ""
+            }
+        },
+        "elements": {
+            "variant": "",
+            "settings": {
+                "floating": "whatsapp",
+                "floating_side": "right",
+                "whatsapp_message": "Hi {business}, I found you on your website.",
+                "bottom_bar": true,
+                "bottom_bar_items": [
+                    {
+                        "action": "call",
+                        "label": "Call"
+                    },
+                    {
+                        "action": "whatsapp",
+                        "label": "WhatsApp"
+                    },
+                    {
+                        "action": "direction",
+                        "label": "Directions"
+                    }
+                ],
+                "announce": false,
+                "announce_text": "",
+                "announce_link": "",
+                "announce_bg": "",
+                "announce_color": "",
+                "announce_start": "",
+                "announce_end": "",
+                "back_to_top": true,
+                "dark_toggle": true
+            }
+        },
+        "seo": {
+            "title_pattern": "{page} | {site}, {city}",
+            "home_title": "{site} — {tagline}",
+            "delay_tracking": true
+        },
+        "region": "IN"
+    },
+    "pages": [
+        {
+            "title": "Home",
+            "slug": "home",
+            "type": "normal",
+            "in_menu": 1,
+            "sections": [
+                {
+                    "type": "hero",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Family clinic in {city}",
+                        "heading": "Caring doctors, close to home",
+                        "text": "<p>Consultations, health check-ups and tests under one roof. Short waiting time, clear advice.</p>",
+                        "image": "stock/clinic/waiting-room.jpg",
+                        "image_alt": "Waiting area at {business}",
+                        "overlay": 55,
+                        "primary_cta": {
+                            "label": "Book on WhatsApp",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "Call the clinic",
+                            "type": "call",
+                            "value": ""
+                        },
+                        "images": [],
+                        "slides": [],
+                        "badges": [
+                            {
+                                "value": "15+",
+                                "label": "Years of practice"
+                            },
+                            {
+                                "value": "20,000+",
+                                "label": "Patients treated"
+                            }
+                        ],
+                        "offer_badge": "Flat 20% off",
+                        "offer_note": "On your first order",
+                        "highlights": "Same-day appointments\nReports on WhatsApp\nWheelchair friendly",
+                        "show_status": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "about",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "About the clinic",
+                        "heading": "A clinic that knows your family",
+                        "text": "<p>{business} has looked after families in {city} for over 15 years. We keep things simple: an honest diagnosis, only the tests you need, and medicines explained in plain language.</p>",
+                        "image": "stock/clinic/exam-room.jpg",
+                        "image_alt": "Examination room at {business}",
+                        "stats": [
+                            {
+                                "value": "15+",
+                                "label": "Years"
+                            },
+                            {
+                                "value": "3",
+                                "label": "Doctors"
+                            }
+                        ],
+                        "cta": {
+                            "label": "Book an appointment",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Why choose us",
+                        "heading": "Healthcare that respects your time",
+                        "intro": "",
+                        "image": "stock/clinic/doctor-desk.jpg",
+                        "image_alt": "Consultation room at {business}",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "clock",
+                                "title": "Short waiting time",
+                                "text": "Appointments are kept on time; walk-ins get a token."
+                            },
+                            {
+                                "icon": "shield-check",
+                                "title": "Qualified doctors",
+                                "text": "Registered, experienced doctors who explain every step."
+                            },
+                            {
+                                "icon": "heart-pulse",
+                                "title": "Tests in the clinic",
+                                "text": "ECG, sugar and routine blood tests without going elsewhere."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Book an appointment",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Why us",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "services",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Services",
+                        "heading": "Consultations and tests",
+                        "intro": "Fees are for one visit. Ask us about package prices.",
+                        "columns": "3",
+                        "source": "library",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 8,
+                            "sort": "manual"
+                        },
+                        "group": true,
+                        "items": [
+                            {
+                                "icon": "star",
+                                "title": "Service one",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            },
+                            {
+                                "icon": "award",
+                                "title": "Service two",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            },
+                            {
+                                "icon": "clock",
+                                "title": "Service three",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            }
+                        ],
+                        "cta": {
+                            "label": "Ask about a service",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Services",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "team",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Our doctors",
+                        "heading": "Meet the doctors",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Doctor name 1",
+                                "role": "General Physician",
+                                "qualification": "MBBS, MD (Medicine)",
+                                "experience": "15 years",
+                                "bio": "Fever, diabetes, blood pressure and thyroid care.",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Doctor name 2",
+                                "role": "Paediatrician",
+                                "qualification": "MBBS, DCH",
+                                "experience": "10 years",
+                                "bio": "Newborn care, vaccination and child nutrition.",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Doctor name 3",
+                                "role": "Gynaecologist",
+                                "qualification": "MBBS, MS (O&G)",
+                                "experience": "12 years",
+                                "bio": "Pregnancy care and women’s health.",
+                                "photo": ""
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Doctors",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "stats",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "",
+                        "heading": "Trusted by families in {city}",
+                        "items": [
+                            {
+                                "value": "15",
+                                "prefix": "",
+                                "suffix": "+",
+                                "label": "Years of practice"
+                            },
+                            {
+                                "value": "20000",
+                                "prefix": "",
+                                "suffix": "+",
+                                "label": "Patients treated"
+                            },
+                            {
+                                "value": "3",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Doctors"
+                            },
+                            {
+                                "value": "4.8",
+                                "prefix": "",
+                                "suffix": "★",
+                                "label": "Patient rating"
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gallery",
+                        "heading": "Inside the clinic",
+                        "intro": "",
+                        "images": [
+                            "stock/clinic/waiting-room.jpg",
+                            "stock/clinic/doctor-desk.jpg",
+                            "stock/clinic/exam-room.jpg",
+                            "stock/clinic/corridor-seats.jpg",
+                            "stock/clinic/stethoscope-laptop.jpg",
+                            "stock/clinic/stethoscope-paper.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Gallery",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "timings",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Timings",
+                        "heading": "Clinic hours",
+                        "intro": "",
+                        "show_status": true,
+                        "show_contact": true,
+                        "note": "For emergencies outside clinic hours, please go to the nearest hospital."
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Timings",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "testimonials",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Reviews",
+                        "heading": "What patients say",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Customer name 1",
+                                "text": "The doctor listened patiently and explained the medicines clearly. No long wait.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer name 2",
+                                "text": "Got my reports on WhatsApp the same evening. Very clean clinic.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer name 3",
+                                "text": "Very good with children. My son was not scared at all.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "google",
+                                "photo": ""
+                            }
+                        ],
+                        "show_summary": true,
+                        "reviews_link": ""
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Reviews",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "faq",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "FAQ",
+                        "heading": "Before you visit",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "question": "Do I need an appointment?",
+                                "answer": "Appointments are seen first. Walk-ins are welcome and get a token at the desk."
+                            },
+                            {
+                                "question": "How do I book?",
+                                "answer": "Message us on WhatsApp or call the clinic during working hours."
+                            },
+                            {
+                                "question": "Which payment methods do you accept?",
+                                "answer": "Cash, UPI and cards."
+                            },
+                            {
+                                "question": "Can I get my reports on my phone?",
+                                "answer": "Yes — reports are sent on WhatsApp as soon as they are ready."
+                            }
+                        ],
+                        "open_first": true,
+                        "help_title": "Still have a question?",
+                        "help_text": "Message us on WhatsApp — we usually reply within minutes.",
+                        "cta": {
+                            "label": "Ask a question",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "schema": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "FAQ",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "map",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Find us",
+                        "heading": "How to reach the clinic",
+                        "intro": "",
+                        "landmark": "",
+                        "height": "md",
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Location",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "contact",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Contact",
+                        "heading": "Book an appointment",
+                        "intro": "Tell us your name, the problem and a time that suits you.",
+                        "show_form": true,
+                        "form_title": "Request an appointment",
+                        "button_label": "Send on WhatsApp",
+                        "show_map": false,
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Contact",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                }
+            ]
+        }
+    ],
+    "categories": [
+        {
+            "type": "service",
+            "name": "Consultation",
+            "image": "stock/clinic/doctor-desk.jpg"
+        },
+        {
+            "type": "service",
+            "name": "Tests & procedures",
+            "image": "stock/clinic/exam-room.jpg"
+        }
+    ],
+    "items": [
+        {
+            "type": "service",
+            "category": "Consultation",
+            "name": "General consultation",
+            "short": "Fever, cough, infections, lifestyle conditions",
+            "long": "",
+            "price": 400,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "heart-pulse",
+                "duration": "15 min"
+            },
+            "featured": 1,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Consultation",
+            "name": "Follow-up visit",
+            "short": "Within 7 days of your first visit",
+            "long": "",
+            "price": 200,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "calendar-check",
+                "duration": "10 min"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Consultation",
+            "name": "Child health check",
+            "short": "Growth, nutrition and vaccination advice",
+            "long": "",
+            "price": 500,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "people",
+                "duration": "20 min"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Consultation",
+            "name": "Diabetes & BP review",
+            "short": "Readings, medicines and diet plan",
+            "long": "",
+            "price": 500,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "droplet",
+                "duration": "20 min"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Tests & procedures",
+            "name": "Full body check-up",
+            "short": "Blood tests, ECG and doctor review",
+            "long": "",
+            "price": 1999,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "shield-check",
+                "duration": "60 min"
+            },
+            "featured": 1,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Tests & procedures",
+            "name": "ECG",
+            "short": "Report in 15 minutes",
+            "long": "",
+            "price": 300,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "lightning-charge",
+                "duration": "15 min"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Tests & procedures",
+            "name": "Blood sugar test",
+            "short": "Fasting or random",
+            "long": "",
+            "price": 80,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "droplet",
+                "duration": "5 min"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Tests & procedures",
+            "name": "Dressing & minor procedures",
+            "short": "Wound care and suture removal",
+            "long": "",
+            "price": 250,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "capsule",
+                "duration": "20 min"
+            },
+            "featured": 0,
+            "status": "active"
+        }
+    ],
+    "form": null,
+    "created": "2026-10-06T00:00:00+05:30"
+}

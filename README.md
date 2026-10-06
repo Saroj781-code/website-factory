@@ -252,6 +252,19 @@ site + page + sections + Business info + theme
 - The dashboard shows the last backup and warns about a failed run, a backup older than 2 days, a missing password and a destination inside the project.
 - Restore steps, Task Scheduler set-up and the record of the test restore: `tools/restore.md`.
 
+### Blueprints, duplicate site (Phase 7A-1)
+
+- A blueprint is one JSON document: website type, region, theme, header/footer settings, pages with their sections (type, variant, style, sample content), item categories and a few sample items. Built-in ones live in `blueprints/sites/*.json` (read-only); saved ones in the `presets` table. **Blueprints** in the menu: preview, rename, delete, export / import JSON.
+- **New site → Start from a blueprint** fills the site: stock photos are imported into its Media library, sample texts and items are remembered (`settings.blueprint`), and the publish checklist warns while they are still there ("Sample text abhi bhi hai…").
+- **Site → Details → Save as blueprint** (`Blueprint::fromSite`). Client data never goes in:
+  - name, city, address parts → `{business}`, `{city}`, `{address}`; phones, e-mails, links, social handles removed; team and reviewer names → "Team member" / "Customer name" (and "the team" where other texts mention them); coverage areas → "Area 1…"; map landmark and reviewer location emptied; custom-HTML sections left out.
+  - photos: one that is already a stock photo (same file hash as a file in `stock/`) stays; an own photo in a section or on a category is replaced by a photo from `stock/{business-type}/` (by file name when it fits); own photos of sample items are dropped, never replaced.
+  - sample items: at most 8 categories × 4 items per item type, items with photos first.
+  - then the final check (`Blueprint::audit`) reads the whole blueprint again; any own media, phone number, e-mail, link, handle, name, address or city left **blocks the save** and is listed. An imported JSON goes through the same cleaning as the editor (`Blueprint::validate`) and the same check.
+  - what no check can know (a description that only fits that business) stays: read the preview once.
+- **Duplicate site** (`SiteDuplicator`): a full copy as a new Draft for the same or another client — Business info, pages, items, design, media files (by hash, no double files). Not copied: exports, versions, redirects, domain, tracking IDs.
+- Stock photos: `stock/{business-type}/`, credits in `stock/CREDITS.md`. `stock/dental/` is kept for a future Dental blueprint.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:
