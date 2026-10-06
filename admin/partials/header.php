@@ -10,6 +10,7 @@ $navItems = [
     'clients'   => ['Clients', 'bi-people', admin_url('clients.php'), true],
     'sites'     => ['Sites', 'bi-globe2', admin_url('sites.php'), true],
     'blueprints' => ['Blueprints', 'bi-bookmarks', admin_url('blueprints.php'), true],
+    'blocks'     => ['Saved blocks', 'bi-bookmark-plus', admin_url('blocks.php'), true],
     'leads'     => ['Leads', 'bi-inbox', admin_url('coming-soon.php', ['m' => 'leads']), false],
     'payments'  => ['Payments', 'bi-cash-coin', admin_url('coming-soon.php', ['m' => 'payments']), false],
     'renewals'  => ['Renewals', 'bi-arrow-repeat', admin_url('coming-soon.php', ['m' => 'renewals']), false],

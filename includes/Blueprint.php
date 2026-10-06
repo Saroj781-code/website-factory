@@ -67,52 +67,9 @@ final class Blueprint
     {
         $siteId = (int) $site['id'];
         $snap = VersionRepository::snapshot($siteId);
-        $media = MediaRepository::map($siteId);
-        $info = SiteRepository::info($siteId);
-        $client = DB::one('SELECT name, business_name, phone, alt_phone, email, city FROM clients WHERE id = ?', [(int) $site['client_id']]) ?? [];
-        $identity = self::identity($site, $info, $client);
-        $identity['people'] = self::people($snap);
         $report = ['texts_changed' => 0, 'photos_kept' => 0, 'photos_replaced' => 0, 'photos_removed' => 0, 'sections_dropped' => 0, 'items' => 0];
-
+        ['identity' => $identity, 'text' => $text, 'image' => $image, 'folder' => $folder] = self::cleaner($site, $snap, $report);
         $businessType = (string) $site['business_type'];
-        $folder = is_dir(APP_ROOT . '/stock/' . $businessType) ? $businessType : '';
-        $pool = $folder !== '' ? array_map(fn ($f) => 'stock/' . $folder . '/' . basename($f), glob(APP_ROOT . "/stock/{$folder}/*.{jpg,jpeg,png,webp}", GLOB_BRACE) ?: []) : [];
-        sort($pool);
-        $stock = StockPhotos::hashes(APP_ROOT);
-        $next = 0;
-        $swapped = [];
-        // $hint: words that say what the photo shows (a category and its dishes), to pick a fitting stock photo.
-        // $substitute false: an own photo is dropped, not replaced (sample items: a random dish photo misleads).
-        $image = function (string $value, string $hint = '', bool $substitute = true) use ($media, $stock, $pool, &$next, &$swapped, &$report): string {
-            $value = trim($value);
-            if ($value === '') {
-                return '';
-            }
-            if (preg_match('#^(stock|assets)/#', $value)) {
-                return $value;
-            }
-            $m = ($id = UrlRules::mediaId($value)) ? ($media[$id] ?? null) : null;
-            if ($m && !empty($m['hash']) && isset($stock[$m['hash']])) {
-                $report['photos_kept']++;
-                return $stock[$m['hash']]; // a stock photo already: keep it as such
-            }
-            if (!$m || !$pool || !$substitute) { // an own photo (or a link) and nothing to put in its place
-                $report['photos_removed']++;
-                return '';
-            }
-            if ($hint !== '') { // a category photo: only a stock photo whose name fits, never a random dish
-                $fit = $swapped[$value . '|' . $hint] ??= self::pickStock($pool, $hint, $swapped) ?? '';
-                $report[$fit === '' ? 'photos_removed' : 'photos_replaced']++;
-                return $fit;
-            }
-            $report['photos_replaced']++;
-            return $swapped[$value] ??= $pool[$next++ % count($pool)]; // the same own photo always becomes the same stock photo
-        };
-        $text = function (string $value) use ($identity, &$report): string {
-            $clean = self::scrub($value, $identity);
-            $report['texts_changed'] += $clean !== $value ? 1 : 0;
-            return $clean;
-        };
 
         // Categories and a few sample items per item type
         $catName = [];
@@ -136,27 +93,12 @@ final class Blueprint
                 if ((int) $s['page_id'] !== (int) $p['id']) {
                     continue;
                 }
-                $def = $registry->get((string) $s['type']);
-                if ($def === null || $s['type'] === 'custom-html') { // free HTML cannot be cleaned reliably
+                $clean = self::cleanSection($s, $text, $image, $catName, $keptCategories, $report);
+                if ($clean === null) {
                     $report['sections_dropped']++;
                     continue;
                 }
-                $content = $form->normalize($def['fields'], json_decode((string) ($s['content_json'] ?? ''), true) ?: []);
-                $content = self::mapFields($def['fields'], $content, function (string $type, mixed $v, array $f) use ($text, $image, $catName, $keptCategories, $s, &$report) {
-                    if ($how = self::LOCAL_FIELDS[$s['type']][$f['name']] ?? null) {
-                        $lines = count(array_filter(array_map('trim', explode("\n", (string) $v))));
-                        $report['texts_changed'] += $lines > 0 ? 1 : 0;
-                        return $how === 'list' && $lines > 0 ? implode("\n", array_map(fn ($k) => 'Area ' . $k, range(1, min($lines, 8)))) : '';
-                    }
-                    return self::scrubValue($type, $v, $f, $text, $image, $catName, $keptCategories, self::PEOPLE_SECTIONS[$s['type']] ?? null);
-                });
-                $styleFields = Engine\SectionStyle::fields();
-                $style = $form->normalize($styleFields, json_decode((string) ($s['style_json'] ?? ''), true) ?: []);
-                $style = self::mapFields($styleFields, $style, fn (string $type, mixed $v, array $f) => self::scrubValue($type, $v, $f, $text, $image, [], [], null));
-                $sections[] = [
-                    'type' => (string) $s['type'], 'variant' => (string) $s['variant'], 'visibility' => (string) ($s['visibility'] ?? 'all'),
-                    'is_enabled' => (int) $s['is_enabled'], 'content' => $content, 'style' => $style, 'custom_css' => (string) ($s['custom_css'] ?? ''),
-                ];
+                $sections[] = $clean;
             }
             $pages[] = [
                 'title' => $text((string) $p['title']), 'slug' => (string) $p['slug'], 'type' => (string) ($p['type'] ?? 'normal'),
@@ -268,6 +210,109 @@ final class Blueprint
         return [$categories, $items];
     }
 
+    /**
+     * The cleaning tools for one site: who the business is, a text cleaner and an image cleaner.
+     * $report counts what they change.
+     * @return array{identity: array, text: callable, image: callable, folder: string}
+     */
+    private static function cleaner(array $site, array $snap, array &$report): array
+    {
+        $siteId = (int) $site['id'];
+        $media = MediaRepository::map($siteId);
+        $info = SiteRepository::info($siteId);
+        $client = DB::one('SELECT name, business_name, phone, alt_phone, email, city FROM clients WHERE id = ?', [(int) $site['client_id']]) ?? [];
+        $identity = self::identity($site, $info, $client);
+        $identity['people'] = self::people($snap);
+        $businessType = (string) $site['business_type'];
+        $folder = is_dir(APP_ROOT . '/stock/' . $businessType) ? $businessType : '';
+        $pool = $folder !== '' ? array_map(fn ($f) => 'stock/' . $folder . '/' . basename($f), glob(APP_ROOT . "/stock/{$folder}/*.{jpg,jpeg,png,webp}", GLOB_BRACE) ?: []) : [];
+        sort($pool);
+        $stock = StockPhotos::hashes(APP_ROOT);
+        $next = 0;
+        $swapped = [];
+        // $hint: words that say what the photo shows (a category and its dishes), to pick a fitting stock photo.
+        // $substitute false: an own photo is dropped, not replaced (sample items: a random dish photo misleads).
+        $image = function (string $value, string $hint = '', bool $substitute = true) use ($media, $stock, $pool, &$next, &$swapped, &$report): string {
+            $value = trim($value);
+            if ($value === '') {
+                return '';
+            }
+            if (preg_match('#^(stock|assets)/#', $value)) {
+                return $value;
+            }
+            $m = ($id = UrlRules::mediaId($value)) ? ($media[$id] ?? null) : null;
+            if ($m && !empty($m['hash']) && isset($stock[$m['hash']])) {
+                $report['photos_kept']++;
+                return $stock[$m['hash']]; // a stock photo already: keep it as such
+            }
+            if (!$m || !$pool || !$substitute) { // an own photo (or a link) and nothing to put in its place
+                $report['photos_removed']++;
+                return '';
+            }
+            if ($hint !== '') { // a category photo: only a stock photo whose name fits, never a random dish
+                $fit = $swapped[$value . '|' . $hint] ??= self::pickStock($pool, $hint, $swapped) ?? '';
+                $report[$fit === '' ? 'photos_removed' : 'photos_replaced']++;
+                return $fit;
+            }
+            $report['photos_replaced']++;
+            return $swapped[$value] ??= $pool[$next++ % count($pool)]; // the same own photo always becomes the same stock photo
+        };
+        $text = function (string $value) use ($identity, &$report): string {
+            $clean = self::scrub($value, $identity);
+            $report['texts_changed'] += $clean !== $value ? 1 : 0;
+            return $clean;
+        };
+        return ['identity' => $identity, 'text' => $text, 'image' => $image, 'folder' => $folder];
+    }
+
+    /**
+     * One section row, cleaned: null for a type that is not installed or cannot be cleaned (free HTML).
+     * @return ?array{type: string, variant: string, visibility: string, is_enabled: int, content: array, style: array, custom_css: string}
+     */
+    private static function cleanSection(array $s, callable $text, callable $image, array $catName, array $keptCategories, array &$report): ?array
+    {
+        $def = SectionRegistry::instance()->get((string) $s['type']);
+        if ($def === null || $s['type'] === 'custom-html') { // free HTML cannot be cleaned reliably
+            return null;
+        }
+        $form = new SchemaForm();
+        $content = $form->normalize($def['fields'], json_decode((string) ($s['content_json'] ?? ''), true) ?: []);
+        $content = self::mapFields($def['fields'], $content, function (string $type, mixed $v, array $f) use ($text, $image, $catName, $keptCategories, $s, &$report) {
+            if ($how = self::LOCAL_FIELDS[$s['type']][$f['name']] ?? null) {
+                $lines = count(array_filter(array_map('trim', explode("\n", (string) $v))));
+                $report['texts_changed'] += $lines > 0 ? 1 : 0;
+                return $how === 'list' && $lines > 0 ? implode("\n", array_map(fn ($k) => 'Area ' . $k, range(1, min($lines, 8)))) : '';
+            }
+            return self::scrubValue($type, $v, $f, $text, $image, $catName, $keptCategories, self::PEOPLE_SECTIONS[$s['type']] ?? null);
+        });
+        $styleFields = Engine\SectionStyle::fields();
+        $style = $form->normalize($styleFields, json_decode((string) ($s['style_json'] ?? ''), true) ?: []);
+        $style = self::mapFields($styleFields, $style, fn (string $type, mixed $v, array $f) => self::scrubValue($type, $v, $f, $text, $image, [], [], null));
+        return [
+            'type' => (string) $s['type'], 'variant' => (string) $s['variant'], 'visibility' => (string) ($s['visibility'] ?? 'all'),
+            'is_enabled' => (int) $s['is_enabled'], 'content' => $content, 'style' => $style, 'custom_css' => (string) ($s['custom_css'] ?? ''),
+        ];
+    }
+
+    /**
+     * One section of a site as a saved block (Phase 7A-2): cleaned like a blueprint and put through
+     * the same final check. Item lists lose their category (ids differ in every site).
+     * @return array{block: ?array, problems: array, report: array<string, int>} block null when client data is left
+     */
+    public static function blockFromSection(array $site, array $section, string $name): array
+    {
+        $snap = VersionRepository::snapshot((int) $site['id']);
+        $report = ['texts_changed' => 0, 'photos_kept' => 0, 'photos_replaced' => 0, 'photos_removed' => 0, 'sections_dropped' => 0, 'items' => 0];
+        ['identity' => $identity, 'text' => $text, 'image' => $image] = self::cleaner($site, $snap, $report);
+        $clean = self::cleanSection($section, $text, $image, [], [], $report);
+        if ($clean === null) {
+            return ['block' => null, 'report' => $report, 'problems' => [['where' => 'Section', 'what' => 'Cannot be saved as a block',
+                'text' => 'Free HTML cannot be checked for client data — copy it by hand, or use “Copy to another site”.']]];
+        }
+        $block = ['name' => $name, 'section' => $clean];
+        $problems = self::audit($block, $identity);
+        return ['block' => $problems ? null : $block, 'problems' => $problems, 'report' => $report];
+    }
     /**
      * The stock photo whose file name fits the hint best, one that is not in use yet; null when none fits.
      * Hint: "Category name || dish | dish …" — only the category's own name decides ("Indian Breads" with
@@ -535,15 +580,125 @@ final class Blueprint
         // The blueprint's own name must not be the client's either.
         foreach (array_merge($id['names'], $id['words']) as $n) {
             if (mb_stripos((string) ($blueprint['name'] ?? ''), $n) !== false) {
-                $flag('Blueprint name', 'Business / client name', $n);
+                $flag('Name', 'Business / client name', $n);
             }
         }
         // One line per finding is enough.
         return array_values(array_intersect_key($problems, array_unique(array_map(fn ($p) => implode('|', $p), $problems))));
     }
 
-    // ------------------------------------------------------------------ validation (import)
+    // ------------------------------------------------------------------ copy to another client's site
 
+    /**
+     * What identifies a business in its own texts — for SectionCopier, when a section or page goes
+     * to a site of ANOTHER client. Unlike a blueprint, a copy keeps its texts; only this business's
+     * own name, numbers, e-mail and address are swapped for placeholders, which the target site
+     * fills from its own Business info.
+     */
+    public static function copyGuard(array $site): array
+    {
+        $siteId = (int) $site['id'];
+        $info = SiteRepository::info($siteId);
+        $client = DB::one('SELECT name, business_name, phone, alt_phone, email, city FROM clients WHERE id = ?', [(int) $site['client_id']]) ?? [];
+        $guard = self::identity($site, $info, $client);
+        $guard['people'] = self::people(VersionRepository::snapshot($siteId));
+
+        $core = fn (mixed $number): string => strlen($d = (string) preg_replace('/\D/', '', (string) $number)) >= 9 ? substr($d, -9) : ''; // without country code / leading 0
+        $phones = [];
+        $list = $info['phones_json'] ?? [];
+        foreach (is_array($list) ? $list : (json_decode((string) $list, true) ?: []) as $p) {
+            $phones[] = $core(is_array($p) ? ($p['number'] ?? '') : $p);
+        }
+        $phones[] = $core($client['phone'] ?? '');
+        $phones[] = $core($client['alt_phone'] ?? '');
+        $guard['whatsapp'] = $core($info['whatsapp'] ?? '');
+        $guard['phones'] = array_values(array_unique(array_filter($phones)));
+        $guard['emails'] = array_values(array_unique(array_filter(array_map(fn ($e) => mb_strtolower(trim((string) $e)), [$info['email'] ?? '', $client['email'] ?? '']))));
+        return $guard;
+    }
+
+    /** The source business's own name, numbers, e-mail, address and city → {business} {phone} {whatsapp} {email} {address} {city}. */
+    public static function guardText(string $value, array $g): string
+    {
+        if (trim($value) === '') {
+            return $value;
+        }
+        $v = $value;
+        foreach ($g['emails'] as $e) {
+            $v = str_ireplace($e, '{email}', $v);
+        }
+        $number = fn (string $core): string => '/(?<![\w.#{])(?:\+|00)?[\d\s\-().]{0,8}?' . implode('[\s\-().]*', str_split($core)) . '(?!\d)/';
+        if ($g['whatsapp'] !== '' && !in_array($g['whatsapp'], $g['phones'], true)) {
+            $v = (string) preg_replace($number($g['whatsapp']), '{whatsapp}', $v);
+        }
+        foreach ($g['phones'] as $core) {
+            $v = (string) preg_replace($number($core), '{phone}', $v);
+        }
+        $byLength = fn (array $list) => (usort($list, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a)) ? $list : $list);
+        foreach ($byLength($g['address']) as $a) {
+            $v = str_ireplace($a, '{address}', $v);
+        }
+        foreach ($byLength($g['names']) as $n) {
+            $v = str_ireplace($n, '{business}', $v);
+        }
+        foreach ($g['words'] as $w) {
+            $v = (string) preg_replace(self::wordPattern($w), '{business}', $v);
+        }
+        foreach ($byLength($g['cities']) as $c) {
+            $v = (string) preg_replace('/(?<![\p{L}{])' . preg_quote($c, '/') . '(?![\p{L}}])/iu', '{city}', $v);
+        }
+        return (string) preg_replace('/(\{(?:address|business|city)\})(?:[\s,&]+\1)+/', '$1', $v);
+    }
+
+    /**
+     * What guardText cannot replace and a person should look at: staff / reviewer names, other
+     * phone numbers, e-mail addresses, links and social handles.
+     * @return string[] e.g. 'staff or reviewer name “Ritika”'
+     */
+    public static function guardLeftovers(string $value, array $g): array
+    {
+        $text = trim(strip_tags($value));
+        if ($text === '') {
+            return [];
+        }
+        $found = [];
+        foreach ($g['people'] ?? [] as $p) {
+            if (preg_match('/(?<![\p{L}{])' . preg_quote($p, '/') . '(?![\p{L}}])/u', $text)) {
+                $found['p'] ??= 'staff or reviewer name “' . $p . '”'; // the longest match is enough
+            }
+        }
+        if (preg_match_all('/(?<![\w.#{])\+?\d[\d\s\-().]{7,}\d(?!\w)/', $text, $m)) {
+            foreach ($m[0] as $n) {
+                if (strlen((string) preg_replace('/\D/', '', $n)) >= 9) {
+                    $found[] = 'phone number “' . trim($n) . '”';
+                }
+            }
+        }
+        if (preg_match_all('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', $text, $m)) {
+            foreach ($m[0] as $e) {
+                $found[] = 'e-mail “' . $e . '”';
+            }
+        }
+        if (preg_match_all('#(?:https?://|www\.)[^\s<>"\')]+#i', $value, $m)) {
+            foreach ($m[0] as $u) {
+                $found[] = 'link “' . mb_strimwidth($u, 0, 60, '…') . '”';
+            }
+        }
+        if (preg_match_all('/(?<![\w.{])@[A-Za-z0-9_.]{3,}/', $text, $m)) {
+            foreach ($m[0] as $h) {
+                $found[] = 'social handle “' . $h . '”';
+            }
+        }
+        return array_values(array_unique($found));
+    }
+
+    /** Fields that hold local facts (service areas, a landmark, a reviewer's locality): section type => field names. */
+    public static function localFields(string $sectionType): array
+    {
+        return array_keys(self::LOCAL_FIELDS[$sectionType] ?? []);
+    }
+
+    // ------------------------------------------------------------------ validation (import)
     /**
      * Check and clean a blueprint from outside (JSON import): known section types only, every
      * value through the same cleaning as the editor, images only from stock/.
@@ -748,21 +903,8 @@ final class Blueprint
     {
         return DB::transaction(function () use ($bp, $siteId, $key) {
             // 1. Stock photos → this site's Media library ("stock/x.jpg" → "media:12")
-            $json = (string) json_encode($bp, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            preg_match_all('#"(stock/[^"]+\.(?:jpe?g|png|webp))"#i', $json, $m);
-            $processor = new MediaProcessor(APP_ROOT);
-            $map = [];
-            foreach (array_unique($m[1]) as $path) {
-                $file = APP_ROOT . '/' . $path;
-                if (str_contains($path, '..') || !is_file($file)) {
-                    $map['"' . $path . '"'] = '""'; // photo not in this installation's stock library
-                    continue;
-                }
-                $existing = MediaRepository::findByHash($siteId, MediaProcessor::hash($file));
-                $id = $existing ? (int) $existing['id'] : MediaRepository::create($siteId, $processor->process($file, basename($path), $siteId), basename($path), 'Samples');
-                $map['"' . $path . '"'] = '"media:' . $id . '"';
-            }
-            $bp = json_decode(strtr($json, $map), true);
+            $photos = 0;
+            $bp = self::importStock($bp, $siteId, $photos);
 
             // 2. Design and layout
             $site = SiteRepository::find($siteId);
@@ -829,7 +971,66 @@ final class Blueprint
             $settings['blueprint'] = ['key' => $key, 'name' => (string) $bp['name'], 'applied' => date('c'),
                                       'texts' => array_values(array_unique($sampleTexts)), 'items' => array_values(array_unique($sampleItems))];
             SiteRepository::saveSettings($siteId, $settings);
-            return ['pages' => count($bp['pages']), 'sections' => $sections, 'items' => count($bp['items']), 'photos' => count(array_filter($map, fn ($v) => $v !== '""'))];
+            return ['pages' => count($bp['pages']), 'sections' => $sections, 'items' => count($bp['items']), 'photos' => $photos];
+        });
+    }
+
+    /**
+     * Every "stock/x.jpg" in the data becomes a "media:12" of this site's Media library (folder
+     * "Samples"; a photo that is already there, by hash, is used again).
+     */
+    public static function importStock(array $data, int $siteId, int &$photos = 0): array
+    {
+        $json = (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        preg_match_all('#"(stock/[^"]+\.(?:jpe?g|png|webp))"#i', $json, $m);
+        $processor = new MediaProcessor(APP_ROOT);
+        $map = [];
+        foreach (array_unique($m[1]) as $path) {
+            $file = APP_ROOT . '/' . $path;
+            if (str_contains($path, '..') || !is_file($file)) {
+                $map['"' . $path . '"'] = '""'; // photo not in this installation's stock library
+                continue;
+            }
+            $existing = MediaRepository::findByHash($siteId, MediaProcessor::hash($file));
+            $id = $existing ? (int) $existing['id'] : MediaRepository::create($siteId, $processor->process($file, basename($path), $siteId), basename($path), 'Samples');
+            $map['"' . $path . '"'] = '"media:' . $id . '"';
+            $photos++;
+        }
+        return $map ? json_decode(strtr($json, $map), true) : $data;
+    }
+
+    /**
+     * Add a saved block (saved_blocks row, see blockFromSection) to a page as a new section at the end.
+     * Its texts count as sample content for the publish checklist.
+     * @return int new section id
+     */
+    public static function applyBlock(array $block, int $siteId, int $pageId): int
+    {
+        $def = SectionRegistry::instance()->get((string) $block['section_type']) ?? throw new InvalidArgumentException('This block’s section type is not installed.');
+        $variant = SectionRegistry::instance()->hasVariant($block['section_type'], (string) $block['variant']) ? (string) $block['variant'] : SectionRegistry::instance()->firstVariant($block['section_type']);
+        $form = new SchemaForm();
+        return DB::transaction(function () use ($block, $siteId, $pageId, $def, $variant, $form) {
+            $data = self::importStock(['content' => json_decode((string) ($block['content_json'] ?? ''), true) ?: [], 'style' => json_decode((string) ($block['style_json'] ?? ''), true) ?: []], $siteId);
+            $sampleTexts = [];
+            $content = self::mapFields($def['fields'], $form->normalize($def['fields'], $data['content']), function (string $type, mixed $v) use (&$sampleTexts) {
+                if ($type === 'items' && is_array($v)) {
+                    $v['category'] = ''; // categories belong to the site the block came from
+                    $v['source'] = ($v['source'] ?? '') === 'category' ? 'all' : ($v['source'] ?? 'all');
+                } elseif (in_array($type, ['text', 'textarea', 'richtext'], true) && self::isSampleWorthy((string) $v)) {
+                    $sampleTexts[] = self::hash((string) $v);
+                }
+                return $v;
+            });
+            $id = SectionRepository::create($pageId, (string) $block['section_type'], $variant, $content);
+            SectionRepository::saveAll($id, $content, $form->normalize(Engine\SectionStyle::fields(), $data['style']), 'all', Engine\CssSanitizer::clean((string) ($block['custom_css'] ?? '')));
+
+            $site = SiteRepository::find($siteId);
+            $settings = SiteRepository::settings($site);
+            $mark = is_array($settings['blueprint'] ?? null) ? $settings['blueprint'] : ['key' => 'blocks', 'name' => 'Saved blocks', 'applied' => date('c'), 'texts' => [], 'items' => []];
+            $mark['texts'] = array_values(array_unique(array_merge((array) ($mark['texts'] ?? []), $sampleTexts)));
+            $settings['blueprint'] = $mark;
+            SiteRepository::saveSettings($siteId, $settings);
+            return $id;
         });
     }
 

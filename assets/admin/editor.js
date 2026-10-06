@@ -45,7 +45,11 @@
                     ? 'Your session expired. Reload the page and log in again.'
                     : 'Unexpected server response (' + res.status + ').');
             }
-            if (!json.ok && !json.form_html) throw new Error(json.error || 'Something went wrong.');
+            if (!json.ok && !json.form_html) {
+                var err = new Error(json.error || 'Something went wrong.');
+                err.data = json;
+                throw err;
+            }
             return json;
         });
     }
@@ -235,6 +239,121 @@
         });
     });
 
+    // ------------------------------------------------------------------
+    // Saved blocks, global blocks, copy to another site (Phase 7A-2)
+    // ------------------------------------------------------------------
+    function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+
+    function report(title, html) {
+        document.getElementById('blockReportTitle').textContent = title;
+        document.querySelector('[data-report-body]').innerHTML = html;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('blockReportModal')).show();
+    }
+
+    function problemTable(problems) {
+        return '<p>Nothing was saved. Change these in the section (or use “Copy to another site” for a site of the same client), then save the block again.</p>'
+            + '<table class="table table-sm small"><thead><tr><th>What</th><th>Where</th><th>Found</th></tr></thead><tbody>'
+            + problems.map(function (p) { return '<tr><td class="text-nowrap">' + esc(p.what) + '</td><td>' + esc(p.where) + '</td><td><code>' + esc(p.text) + '</code></td></tr>'; }).join('')
+            + '</tbody></table>';
+    }
+
+    function addExisting(data, btn) {
+        if (dirty && !window.confirm('You have unsaved changes in the open section. Discard them?')) return;
+        btn.disabled = true;
+        post(data).then(function (res) {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('addSectionModal')).hide();
+            activeId = res.id;
+            setList(res.list_html);
+            showForm(res.form_html);
+            toast(res.message);
+            reloadPreview(res.id);
+        }).catch(fail).finally(function () { btn.disabled = false; });
+    }
+    document.querySelectorAll('[data-add-block]').forEach(function (btn) {
+        btn.addEventListener('click', function () { addExisting({action: 'add_block', block: btn.dataset.addBlock}, btn); });
+    });
+    document.querySelectorAll('[data-add-global]').forEach(function (btn) {
+        btn.addEventListener('click', function () { addExisting({action: 'add_global', block: btn.dataset.addGlobal}, btn); btn.title = 'Already on this page'; });
+    });
+
+    var copyModalEl = document.getElementById('copySectionModal');
+    var copyForm = document.querySelector('[data-copy-form]');
+    var copySite = copyForm.querySelector('[data-copy-site]');
+    var copyPage = copyForm.querySelector('[data-copy-page]');
+    var copyOther = copyForm.querySelector('[data-copy-other]');
+    var copyConfirm = copyForm.querySelector('[data-copy-confirm]');
+    var copyId = 0;
+
+    copySite.addEventListener('change', function () {
+        copyPage.innerHTML = '<option value="">' + (copySite.value ? 'Loading…' : 'Choose a site first') + '</option>';
+        copyPage.disabled = true;
+        copyOther.hidden = true;
+        copyConfirm.checked = false;
+        copyConfirm.required = false;
+        if (!copySite.value) return;
+        get({action: 'copy_pages', target: copySite.value}).then(function (res) {
+            copyPage.innerHTML = res.pages.map(function (p) { return '<option value="' + p.id + '">' + esc(p.title) + '</option>'; }).join('');
+            copyPage.disabled = !res.pages.length;
+            copyOther.hidden = res.same_client;
+            copyConfirm.required = !res.same_client;
+        }).catch(fail);
+    });
+
+    copyForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var btn = copyForm.querySelector('[data-copy-submit]');
+        btn.disabled = true;
+        post({action: 'copy_section', id: copyId, target_page: copyPage.value, confirm_other_client: copyConfirm.checked ? '1' : '0'}).then(function (res) {
+            bootstrap.Modal.getOrCreateInstance(copyModalEl).hide();
+            var texts = res.text_warnings || [];
+            if (res.warnings.length || texts.length) {
+                var list = function (title, items) { return items.length ? '<h3 class="h6 mt-3">' + title + ' (' + items.length + ')</h3><ul class="small">' + items.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : ''; };
+                report('Copied — check these on the other site', '<p>' + esc(res.message) + '</p>'
+                    + list('Texts to check by hand', texts) + list('Photos left out', res.warnings)
+                    + '<p class="mb-0"><a href="' + esc(res.target_url) + '">Open the page it was copied to</a></p>');
+            } else {
+                toast(res.message);
+            }
+        }).catch(fail).finally(function () { btn.disabled = false; });
+    });
+
+    listWrap.addEventListener('click', function (ev) {
+        var save = ev.target.closest('[data-save-block]');
+        var make = ev.target.closest('[data-make-global]');
+        var detach = ev.target.closest('[data-detach-global]');
+        var copy = ev.target.closest('[data-copy-section]');
+        var name;
+        if (save) {
+            if (dirty && itemId(save) === activeId && !window.confirm('This section has unsaved changes — the block is made from the saved version. Continue?')) return;
+            name = window.prompt('Name of the block (e.g. "Restaurant hero with offer badge")', save.dataset.name);
+            if (!name || !name.trim()) return;
+            post({action: 'save_block', id: itemId(save), name: name.trim()}).then(function (res) {
+                toast(res.message);
+            }).catch(function (err) {
+                if (err.data && err.data.problems) report('Block not saved — client data found', problemTable(err.data.problems));
+                else fail(err);
+            });
+        } else if (make) {
+            name = window.prompt('Name of the global block (e.g. "Order banner")', make.dataset.name);
+            if (!name || !name.trim()) return;
+            post({action: 'make_global', id: itemId(make), name: name.trim()}).then(function (res) {
+                setList(res.list_html);
+                toast(res.message);
+                window.setTimeout(function () { if (!dirty) window.location.reload(); }, 1200); // the Add section dialog lists it after a reload
+            }).catch(fail);
+        } else if (detach) {
+            post({action: 'detach_global', id: itemId(detach)}).then(function (res) {
+                setList(res.list_html);
+                toast(res.message);
+            }).catch(fail);
+        } else if (copy) {
+            copyId = itemId(copy);
+            copyForm.querySelector('[data-copy-what]').textContent = 'Section: ' + copy.dataset.name + (dirty && copyId === activeId ? ' — unsaved changes are not copied.' : '');
+            copySite.value = '';
+            copySite.dispatchEvent(new Event('change'));
+            bootstrap.Modal.getOrCreateInstance(copyModalEl).show();
+        }
+    });
     // ------------------------------------------------------------------
     // Section form
     // ------------------------------------------------------------------

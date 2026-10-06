@@ -4,6 +4,7 @@
  * @var array                   $sections  rows of SectionRepository::forPage()
  * @var Engine\SectionRegistry  $registry
  * @var int                     $activeId  highlighted section
+ * @var array<int, string>      $globalNames  global block id => name
  */
 ?>
 <?php if (!$sections): ?>
@@ -15,6 +16,7 @@
             $def = $registry->get($s['type']);
             $installed = $def !== null && $registry->hasVariant($s['type'], $s['variant']);
             $enabled = (int) $s['is_enabled'] === 1;
+            $globalId = $s['global_block_id'] !== null ? (int) $s['global_block_id'] : 0;
             $content = SectionRepository::content($s);
             $summary = '';
             foreach ($def['fields'] ?? [] as $f) {
@@ -34,6 +36,7 @@
                         <span class="fw-semibold"><?= e($def['label'] ?? $s['type']) ?></span>
                         <?php if (!$installed): ?><span class="badge text-bg-danger">Not installed</span><?php endif; ?>
                         <?php if (!$enabled): ?><span class="badge text-bg-secondary">Hidden</span><?php endif; ?>
+                        <?php if ($globalId): ?><span class="badge text-bg-primary" title="Global block: editing it here changes it on every page that has it"><i class="bi bi-globe2"></i> <?= e($globalNames[$globalId] ?? 'Global') ?></span><?php endif; ?>
                         <?php if ($s['visibility'] !== 'all'): ?>
                             <span class="badge text-bg-info"><i class="bi bi-<?= $s['visibility'] === 'mobile' ? 'phone' : 'display' ?>"></i> <?= e($s['visibility']) ?> only</span>
                         <?php endif; ?>
@@ -58,6 +61,15 @@
                             <?php if ($installed): ?>
                                 <li><button type="button" class="dropdown-item" data-open-style="<?= $id ?>"><i class="bi bi-brush me-1"></i> Style…</button></li>
                                 <li><button type="button" class="dropdown-item" data-duplicate><i class="bi bi-copy me-1"></i> Duplicate</button></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><button type="button" class="dropdown-item" data-save-block data-name="<?= e($def['label']) ?>"><i class="bi bi-bookmark-plus me-1"></i> Save as block…</button></li>
+                                <?php if ($globalId): ?>
+                                    <li><button type="button" class="dropdown-item" data-detach-global><i class="bi bi-globe2 me-1"></i> Detach from global block</button></li>
+                                <?php else: ?>
+                                    <li><button type="button" class="dropdown-item" data-make-global data-name="<?= e($def['label']) ?>"><i class="bi bi-globe2 me-1"></i> Make global…</button></li>
+                                <?php endif; ?>
+                                <li><button type="button" class="dropdown-item" data-copy-section data-name="<?= e($def['label']) ?>"><i class="bi bi-box-arrow-right me-1"></i> Copy to another site…</button></li>
+                                <li><hr class="dropdown-divider"></li>
                             <?php endif; ?>
                             <li><button type="button" class="dropdown-item text-danger" data-delete data-name="<?= e($def['label'] ?? $s['type']) ?>"><i class="bi bi-trash me-1"></i> Delete</button></li>
                         </ul>

@@ -265,6 +265,14 @@ site + page + sections + Business info + theme
 - **Duplicate site** (`SiteDuplicator`): a full copy as a new Draft for the same or another client — Business info, pages, items, design, media files (by hash, no double files). Not copied: exports, versions, redirects, domain, tracking IDs.
 - Stock photos: `stock/{business-type}/`, credits in `stock/CREDITS.md`. `stock/dental/` is kept for a future Dental blueprint.
 
+### Saved blocks, global blocks, copy to another site (Phase 7A-2)
+
+Three ways to reuse a section (migration `009_blocks.sql`):
+
+- **Saved block** (`saved_blocks`, any site) — section menu → *Save as block*. Cleaned and checked exactly like a blueprint (`Blueprint::blockFromSection`): client data left blocks the save and is listed; free-HTML sections cannot be saved. *Add section → Saved blocks* adds one to a page (stock photos are imported, its texts count as sample content). **Saved blocks** in the menu: preview, rename, delete.
+- **Global block** (`global_blocks`, one site) — section menu → *Make global*, then *Add section → Global blocks* on other pages. Every placement is an ordinary `sections` row with `global_block_id` and a full copy of the content; saving one placement (or changing its variant) writes content, style, variant and CSS to the block and all other placements (`GlobalBlockRepository::syncFrom`). Position, shown/hidden and device visibility stay per page. *Detach* / deleting the block (Pages tab) leaves ordinary sections. Version restore and Duplicate site keep the links; a blueprint gets ordinary sections.
+- **Copy to another site** (`SectionCopier`) — a section (section menu) or a whole page (Pages tab). Same client: texts as they are, every photo used is copied into the target's Media library. Another client: needs a confirmation; the source business's own name, phone, WhatsApp, e-mail, address and city become `{business}` `{phone}` … placeholders (`Blueprint::guardText`), what cannot be replaced (staff / reviewer names, local places, other numbers and links) is listed to check by hand; only stock photos are copied, the source client's own photos are left out and listed. Prices and descriptions are copied as they are. Item lists lose their category.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

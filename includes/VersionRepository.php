@@ -90,6 +90,14 @@ final class VersionRepository
             }
         }
 
+        // Sections of a global block that was deleted since then come back as ordinary sections.
+        $blocks = array_flip(GlobalBlockRepository::ids($siteId));
+        foreach ($snap['sections'] as $i => $section) {
+            if (($section['global_block_id'] ?? null) !== null && !isset($blocks[(int) $section['global_block_id']])) {
+                $snap['sections'][$i]['global_block_id'] = null;
+            }
+        }
+
         DB::transaction(function () use ($siteId, $snap) {
             $pageIds = array_map('intval', array_column(DB::all('SELECT id FROM pages WHERE site_id = ?', [$siteId]), 'id'));
             if ($pageIds) {
@@ -110,6 +118,7 @@ final class VersionRepository
                 }
             }
         });
+        GlobalBlockRepository::resync($siteId); // blocks follow the restored sections
         return ['backup_id' => $backupId, 'missing_media' => $missing];
     }
 

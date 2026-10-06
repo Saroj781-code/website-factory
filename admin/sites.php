@@ -92,6 +92,7 @@ if (is_post()) {
                 ['id' => $id, 'slug' => $savedSlug] = SiteRepository::create($data);
                 if ($blueprint) {
                     try {
+                        set_time_limit(600); // stock photos are resized into several widths (2–8 s each)
                         $made = Blueprint::apply($blueprint, $id, $blueprintKey);
                         $region = input('region_touched') === '1' ? $region : (string) $blueprint['region'];
                         flash('success', "Site created from “{$blueprint['name']}”: {$made['pages']} page(s), {$made['sections']} sections, {$made['items']} sample items, {$made['photos']} stock photos. Fill in Business info next — the publish checklist lists the sample content that is still there.");
@@ -143,6 +144,7 @@ if (is_post()) {
                     redirect(admin_url('sites.php', ['action' => 'edit', 'id' => $id]) . '#reuse');
                 }
                 try {
+                    set_time_limit(600);
                     $copy = SiteDuplicator::duplicate($existing, (int) $client['id'], $name);
                 } catch (Throwable $e) {
                     flash('danger', 'The site could not be copied: ' . $e->getMessage());

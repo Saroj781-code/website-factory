@@ -205,6 +205,16 @@ final class SiteRepository
         return $slug;
     }
 
+    /** Sites for a "choose a site" list (archived ones left out): id, name, client_id, client. */
+    public static function options(): array
+    {
+        return DB::all(
+            'SELECT s.id, s.name, s.client_id, COALESCE(NULLIF(c.business_name, \'\'), c.name) AS client
+               FROM sites s JOIN clients c ON c.id = s.client_id
+              WHERE s.archived_at IS NULL ORDER BY client, s.name'
+        );
+    }
+
     /** Reasons this site can't be deleted (empty = safe to delete). */
     public static function deleteBlockers(int $id): array
     {

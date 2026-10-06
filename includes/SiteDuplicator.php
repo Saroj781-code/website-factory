@@ -90,6 +90,7 @@ final class SiteDuplicator
                 $registry = SectionRegistry::instance();
                 $form = new SchemaForm();
                 $pageMap = [];
+                $blockMap = []; // global blocks of the source → the copy's own
                 foreach ($snap['pages'] as $p) {
                     $old = (int) $p['id'];
                     unset($p['id'], $p['created_at'], $p['updated_at']);
@@ -113,7 +114,14 @@ final class SiteDuplicator
                     }
                     $s['content_json'] = json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     $s['style_json'] = json_encode($remap(json_decode((string) ($s['style_json'] ?? ''), true) ?: []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-                    $s['global_block_id'] = null; // global blocks: Phase 7A-2
+                    if ($s['global_block_id'] !== null) {
+                        $old = (int) $s['global_block_id'];
+                        if (!isset($blockMap[$old]) && ($block = GlobalBlockRepository::find($sourceId, $old))) {
+                            $blockMap[$old] = DB::insert('global_blocks', ['site_id' => $newId, 'name' => $block['name'], 'type' => $s['type'], 'variant' => $s['variant'],
+                                'content_json' => $s['content_json'], 'style_json' => $s['style_json'], 'custom_css' => $s['custom_css'] ?? null, 'is_enabled' => 1]);
+                        }
+                        $s['global_block_id'] = $blockMap[$old] ?? null;
+                    }
                     DB::insert('sections', $s);
                 }
             });

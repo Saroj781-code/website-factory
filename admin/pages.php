@@ -4,6 +4,7 @@ require __DIR__ . '/../includes/bootstrap.php';
 require_login();
 
 // Pages of one site. GET: list    POST: add | update | delete | create_defaults | reorder (JSON)
+//                                    copy_page (to another site) | global_rename | global_delete
 
 $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(404, 'Site not found.');
 $siteId = (int) $site['id'];
@@ -68,6 +69,45 @@ if (is_post()) {
                 flash('success', "Page \"{$page['title']}\" and its sections deleted.");
             }
             redirect($self);
+
+        case 'copy_page':
+            $page = $ownPage();
+            $target = SiteRepository::find(input_int('target'));
+            if (!$target || (int) $target['id'] === $siteId) {
+                flash('danger', 'Choose another site to copy the page to.');
+                redirect($self . '#copy-page');
+            }
+            $copier = new SectionCopier($site, $target);
+            if (!$copier->sameClient() && input('confirm_other_client') !== '1') {
+                flash('danger', "“{$target['name']}” belongs to another client — tick the confirmation to copy the page there.");
+                redirect($self . '#copy-page');
+            }
+            $made = $copier->page($page);
+            flash('success', "Page “{$page['title']}” copied to “{$target['name']}” as /{$made['slug']}: {$made['sections']} section(s), {$copier->photos} photo(s). Open that site’s Pages tab to edit it.");
+            if ($copier->textsChanged) {
+                flash('info', "{$copier->textsChanged} text(s): this business’s name, phone, e-mail or address was replaced by placeholders — the other site shows its own details there.");
+            }
+            if ($texts = array_values(array_unique($copier->textWarnings))) {
+                flash('warning', count($texts) . ' text(s) to check by hand on the other site (could not be replaced): ' . implode(' · ', array_slice($texts, 0, 15))
+                    . (count($texts) > 15 ? ' · +' . (count($texts) - 15) . ' more' : ''));
+            }
+            if ($copier->warnings) {
+                flash('warning', count($copier->warnings) . ' own photo(s) of this client were not copied (another client’s site): ' . implode(' · ', array_slice($copier->warnings, 0, 12))
+                    . (count($copier->warnings) > 12 ? ' · +' . (count($copier->warnings) - 12) . ' more' : ''));
+            }
+            redirect($self);
+
+        case 'global_rename':
+        case 'global_delete':
+            $block = GlobalBlockRepository::find($siteId, input_int('id')) ?? abort(404, 'Global block not found.');
+            if ($action === 'global_delete') {
+                GlobalBlockRepository::delete((int) $block['id']);
+                flash('success', "Global block “{$block['name']}” deleted. Its sections stay on their pages as ordinary sections.");
+            } elseif (($name = mb_substr(trim(input('name')), 0, 100)) !== '') {
+                GlobalBlockRepository::rename((int) $block['id'], $name);
+                flash('success', "Global block renamed to “{$name}”.");
+            }
+            redirect($self . '#global-blocks');
 
         case 'create_legal':
             $keys = array_values(array_intersect(array_keys(Engine\LegalTemplates::PAGES), (array) ($_POST['legal'] ?? [])));
@@ -173,6 +213,33 @@ require __DIR__ . '/partials/site_tabs.php';
                 </div>
             <?php endif; ?>
         </div>
+
+        <?php $globalBlocks = GlobalBlockRepository::forSite($siteId); ?>
+        <div class="card shadow-sm mt-3" id="global-blocks">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-globe2"></i> Global blocks (<?= count($globalBlocks) ?>)</div>
+            <?php if (!$globalBlocks): ?>
+                <div class="card-body small text-secondary">One section shown on several pages — edit it once, it changes everywhere. In a page’s section list: <i class="bi bi-three-dots-vertical"></i> → <strong>Make global</strong>, then add it to other pages from <strong>Add section → Global blocks</strong>.</div>
+            <?php else: ?>
+                <ul class="list-group list-group-flush">
+                    <?php foreach ($globalBlocks as $b): ?>
+                        <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                            <form method="post" action="<?= e($self) ?>" class="d-flex gap-1 flex-grow-1" style="max-width: 340px">
+                                <?= csrf_field() ?><input type="hidden" name="action" value="global_rename"><input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
+                                <input class="form-control form-control-sm" name="name" value="<?= e($b['name']) ?>" maxlength="100" required aria-label="Global block name">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" title="Rename"><i class="bi bi-check-lg"></i></button>
+                            </form>
+                            <span class="small text-secondary flex-grow-1">
+                                <?= e(Engine\SectionRegistry::instance()->get($b['type'])['label'] ?? $b['type']) ?> · on:
+                                <?php if (!$b['pages']): ?>no page<?php endif; ?>
+                                <?php foreach ($b['pages'] as $pid => $title): ?><a href="<?= e(admin_url('editor.php', ['page' => $pid])) ?>"><?= e($title) ?></a><?= $pid !== array_key_last($b['pages']) ? ', ' : '' ?><?php endforeach; ?>
+                            </span>
+                            <?= post_button($self, 'global_delete', (int) $b['id'], '<i class="bi bi-trash"></i>', 'Delete', 'btn-outline-danger', $self,
+                                "Delete the global block \"{$b['name']}\"? Its sections stay on their pages, but are no longer linked.") ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </div>
     </div>
 
     <div class="col-lg-4">
@@ -220,6 +287,54 @@ require __DIR__ . '/partials/site_tabs.php';
                 <?php endif; ?>
             </div>
         </form>
+
+        <?php $otherSites = array_values(array_filter(SiteRepository::options(), fn ($o) => (int) $o['id'] !== $siteId)); ?>
+        <?php if ($pages && $otherSites): ?>
+        <form class="card shadow-sm mt-3" id="copy-page" method="post" action="<?= e($self) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="copy_page">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-box-arrow-right"></i> Copy a page to another site</div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <label class="form-label" for="copy-id">Page</label>
+                    <select class="form-select" id="copy-id" name="id" required>
+                        <?php foreach ($pages as $p): ?><option value="<?= (int) $p['id'] ?>"><?= e($p['title']) ?> (<?= (int) $p['section_count'] ?> sections)</option><?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="copy-target">To site</label>
+                    <select class="form-select" id="copy-target" name="target" required data-copy-target>
+                        <option value="">Choose a site…</option>
+                        <?php foreach ($otherSites as $o): $same = (int) $o['client_id'] === (int) $site['client_id']; ?>
+                            <option value="<?= (int) $o['id'] ?>" data-same="<?= $same ? '1' : '0' ?>"><?= e($o['name']) ?> — <?= e($o['client']) ?><?= $same ? ' (same client)' : '' ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="alert alert-warning small" data-copy-other hidden>
+                    <strong>Another client’s site.</strong> This business’s name, phone, WhatsApp, e-mail and address are replaced by placeholders. Staff names, local places, other numbers and links are listed after copying. Only stock photos are copied; this client’s own photos are left out and listed.
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" id="copy-confirm" name="confirm_other_client" value="1">
+                        <label class="form-check-label" for="copy-confirm">Yes, copy to another client’s site</label>
+                    </div>
+                </div>
+                <div class="form-text mb-2">A new page is added there (a free slug is used); item lists show all categories.</div>
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-box-arrow-right"></i> Copy page</button>
+            </div>
+        </form>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var select = document.querySelector('[data-copy-target]');
+            var box = document.querySelector('[data-copy-other]');
+            var tick = document.getElementById('copy-confirm');
+            select.addEventListener('change', function () {
+                var other = select.selectedOptions[0] && select.selectedOptions[0].dataset.same === '0';
+                box.hidden = !other;
+                tick.required = other;
+                tick.checked = false;
+            });
+        });
+        </script>
+        <?php endif; ?>
     </div>
 </div>
 
