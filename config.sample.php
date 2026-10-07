@@ -24,3 +24,9 @@ define('BACKUP_KEEP', 14);
 // AES-256 password of the ZIP files. Empty = not encrypted (the dashboard warns).
 // Keep a copy of it OUTSIDE this file too — without it a backup cannot be opened.
 define('BACKUP_PASSWORD', '');
+
+// Client onboarding links (site → Details → Client onboarding link). The form is the separate api/ app.
+// Address of the api app, no trailing slash. Local test: http://localhost/website-factory/api
+// define('ONBOARDING_URL', 'https://api.example.com');
+// A long random text (at least 32 characters) — the SAME as 'secret' in api/config.php. It signs the links.
+// define('ONBOARDING_SECRET', '');

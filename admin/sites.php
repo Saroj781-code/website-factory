@@ -136,6 +136,26 @@ if (is_post()) {
         $return = safe_return(input('return'), $self);
 
         switch ($postAction) {
+            case 'onboarding_create':
+                $back = admin_url('sites.php', ['action' => 'edit', 'id' => $id]) . '#onboarding';
+                if (!Onboarding::tableReady()) {
+                    flash('danger', 'Run database/migrations/010_onboarding.sql in phpMyAdmin first.');
+                } elseif (($why = Onboarding::problem()) !== '') {
+                    flash('danger', $why);
+                } else {
+                    $link = Onboarding::create($existing, array_map('strval', (array) ($_POST['parts'] ?? [])), input_int('days', Onboarding::DEFAULT_DAYS));
+                    flash('success', 'Onboarding link created — it works until ' . format_date($link['expires_at']) . '. Copy it below and send it to the client.');
+                }
+                redirect($back);
+
+            case 'onboarding_cancel':
+                $link = Onboarding::tableReady() ? Onboarding::find($id, input_int('link')) : null;
+                if ($link && in_array($link['status'], ['sent', 'submitted'], true)) {
+                    Onboarding::cancel((int) $link['id']);
+                    flash('success', 'Link cancelled. What is sent through it will not be synced.');
+                }
+                redirect(admin_url('sites.php', ['action' => 'edit', 'id' => $id]) . '#onboarding');
+
             case 'duplicate':
                 $name = trim(input('name'));
                 $client = ClientRepository::find(input_int('client_id'));
@@ -432,6 +452,88 @@ require __DIR__ . '/partials/header.php';
         </form>
 
         <?php if ($site['id']): ?>
+        <?php
+        $onboardingProblem = !Onboarding::tableReady() ? 'Run database/migrations/010_onboarding.sql in phpMyAdmin to use onboarding links.' : Onboarding::problem();
+        $onboardingLinks = Onboarding::tableReady() ? Onboarding::forSite($site) : [];
+        ?>
+        <div class="card shadow-sm mt-4" id="onboarding" style="max-width: 900px">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-send"></i> Client onboarding link</div>
+            <div class="card-body">
+                <p class="small text-secondary">A form the client fills in on their phone: business details, hours, social links, logo, photos and the price list. You then <strong>Sync</strong> it here, look it over and apply it to this site.</p>
+                <?php if ($onboardingProblem !== ''): ?>
+                    <div class="alert alert-warning small mb-0"><?= e($onboardingProblem) ?></div>
+                <?php else: ?>
+                    <form method="post" action="<?= e(admin_url('sites.php')) ?>" class="row g-3 align-items-end">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="onboarding_create">
+                        <input type="hidden" name="id" value="<?= (int) $site['id'] ?>">
+                        <div class="col-12">
+                            <div class="form-label">Ask for</div>
+                            <?php foreach (Onboarding::PARTS as $part => $partLabel): ?>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="ob-<?= e($part) ?>" name="parts[]" value="<?= e($part) ?>" checked>
+                                    <label class="form-check-label" for="ob-<?= e($part) ?>"><?= e($partLabel) ?></label>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="col-auto">
+                            <label class="form-label" for="ob-days">Works for (days)</label>
+                            <input class="form-control" type="number" id="ob-days" name="days" value="<?= Onboarding::DEFAULT_DAYS ?>" min="1" max="<?= Onboarding::MAX_DAYS ?>" style="width: 7rem">
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-link-45deg"></i> Create link</button>
+                        </div>
+                        <div class="col-12 form-text mt-1">The form is in English and Hindi; the questions follow this site’s business type (<?= e(Options::label(Options::BUSINESS_TYPES, $site['business_type'])) ?>). The link shows the site name “<?= e($site['name']) ?>”.</div>
+                    </form>
+                <?php endif; ?>
+
+                <?php if ($onboardingLinks): ?>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Created</th><th>Status</th><th>Link</th><th></th></tr></thead>
+                            <tbody>
+                            <?php foreach ($onboardingLinks as $l): $open = Onboarding::isOpen($l); $expired = $l['status'] === 'sent' && !$open; ?>
+                                <tr>
+                                    <td class="small text-nowrap"><?= e(format_date($l['created_at'])) ?><div class="text-secondary">until <?= e(format_date($l['expires_at'])) ?></div></td>
+                                    <td><span class="badge text-bg-<?= $expired ? 'secondary' : ['sent' => 'info', 'submitted' => 'warning', 'synced' => 'primary', 'applied' => 'success', 'cancelled' => 'secondary'][$l['status']] ?>"><?= e($expired ? 'Expired' : Onboarding::STATUSES[$l['status']]) ?></span>
+                                        <div class="small text-secondary"><?= count($l['parts']) ?> of <?= count(Onboarding::PARTS) ?> parts</div></td>
+                                    <td style="min-width: 240px">
+                                        <?php if ($open && $l['url'] !== ''): ?>
+                                            <div class="input-group input-group-sm">
+                                                <input class="form-control font-monospace" value="<?= e($l['url']) ?>" readonly aria-label="Onboarding link" data-ob-link>
+                                                <button class="btn btn-outline-secondary" type="button" data-ob-copy title="Copy the link"><i class="bi bi-clipboard"></i> Copy</button>
+                                            </div>
+                                        <?php else: ?>
+                                            <span class="small text-secondary">—</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="text-end">
+                                        <?php if (in_array($l['status'], ['sent', 'submitted'], true) && !$expired): ?>
+                                            <form method="post" action="<?= e(admin_url('sites.php')) ?>" class="d-inline" data-confirm="Cancel this link? What the client sends through it will not be synced." data-confirm-button="Cancel link">
+                                                <?= csrf_field() ?><input type="hidden" name="action" value="onboarding_cancel"><input type="hidden" name="id" value="<?= (int) $site['id'] ?>"><input type="hidden" name="link" value="<?= (int) $l['id'] ?>">
+                                                <button class="btn btn-sm btn-outline-danger" type="submit" title="Cancel link"><i class="bi bi-x-lg"></i></button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <script>
+                    document.addEventListener('click', function (ev) {
+                        var btn = ev.target.closest('[data-ob-copy]');
+                        if (!btn) return;
+                        var input = btn.parentNode.querySelector('[data-ob-link]');
+                        input.select();
+                        (navigator.clipboard ? navigator.clipboard.writeText(input.value) : Promise.reject()).catch(function () { document.execCommand('copy'); });
+                        btn.innerHTML = '<i class="bi bi-check-lg"></i> Copied';
+                    });
+                    </script>
+                <?php endif; ?>
+            </div>
+        </div>
+
         <div class="card shadow-sm mt-4" id="reuse" style="max-width: 900px">
             <div class="card-header bg-body fw-semibold"><i class="bi bi-copy"></i> Reuse this site</div>
             <div class="card-body row g-4">

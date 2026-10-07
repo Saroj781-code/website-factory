@@ -11,3 +11,7 @@ Thumbs.db
 .idea/
 .vscode/
 /backups/
+# api app: its own config and what clients uploaded
+/api/config.php
+/api/uploads/*
+!/api/uploads/.htaccess

@@ -273,6 +273,14 @@ Three ways to reuse a section (migration `009_blocks.sql`):
 - **Global block** (`global_blocks`, one site) — section menu → *Make global*, then *Add section → Global blocks* on other pages. Every placement is an ordinary `sections` row with `global_block_id` and a full copy of the content; saving one placement (or changing its variant) writes content, style, variant and CSS to the block and all other placements (`GlobalBlockRepository::syncFrom`). Position, shown/hidden and device visibility stay per page. *Detach* / deleting the block (Pages tab) leaves ordinary sections. Version restore and Duplicate site keep the links; a blueprint gets ordinary sections.
 - **Copy to another site** (`SectionCopier`) — a section (section menu) or a whole page (Pages tab). Same client: texts as they are, every photo used is copied into the target's Media library. Another client: needs a confirmation; the source business's own name, phone, WhatsApp, e-mail, address and city become `{business}` `{phone}` … placeholders (`Blueprint::guardText`), what cannot be replaced (staff / reviewer names, local places, other numbers and links) is listed to check by hand; only stock photos are copied, the source client's own photos are left out and listed. Prices and descriptions are copied as they are. Item lists lose their category.
 
+### Client onboarding links (Phase 7B-1)
+
+- The form a client fills in lives in the separate **`api/`** app (its own database, config and README — `api/README.md`); the admin shares only one secret with it. `config.php`: `ONBOARDING_URL`, `ONBOARDING_SECRET` (see `config.sample.php`); migration `010_onboarding.sql`.
+- Site → Details → **Client onboarding link**: choose the parts to ask (details, hours, social, logo, photos, price list, questions for the business type) and how many days it works. The link is a signed token (`Onboarding::token`, read by `api/lib/token.php`), so making one needs no connection to the hosting. Cancel takes a link back.
+- The form: mobile first, one step at a time, saved as a draft after every step, English + Hindi (`api/lib/lang.php`), locked after **Send**. Files are checked by their real content and kept in a folder the web server refuses to serve.
+- The price-list step offers an Excel sheet per business type (`php tools/build-onboarding-templates.php` → `api/onboarding/templates/`); a filled sheet maps itself in the items import.
+- Sync, review and Apply: Phase 7B-2.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

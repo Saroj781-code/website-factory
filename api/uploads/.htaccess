@@ -1,0 +1,15 @@
+# Files uploaded by clients. Nothing here is ever served or executed.
+Require all denied
+
+<IfModule php_module>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phps .pht .phar
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .phps .pht .phar
+Options -ExecCGI -Indexes
