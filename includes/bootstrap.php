@@ -57,6 +57,8 @@ require __DIR__ . '/AppSettings.php';
 require __DIR__ . '/ProspectRules.php';
 require __DIR__ . '/ProspectRepository.php';
 require __DIR__ . '/ProspectImport.php';
+require __DIR__ . '/ProspectDemo.php';
+require __DIR__ . '/Pitch.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

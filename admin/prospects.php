@@ -31,6 +31,9 @@ if (is_post()) {
             flash('danger', 'Tick at least one prospect.');
             redirect($back);
         }
+        if ($do === 'demos' || $do === 'export') { // one by one on their own page, with progress
+            redirect(admin_url('prospect-demos.php', ['do' => $do === 'demos' ? 'create' : 'export', 'ids' => implode(',', array_column($prospects, 'id'))]));
+        }
         $n = 0;
         if (str_starts_with($do, 'stage:') && isset(ProspectRepository::STAGES[substr($do, 6)])) {
             foreach ($prospects as $p) {
@@ -91,7 +94,9 @@ require __DIR__ . '/partials/header.php';
     <span class="small text-secondary"><?= (int) $facets['total'] ?> prospects
         <?php foreach (['hot', 'warm', 'cold'] as $k): if (!empty($facets['labels'][$k])): ?>· <a class="text-decoration-none" href="<?= e($self . '?label=' . $k) ?>"><span class="badge text-bg-<?= ProspectRules::LABEL_COLORS[$k] ?>"><?= e(ProspectRules::LABELS[$k]) ?> <?= (int) $facets['labels'][$k] ?></span></a> <?php endif; endforeach; ?>
     </span>
-    <a class="btn btn-sm btn-primary ms-auto" href="<?= e(admin_url('prospects-import.php')) ?>"><i class="bi bi-upload"></i> Import</a>
+    <a class="btn btn-sm btn-outline-secondary ms-auto" href="<?= e(admin_url('prospect-demos.php')) ?>"><i class="bi bi-window-stack"></i> Demos</a>
+    <a class="btn btn-sm btn-outline-success" href="<?= e(admin_url('prospect-send.php')) ?>"><i class="bi bi-whatsapp"></i> Send queue</a>
+    <a class="btn btn-sm btn-primary" href="<?= e(admin_url('prospects-import.php')) ?>"><i class="bi bi-upload"></i> Import</a>
     <a class="btn btn-sm btn-outline-secondary" href="<?= e(admin_url('settings.php')) ?>"><i class="bi bi-sliders"></i> Score &amp; categories</a>
 </div>
 
@@ -122,6 +127,10 @@ require __DIR__ . '/partials/header.php';
             <div class="ms-auto d-flex gap-1">
                 <select class="form-select form-select-sm" name="do" aria-label="With the ticked prospects" style="max-width: 16rem">
                     <option value="">With ticked…</option>
+                    <optgroup label="Demo">
+                        <option value="demos">Create demos</option>
+                        <option value="export">Export their demos (one ZIP)</option>
+                    </optgroup>
                     <optgroup label="Move to">
                         <?php foreach (ProspectRepository::STAGES as $k => $label): ?><option value="stage:<?= e($k) ?>"><?= e($label) ?></option><?php endforeach; ?>
                     </optgroup>
@@ -154,7 +163,7 @@ require __DIR__ . '/partials/header.php';
                         <td class="text-nowrap"><?= $p['rating'] !== null ? e($p['rating']) . ' <span class="text-secondary">(' . (int) $p['review_count'] . ')</span>' : '—' ?></td>
                         <td><span class="badge text-bg-<?= ProspectRules::LABEL_COLORS[$p['score_label']] ?> border"><?= (int) $p['score'] ?> · <?= e(ProspectRules::LABELS[$p['score_label']]) ?></span></td>
                         <td><?= $p['blueprint_key'] ? e($blueprintNames[$p['blueprint_key']] ?? 'missing') . ((int) $p['blueprint_manual'] ? ' <i class="bi bi-hand-index-thumb text-secondary" title="Chosen by hand"></i>' : '') : '<span class="text-secondary">No blueprint</span>' ?></td>
-                        <td><span class="badge text-bg-<?= ProspectRepository::STAGE_COLORS[$p['stage']] ?>"><?= e(ProspectRepository::STAGES[$p['stage']]) ?></span></td>
+                        <td><span class="badge text-bg-<?= ProspectRepository::STAGE_COLORS[$p['stage']] ?>"><?= e(ProspectRepository::STAGES[$p['stage']]) ?></span><?= !empty($p['site_id']) ? ' <i class="bi bi-window-stack text-secondary" title="Has a demo site"></i>' : '' ?></td>
                         <td class="text-nowrap<?= $p['next_followup'] && $p['next_followup'] <= date('Y-m-d') ? ' text-danger fw-semibold' : '' ?>"><?= $p['next_followup'] ? e(format_date($p['next_followup'], 'd M')) : '' ?></td>
                     </tr>
                 <?php endforeach; ?>

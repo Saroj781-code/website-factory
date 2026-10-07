@@ -34,6 +34,9 @@ final class ProspectRules
                 'magicpin.in', 'practo.com', 'olx.in', 'tripadvisor.com', 'tripadvisor.in'],
             // Checked first: a category with one of these never gets a blueprint by itself.
             'no_blueprint' => ['lodge', 'resort', 'guest house', 'guesthouse', 'homestay', 'home stay', 'inn', 'hostel'],
+            // A category that is exactly one of these (nothing else in it) gets no blueprint either: "Hotel" alone is
+            // usually a place to stay and is looked at by hand, while "Hotel & Restaurant" still matches the rules below.
+            'no_blueprint_exact' => ['hotel', 'hotels'],
             // First rule with a matching keyword wins. "blueprint" '' = use the blueprint of that name (see blueprintKeys()).
             'categories' => [
                 ['id' => 'restaurant', 'label' => 'Restaurant', 'blueprint' => '', 'gulf_blueprint' => '',
@@ -45,7 +48,8 @@ final class ProspectRules
                 ['id' => 'gym', 'label' => 'Gym', 'blueprint' => '', 'gulf_blueprint' => '',
                  'keywords' => ['gym', 'fitness', 'yoga', 'zumba', 'crossfit', 'pilates']],
                 ['id' => 'shop', 'label' => 'Shop', 'blueprint' => '', 'gulf_blueprint' => '',
-                 'keywords' => ['shop', 'store', 'kirana', 'grocery', 'mobile', 'electronics', 'boutique', 'garment', 'garments', 'hardware', 'supermarket', 'mart']],
+                 'keywords' => ['shop', 'store', 'kirana', 'grocery', 'mobile', 'electronics', 'boutique', 'garment', 'garments', 'hardware', 'supermarket', 'mart',
+                               'pharmacy', 'medical store', 'chemist', 'medicals']],
                 ['id' => 'isp', 'label' => 'Internet Provider', 'blueprint' => '', 'gulf_blueprint' => '',
                  'keywords' => ['internet', 'broadband', 'isp', 'wifi', 'wi-fi', 'fiber', 'fibre']],
             ],
@@ -98,7 +102,9 @@ final class ProspectRules
     {
         $settings ??= self::settings();
         $text = trim($category) !== '' ? $category : $name;
-        if (self::hasKeyword($text, $settings['no_blueprint'])) {
+        $whole = trim(mb_strtolower((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $category)));
+        $exact = array_map(fn ($k) => trim(mb_strtolower((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', (string) $k))), (array) ($settings['no_blueprint_exact'] ?? []));
+        if (($whole !== '' && in_array($whole, $exact, true)) || self::hasKeyword($text, $settings['no_blueprint'])) {
             return ['key' => null, 'rule' => ''];
         }
         $keys = self::blueprintKeys($settings);

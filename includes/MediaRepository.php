@@ -24,6 +24,18 @@ final class MediaRepository
         return $row ? self::decode($row) : null;
     }
 
+    /** The same image in the library of any other site (its files still there) — to copy instead of processing it again. */
+    public static function findAnyByHash(string $hash, int $exceptSiteId): ?array
+    {
+        foreach (DB::all('SELECT * FROM media WHERE hash = ? AND site_id <> ? ORDER BY id DESC LIMIT 5', [$hash, $exceptSiteId]) as $row) {
+            $m = self::decode($row);
+            if (is_file(APP_ROOT . '/' . $m['path']) && !array_filter($m['variants'], fn ($v) => !is_file(APP_ROOT . '/' . $v['path']))) {
+                return $m;
+            }
+        }
+        return null;
+    }
+
     /** @param array{folder?:string, q?:string} $filters */
     public static function forSite(int $siteId, array $filters = []): array
     {

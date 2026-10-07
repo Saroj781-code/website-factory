@@ -174,6 +174,27 @@ final class Region
         return preg_match('/^5\d{8}$/', $national) ? $this->r['dial'] . $national : $digits;
     }
 
+    /**
+     * For tel: links — always dialable from anywhere: "+919876543210", "+966535886561", a landline with its
+     * area code ("0671-2000003" → "+916712000003"). Toll-free numbers only work inside the country and a
+     * number that cannot be read is not guessed at: both stay as their digits (with a leading + when typed).
+     */
+    public function telNumber(string $display): string
+    {
+        $display = trim($display);
+        $digits = preg_replace('/\D+/', '', $display) ?? '';
+        $plain = (str_starts_with($display, '+') ? '+' : '') . $digits;
+        $kind = $this->phoneKind($display);
+        if ($kind === null || $kind === PhoneRules::TOLL_FREE) {
+            return $plain;
+        }
+        if ($this->code === 'IN') {
+            $national = strlen($digits) === 12 && str_starts_with($digits, '91') ? substr($digits, 2) : ltrim($digits, '0');
+            return strlen($national) === 10 ? '+91' . $national : $plain;
+        }
+        return '+' . $this->r['dial'] . $this->national($digits);
+    }
+
     /** "+966-535886561" for structured data; the number as typed when it cannot be read. */
     public function internationalPhone(string $display): string
     {

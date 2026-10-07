@@ -97,7 +97,11 @@ $rule = ProspectRules::blueprintFor((string) $p['category'], (string) $p['name']
 $events = ProspectRepository::events($id);
 $kind = ProspectRules::websiteKind((string) $p['website']);
 $dnc = $p['stage'] === 'dnc';
-$icons = ['imported' => 'box-arrow-in-down', 'updated' => 'pencil', 'stage' => 'signpost', 'note' => 'chat-left-text', 'followup' => 'calendar-event'];
+$icons = ['imported' => 'box-arrow-in-down', 'updated' => 'pencil', 'stage' => 'signpost', 'note' => 'chat-left-text', 'followup' => 'calendar-event', 'demo' => 'window-stack', 'pitch' => 'whatsapp'];
+$demoReady = ProspectDemo::ready();
+$demoSite = $demoReady && $p['site_id'] !== null ? SiteRepository::find((int) $p['site_id']) : null;
+$demoBlock = $demoReady ? ProspectDemo::blocker($p) : 'Run database/migrations/012_prospect_demo.sql first.';
+$pitchSettings = $demoReady ? Pitch::settings() : [];
 
 $pageTitle = $p['name'];
 $activeNav = 'prospects';
@@ -165,7 +169,11 @@ require __DIR__ . '/partials/header.php';
                     <?php foreach ($events as $ev): ?>
                         <li class="d-flex gap-2 py-1 border-top">
                             <i class="bi bi-<?= e($icons[$ev['type']] ?? 'dot') ?> text-secondary"></i>
-                            <span class="flex-grow-1"><?= e((string) $ev['detail']) ?></span>
+                            <span class="flex-grow-1"><?= e((string) $ev['detail']) ?>
+                                <?php $sentText = (string) ((json_decode((string) ($ev['meta_json'] ?? ''), true) ?: [])['text'] ?? ''); if ($sentText !== ''): ?>
+                                    <details class="mt-1"><summary class="text-secondary">the message</summary><div class="border rounded p-2 mt-1 bg-body-tertiary" style="white-space: pre-wrap"><?= e($sentText) ?></div></details>
+                                <?php endif; ?>
+                            </span>
                             <span class="text-secondary text-nowrap"><?= e(format_date($ev['created_at'], 'd M Y, H:i')) ?></span>
                         </li>
                     <?php endforeach; ?>
@@ -188,6 +196,33 @@ require __DIR__ . '/partials/header.php';
                 <div class="form-text">In this stage since <?= e(format_date($p['stage_at'], 'd M Y, H:i')) ?>.</div>
             </div>
         </div>
+
+        <div class="card shadow-sm mt-3" id="demo">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-window-stack"></i> Demo site</div>
+            <div class="card-body">
+                <?php if ($demoSite): $demoLink = ProspectDemo::link($p, $demoSite); $demoGone = ProspectDemo::expired($p); ?>
+                    <div class="input-group input-group-sm mb-2">
+                        <input class="form-control font-monospace" value="<?= e($demoLink) ?>" readonly aria-label="Demo link" onclick="this.select()">
+                        <a class="btn btn-outline-secondary" href="<?= e(admin_url('preview.php', ['site' => $demoSite['id']])) ?>" target="_blank" rel="noopener" title="Preview here"><i class="bi bi-eye"></i></a>
+                        <a class="btn btn-outline-secondary" href="<?= e(admin_url('sites.php', ['action' => 'edit', 'id' => $demoSite['id']])) ?>" title="Open the site"><i class="bi bi-pencil"></i></a>
+                    </div>
+                    <p class="small mb-0<?= $demoGone ? ' text-danger' : ' text-secondary' ?>"><?= $demoGone ? 'Expired on ' : 'The link works after you upload the export. Until ' ?><?= e(format_date($p['demo_expires_at'])) ?>.
+                        <a href="<?= e(admin_url('prospect-demos.php', ['do' => 'export', 'ids' => $p['id']])) ?>">Export this demo</a></p>
+                <?php elseif ($demoBlock === ''): ?>
+                    <a class="btn btn-sm btn-primary" href="<?= e(admin_url('prospect-demos.php', ['do' => 'create', 'ids' => $p['id']])) ?>"><i class="bi bi-magic"></i> Create demo</a>
+                    <span class="small text-secondary ms-1">from “<?= e($blueprint['name'] ?? '') ?>”, with this business’s name, phone, address and directions</span>
+                <?php else: ?>
+                    <p class="small text-secondary mb-0"><i class="bi bi-slash-circle"></i> No demo can be made: <?= e($demoBlock) ?>.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <?php if ($demoReady): ?>
+        <div class="card shadow-sm mt-3" id="pitch">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-whatsapp"></i> Pitch message</div>
+            <div class="card-body"><?php require __DIR__ . '/partials/pitch_box.php'; ?></div>
+        </div>
+        <?php endif; ?>
 
         <div class="card shadow-sm mt-3">
             <div class="card-header bg-body fw-semibold"><i class="bi bi-speedometer2"></i> Score <?= (int) $p['score'] ?> / 100</div>
@@ -249,4 +284,5 @@ document.addEventListener('click', function (ev) {
     }
 });
 </script>
+<script src="<?= e(asset('admin/pitch.js')) ?>"></script>
 <?php require __DIR__ . '/partials/footer.php'; ?>

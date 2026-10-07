@@ -5,6 +5,7 @@ require_login();
 
 // Settings of the admin panel. For now: prospecting (lead score, category → blueprint, auto-delete).
 // POST: save | reset (back to the defaults) | rerate (work out every prospect's score again)
+//       save_pitch (your name / phone / prices, daily limit, opt-out lines, templates, demo domain and days) | reset_pitch
 
 $self = admin_url('settings.php');
 $ready = ProspectRepository::ready();
@@ -28,6 +29,7 @@ if (is_post()) {
                 'warm' => $int($_POST['warm'] ?? null, 0, 100, $defaults['warm']),
                 'social_domains' => array_values(array_filter($lines($_POST['social_domains'] ?? '', 200), fn ($d) => (bool) preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $d))),
                 'no_blueprint' => $lines($_POST['no_blueprint'] ?? '', 100),
+                'no_blueprint_exact' => $lines($_POST['no_blueprint_exact'] ?? '', 100),
                 'categories' => [],
                 'purge_months' => $int($_POST['purge_months'] ?? null, 0, 60, 0),
             ];
@@ -48,6 +50,42 @@ if (is_post()) {
             $changed = ProspectRepository::rerate();
             flash('success', "Settings saved. {$changed} prospect(s) got a new score or blueprint.");
             redirect($self);
+
+        case 'save_pitch':
+            $line = fn (mixed $v, int $max) => mb_substr(trim((string) preg_replace('/\s+/u', ' ', strip_tags(is_string($v) ? $v : ''))), 0, $max);
+            $block = fn (mixed $v) => mb_substr(trim(str_replace("\r\n", "\n", strip_tags(is_string($v) ? $v : ''))), 0, Pitch::MAX_LENGTH);
+            $pitch = [
+                'my_name' => $line($_POST['my_name'] ?? '', 80), 'my_phone' => $line($_POST['my_phone'] ?? '', 30),
+                'price' => ['IN' => $line($_POST['price']['IN'] ?? '', 60), 'SA' => $line($_POST['price']['SA'] ?? '', 60)],
+                'daily_limit' => max(1, min(500, (int) ($_POST['daily_limit'] ?? 25))),
+                'language' => isset(Pitch::LANGUAGES[$_POST['language'] ?? '']) ? $_POST['language'] : 'en',
+                'optout' => [], 'templates' => [],
+            ];
+            $pitchDefaults = Pitch::defaults();
+            foreach (Pitch::LANGUAGES as $lang => $label) {
+                $pitch['optout'][$lang] = $line($_POST['optout'][$lang] ?? '', 300);
+                foreach (Pitch::STYLES as $style => $styleLabel) {
+                    $text = $block($_POST['templates'][$lang][$style] ?? '');
+                    if ($text !== '' && $text !== $pitchDefaults['templates'][$lang][$style]) { // only what was changed is stored
+                        $pitch['templates'][$lang][$style] = $text;
+                    }
+                }
+            }
+            $domain = rtrim($line($_POST['demo_domain'] ?? '', 200), '/');
+            if (!preg_match('#^https?://[a-z0-9.-]+\.[a-z]{2,}(:\d+)?$#i', $domain)) {
+                flash('danger', 'Demo address: use the form https://preview.example.com (no folder).');
+                redirect($self . '#pitch');
+            }
+            AppSettings::set('pitch', $pitch);
+            AppSettings::set('demos', ['domain' => $domain, 'days' => max(1, min(365, (int) ($_POST['demo_days'] ?? 30)))]);
+            flash('success', 'Pitch and demo settings saved.');
+            redirect($self . '#pitch');
+
+        case 'reset_pitch':
+            $keep = Pitch::settings();
+            AppSettings::set('pitch', ['my_name' => $keep['my_name'], 'my_phone' => $keep['my_phone'], 'price' => $keep['price'], 'daily_limit' => $keep['daily_limit'], 'language' => $keep['language']]);
+            flash('success', 'Templates and opt-out lines are back to the built-in texts. Your name, phone and prices were kept.');
+            redirect($self . '#pitch');
 
         case 'reset':
             AppSettings::set('prospecting', []);
@@ -136,6 +174,11 @@ require __DIR__ . '/partials/header.php';
                         <label class="form-label small fw-semibold" for="s-none">Never a blueprint by itself (checked first)</label>
                         <textarea class="form-control form-control-sm" id="s-none" name="no_blueprint" rows="2"><?= e(implode(', ', $s['no_blueprint'])) ?></textarea>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="s-exact">No blueprint when the category is exactly this (to look at by hand)</label>
+                        <input class="form-control form-control-sm" id="s-exact" name="no_blueprint_exact" value="<?= e(implode(', ', (array) $s['no_blueprint_exact'])) ?>">
+                        <div class="form-text">“Hotel” alone is usually a place to stay; “Hotel &amp; Restaurant” or “Family restaurant” still become Restaurant.</div>
+                    </div>
                     <?php foreach ($s['categories'] as $rule): [$own, $gulf] = $resolved[$rule['id']] ?? ['', '']; ?>
                         <div class="border rounded p-2 mb-2">
                             <div class="fw-semibold mb-1"><?= e($rule['label']) ?></div>
@@ -163,6 +206,61 @@ require __DIR__ . '/partials/header.php';
         <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Save and re-score all prospects</button>
     </div>
 </form>
+
+<?php $pitch = Pitch::settings(); $demoSettings = ProspectDemo::settings(); ?>
+<form method="post" action="<?= e($self) ?>" class="mt-4" id="pitch">
+    <?= csrf_field() ?><input type="hidden" name="action" value="save_pitch">
+    <div class="card shadow-sm">
+        <div class="card-header bg-body fw-semibold"><i class="bi bi-whatsapp"></i> Pitch messages and demos</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3"><label class="form-label small" for="pi-name">Your name <code>{my_name}</code></label><input class="form-control form-control-sm" id="pi-name" name="my_name" value="<?= e($pitch['my_name']) ?>" maxlength="80"></div>
+                <div class="col-md-3"><label class="form-label small" for="pi-phone">Your phone <code>{my_phone}</code></label><input class="form-control form-control-sm" id="pi-phone" name="my_phone" value="<?= e($pitch['my_phone']) ?>" maxlength="30"></div>
+                <div class="col-md-3"><label class="form-label small" for="pi-price-in">Price text, India <code>{price}</code></label><input class="form-control form-control-sm" id="pi-price-in" name="price[IN]" value="<?= e($pitch['price']['IN']) ?>" maxlength="60" placeholder="₹4,999"></div>
+                <div class="col-md-3"><label class="form-label small" for="pi-price-sa">Price text, Saudi Arabia <code>{price}</code></label><input class="form-control form-control-sm" id="pi-price-sa" name="price[SA]" value="<?= e($pitch['price']['SA']) ?>" maxlength="60" placeholder="SAR 499"></div>
+                <div class="col-md-3"><label class="form-label small" for="pi-lang">Language shown first <span class="text-secondary">(Gulf: always English)</span></label><select class="form-select form-select-sm" id="pi-lang" name="language"><?= select_options(Pitch::LANGUAGES, $pitch['language']) ?></select></div>
+                <div class="col-md-3"><label class="form-label small" for="pi-limit">New contacts a day (warning after)</label><input class="form-control form-control-sm" type="number" min="1" max="500" id="pi-limit" name="daily_limit" value="<?= (int) $pitch['daily_limit'] ?>"></div>
+                <div class="col-md-4"><label class="form-label small" for="pi-domain">Demos are uploaded to</label><input class="form-control form-control-sm font-monospace" id="pi-domain" name="demo_domain" value="<?= e($demoSettings['domain']) ?>" maxlength="200"></div>
+                <div class="col-md-2"><label class="form-label small" for="pi-days">A demo lasts (days)</label><input class="form-control form-control-sm" type="number" min="1" max="365" id="pi-days" name="demo_days" value="<?= (int) $demoSettings['days'] ?>"></div>
+            </div>
+            <p class="form-text">Fields: <code>{business}</code> <code>{city}</code> <code>{rating}</code> <code>{reviews}</code> <code>{demo_link}</code> <code>{price}</code> <code>{my_name}</code> <code>{my_phone}</code>.
+                A part in <code>[[double brackets]]</code> is left out when a field inside it is empty — so a business without a rating gets no half sentence. A price left empty: the price sentence is left out.</p>
+
+            <ul class="nav nav-tabs" role="tablist">
+                <?php foreach (Pitch::LANGUAGES as $lang => $label): ?>
+                    <li class="nav-item"><button class="nav-link<?= $lang === $pitch['language'] ? ' active' : '' ?>" type="button" data-bs-toggle="tab" data-bs-target="#tpl-<?= e($lang) ?>" role="tab"><?= e($label) ?></button></li>
+                <?php endforeach; ?>
+            </ul>
+            <div class="tab-content border border-top-0 rounded-bottom p-3">
+                <?php foreach (Pitch::LANGUAGES as $lang => $label): ?>
+                    <div class="tab-pane fade<?= $lang === $pitch['language'] ? ' show active' : '' ?>" id="tpl-<?= e($lang) ?>" role="tabpanel" lang="<?= e($lang) ?>">
+                        <div class="row g-3">
+                            <?php foreach (Pitch::STYLES as $style => $styleLabel): ?>
+                                <div class="col-lg-4">
+                                    <label class="form-label small fw-semibold" for="tpl-<?= e($lang . '-' . $style) ?>"><?= e($styleLabel) ?></label>
+                                    <textarea class="form-control small" id="tpl-<?= e($lang . '-' . $style) ?>" name="templates[<?= e($lang) ?>][<?= e($style) ?>]" rows="12" maxlength="<?= Pitch::MAX_LENGTH ?>"><?= e($pitch['templates'][$lang][$style]) ?></textarea>
+                                </div>
+                            <?php endforeach; ?>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="opt-<?= e($lang) ?>">Opt-out line — added to the end of every <?= e($label) ?> message</label>
+                                <input class="form-control form-control-sm" id="opt-<?= e($lang) ?>" name="optout[<?= e($lang) ?>]" value="<?= e($pitch['optout'][$lang]) ?>" maxlength="300">
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Save pitch and demo settings</button>
+                <button class="btn btn-outline-warning" type="submit" name="action" value="reset_pitch" data-confirm-reset>Built-in texts again</button>
+            </div>
+        </div>
+    </div>
+</form>
+<script>
+document.addEventListener('click', function (ev) {
+    if (ev.target.closest('[data-confirm-reset]') && !window.confirm('Replace every template and opt-out line with the built-in text? Your name, phone and prices stay.')) { ev.preventDefault(); }
+});
+</script>
 
 <div class="d-flex flex-wrap gap-2 mt-3 mb-4">
     <form method="post" action="<?= e($self) ?>"><?= csrf_field() ?><input type="hidden" name="action" value="rerate"><button class="btn btn-sm btn-outline-secondary" type="submit">Re-score all prospects now</button></form>

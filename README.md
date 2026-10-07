@@ -297,6 +297,19 @@ Businesses to pitch to live in `prospects` (migration `011_prospects.sql`) — s
 - **Pipeline** (`admin/prospects.php`, `admin/prospect.php`): table with filters, search and bulk actions; board with one column per stage (drag to move); a prospect's page with details, score, blueprint, stage, notes, follow-up date and timeline.
 - **Do not contact** is remembered: the stage stores SHA-256 hashes of the phone and place id in `prospect_suppressions`, so the business stays "Do not contact" when it is deleted and imported again. No demo or pitch is made for it (Phase 6A-2 checks this on the server).
 - Sample files: `tools/samples/prospects-sample.csv`, `prospects-sample-scraper-style.csv`.
+### Demos, pitch messages and sending (Phase 6A-2)
+
+Migration `012_prospect_demo.sql` (demo code, expiry, first-sent time, count on `prospects`).
+
+- **Create demos** (`ProspectDemo::create`, `admin/prospect-demos.php?do=create`): tick prospects → "Create demos". One request per demo, with progress. A demo is the prospect's blueprint filled with its name, phone, WhatsApp (a mobile number), address, PIN, directions link and region, status Demo, domain and `/{slug}/` base path from Settings, legal pages, 30 days. Demo sites belong to the holding client "Demo prospects" until the prospect is Won.
+- **Not made, with the reason shown** (`ProspectDemo::blocker`, checked on the server): Do not contact, Won / Lost, permanently closed, no phone, no blueprint, a country without a region (only India and Saudi Arabia have one), a demo that exists.
+- Stock photos are resized once: `Blueprint::importStock` copies the finished files from any site that already has the same photo (`MediaRepository::findAnyByHash`).
+- **Export demos** (`?do=export`): every demo is built into its own `{slug}/` folder (no export history), then one ZIP in `exports/_demos/` — extract it once in the web root of the demo domain. The newest five ZIPs are kept. Expired demos are listed with the folders to delete on the server; nothing is deleted automatically.
+- **Pitch** (`Pitch`): English / Hindi / Odia × short / detailed / offer, editable in Settings with your name, phone, a price text per region, the daily limit and an opt-out line per language. Fields `{business} {city} {rating} {reviews} {demo_link} {price} {my_name} {my_phone}`; a part in `[[double brackets]]` is dropped when a field in it is empty.
+- **Send** — always by hand (`admin/prospect-send.php`, the prospect's page and the send queue): edit the message → **Open in WhatsApp** (a `wa.me` link with the text; only for a number WhatsApp can use) or **Copy**. Either marks the prospect "Sent" (when it was New / Demo ready), counts it and writes the message into its timeline. A pitch needs a live demo and is refused for Do not contact. After the daily limit of *new* contacts (default 25) a confirmation is required.
+- Category rules: a category that is exactly "Hotel" gets no blueprint (looked at by hand); pharmacy / chemist / medical store → Shop.
+- A prospect in a Gulf country gets its message in English first (`Pitch::languageFor`); elsewhere the language chosen in Settings.
+- `tel:` links are always international (`Region::telNumber`: +91…, +966…, landlines with their area code); the number shown stays as typed. Toll-free numbers stay national.
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

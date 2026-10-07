@@ -106,12 +106,10 @@ final class UrlRules
         return null;
     }
 
-    /** Digits (and a leading +) only, for tel: links. */
+    /** For tel: links: the number in international form (+91…, +966…) for the site's country — see Region::telNumber. */
     public static function phoneDigits(string $value): string
     {
-        $value = trim($value);
-        $digits = preg_replace('/\D+/', '', $value) ?? '';
-        return (str_starts_with($value, '+') ? '+' : '') . $digits;
+        return Region::current()->telNumber($value);
     }
 
     /** International number for wa.me — local mobiles get the site's country code (91, 966 …) prepended. */

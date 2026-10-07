@@ -991,8 +991,16 @@ final class Blueprint
                 $map['"' . $path . '"'] = '""'; // photo not in this installation's stock library
                 continue;
             }
-            $existing = MediaRepository::findByHash($siteId, MediaProcessor::hash($file));
-            $id = $existing ? (int) $existing['id'] : MediaRepository::create($siteId, $processor->process($file, basename($path), $siteId), basename($path), 'Samples');
+            $hash = MediaProcessor::hash($file);
+            $existing = MediaRepository::findByHash($siteId, $hash);
+            if ($existing) {
+                $id = (int) $existing['id'];
+            } elseif ($twin = MediaRepository::findAnyByHash($hash, $siteId)) {
+                // Another site has this stock photo in all its sizes already: copying the files takes a moment, resizing takes seconds.
+                $id = MediaRepository::copyToSite(['folder' => 'Samples', 'filename' => basename($path), 'alt' => ''] + $twin, $siteId);
+            } else {
+                $id = MediaRepository::create($siteId, $processor->process($file, basename($path), $siteId), basename($path), 'Samples');
+            }
             $map['"' . $path . '"'] = '"media:' . $id . '"';
             $photos++;
         }
