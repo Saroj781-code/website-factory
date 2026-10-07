@@ -831,7 +831,9 @@ final class Renderer
             'city'      => $city,
             'pincode'   => $pincode,
             'map_embed' => $mapEmbed,
-            'map_link'  => $query !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query) : '',
+            // The place's own Google Maps link when Business info has one, else a search for the address.
+            'map_link'  => UrlRules::directionsLink((string) ($this->decode($site['settings_json'] ?? null)['directions_url'] ?? ''))
+                ?: ($query !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query) : ''),
             'hours'     => $hours,
             'hours_week' => $week,
             'hours_data' => json_encode(BusinessHours::compact($week)), // for the browser's "Open now" check

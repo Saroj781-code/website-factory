@@ -152,7 +152,11 @@ if (is_post()) {
                 $link = Onboarding::tableReady() ? Onboarding::find($id, input_int('link')) : null;
                 if ($link && in_array($link['status'], ['sent', 'submitted'], true)) {
                     Onboarding::cancel((int) $link['id']);
-                    flash('success', 'Link cancelled. What is sent through it will not be synced.');
+                    $gone = OnboardingSync::discard($link); // whatever was typed or uploaded so far is deleted on the server
+                    flash('success', 'Link cancelled.' . ($gone ? ' What the client had entered was deleted on the server.' : ''));
+                    if (!$gone) {
+                        flash('warning', 'The api app could not be reached, so anything the client entered is still on the server until the link expires.');
+                    }
                 }
                 redirect(admin_url('sites.php', ['action' => 'edit', 'id' => $id]) . '#onboarding');
 
@@ -488,7 +492,12 @@ require __DIR__ . '/partials/header.php';
                 <?php endif; ?>
 
                 <?php if ($onboardingLinks): ?>
-                    <div class="table-responsive mt-3">
+                    <form method="post" action="<?= e(admin_url('onboarding.php', ['site' => $site['id']])) ?>" class="mt-3">
+                        <?= csrf_field() ?><input type="hidden" name="action" value="refresh">
+                        <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-arrow-repeat"></i> Check for answers</button>
+                        <span class="small text-secondary ms-1">asks the api app which links the client has sent</span>
+                    </form>
+                    <div class="table-responsive mt-2">
                         <table class="table table-sm align-middle mb-0">
                             <thead><tr><th>Created</th><th>Status</th><th>Link</th><th></th></tr></thead>
                             <tbody>
@@ -507,7 +516,15 @@ require __DIR__ . '/partials/header.php';
                                             <span class="small text-secondary">—</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end text-nowrap">
+                                        <?php if (in_array($l['status'], ['sent', 'submitted'], true)): ?>
+                                            <form method="post" action="<?= e(admin_url('onboarding.php', ['site' => $site['id'], 'link' => $l['id']])) ?>" class="d-inline">
+                                                <?= csrf_field() ?><input type="hidden" name="action" value="sync">
+                                                <button class="btn btn-sm btn-<?= $l['status'] === 'submitted' ? 'primary' : 'outline-secondary' ?>" type="submit" title="Copy the answers and files to this computer"><i class="bi bi-cloud-download"></i> Sync</button>
+                                            </form>
+                                        <?php elseif (in_array($l['status'], ['synced', 'applied'], true)): ?>
+                                            <a class="btn btn-sm btn-primary" href="<?= e(admin_url('onboarding.php', ['site' => $site['id'], 'link' => $l['id']])) ?>"><i class="bi bi-card-checklist"></i> <?= $l['status'] === 'applied' ? 'Open' : 'Review and apply' ?></a>
+                                        <?php endif; ?>
                                         <?php if (in_array($l['status'], ['sent', 'submitted'], true) && !$expired): ?>
                                             <form method="post" action="<?= e(admin_url('sites.php')) ?>" class="d-inline" data-confirm="Cancel this link? What the client sends through it will not be synced." data-confirm-button="Cancel link">
                                                 <?= csrf_field() ?><input type="hidden" name="action" value="onboarding_cancel"><input type="hidden" name="id" value="<?= (int) $site['id'] ?>"><input type="hidden" name="link" value="<?= (int) $l['id'] ?>">

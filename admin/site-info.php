@@ -52,6 +52,8 @@ $groups = [
         ['name' => 'city', 'type' => 'text', 'label' => 'City', 'max' => 100, 'help' => 'Used for {city}. Empty = the client\'s city.'],
         ['name' => 'pincode', 'type' => 'text', 'label' => $region->postal_label, 'max' => 6, 'placeholder' => $region->postal_example],
         ['name' => 'map_url', 'type' => 'textarea', 'label' => 'Google Maps embed URL', 'rows' => 2, 'help' => 'Google Maps → Share → Embed a map → copy (the whole <iframe> code works too). Latitude/longitude are filled from it when empty.'],
+        ['name' => 'directions_url', 'type' => 'text', 'label' => 'Directions link (Google Maps share link)', 'max' => 600, 'placeholder' => 'https://maps.app.goo.gl/…',
+         'help' => 'Google Maps → the place → Share → Copy link. “Get directions” buttons open this; empty = a search for the address. Not the embed link above.'],
         ['name' => 'lat', 'type' => 'text', 'label' => 'Latitude', 'max' => 20, 'placeholder' => '20.4625'],
         ['name' => 'lng', 'type' => 'text', 'label' => 'Longitude', 'max' => 20, 'placeholder' => '85.8830'],
     ],
@@ -111,6 +113,7 @@ $values = [
     'city'      => (string) ($stored['city'] ?? ''),
     'pincode'   => (string) ($stored['pincode'] ?? ''),
     'map_url'   => (string) ($stored['map_url'] ?? ''),
+    'directions_url' => (string) (SiteRepository::settings($site)['directions_url'] ?? ''),
     'lat'       => $stored['lat'] !== null && $stored['lat'] !== '' ? rtrim(rtrim((string) $stored['lat'], '0'), '.') : '',
     'lng'       => $stored['lng'] !== null && $stored['lng'] !== '' ? rtrim(rtrim((string) $stored['lng'], '0'), '.') : '',
     'holiday_on'      => !empty($stored['holiday_json']['on']),
@@ -172,6 +175,10 @@ if (is_post()) {
             }
         }
     }
+    if ($values['directions_url'] !== '') {
+        $directions = UrlRules::directionsLink($values['directions_url']);
+        $directions === '' ? $errors['directions_url'] = 'Paste the Google Maps share link of the place (https://maps.app.goo.gl/… or https://www.google.com/maps/…).' : $values['directions_url'] = $directions;
+    }
     foreach (['lat' => 90, 'lng' => 180] as $axis => $limit) {
         if ($values[$axis] !== '' && (!is_numeric($values[$axis]) || abs((float) $values[$axis]) > $limit)) {
             $errors[$axis] = ($axis === 'lat' ? 'Latitude' : 'Longitude') . " must be a number between -{$limit} and {$limit}.";
@@ -220,14 +227,12 @@ if (is_post()) {
             if ($open === '' && $close === '') {
                 continue;
             }
-            if (!BusinessHours::isTime($open) || !BusinessHours::isTime($close) || $open >= $close) {
-                $errors["hours.{$day}"] = BusinessHours::DAYS[$day] . ': opening time must be before closing time.';
-                continue;
-            }
             $slots[] = [$open, $close];
         }
-        if (count($slots) === 2 && $slots[0][1] > $slots[1][0]) {
-            $errors["hours.{$day}"] = BusinessHours::DAYS[$day] . ': the second slot must start after the first ends.';
+        // A closing time earlier than the opening time = past midnight (18:00 – 02:00), only for the last slot.
+        if (($problem = BusinessHours::slotsProblem($slots)) !== '') {
+            $errors["hours.{$day}"] = BusinessHours::DAYS[$day] . ': ' . $problem . '.';
+            $slots = array_values(array_filter($slots, fn ($s) => BusinessHours::isTime($s[0]) && BusinessHours::isTime($s[1])));
         }
         $hours[$day] = ['closed' => $closed, 'slots' => $closed ? [] : $slots];
     }
@@ -235,6 +240,11 @@ if (is_post()) {
     if (!$errors) {
         DB::transaction(function () use ($siteId, $values, $hours, $social) {
             SiteRepository::rename($siteId, $values['name']);
+            $settings = SiteRepository::settings(SiteRepository::find($siteId));
+            if (($settings['directions_url'] ?? '') !== $values['directions_url']) { // lives in the site settings (no column of its own)
+                $settings['directions_url'] = $values['directions_url'];
+                SiteRepository::saveSettings($siteId, $settings);
+            }
             SiteRepository::saveInfo($siteId, [
                 'tagline' => $values['tagline'], 'logo' => $values['logo'], 'logo_dark' => $values['logo_dark'], 'favicon' => $values['favicon'],
                 'phones' => array_values(array_filter($values['phones'], fn ($p) => $p['number'] !== '')),
@@ -307,8 +317,9 @@ $faviconFile = APP_ROOT . "/uploads/site-{$siteId}/favicon/favicon-180.png";
     <?php endforeach; ?>
 
     <div class="card shadow-sm mb-3">
-        <div class="card-header bg-body fw-semibold">Opening hours <span class="fw-normal small text-secondary">(India time)</span></div>
+        <div class="card-header bg-body fw-semibold">Opening hours <span class="fw-normal small text-secondary">(<?= e($region->label) ?> time)</span></div>
         <div class="card-body">
+            <p class="form-text mt-0">Open past midnight? Give the closing time as it is — <strong>18:00 to 02:00</strong> means until 2 AM the next morning, and those hours belong to this day’s row.</p>
             <?php foreach (BusinessHours::DAYS as $day => $label):
                 $h = $hours[$day] ?? ['closed' => false, 'slots' => []];
                 $split = count($h['slots']) > 1;

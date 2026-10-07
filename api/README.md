@@ -11,6 +11,7 @@ api/
   onboarding/          the form a client opens:  …/onboarding/?t=<signed link>
     index.php          the page            action.php   save / upload / remove / send (JSON)
     assets/            its CSS and JS      templates/   Excel sheets offered for the price list
+  sync.php             the admin's Sync: fetch, then delete after a hash check
   lib/                 code (never served)
   uploads/             what clients upload (never served, PHP off)
   config.php           yours — copy config.sample.php
@@ -48,6 +49,13 @@ until the client opens the link.
   for the price list; max 10 MB each, 20 photos, 3 price-list files; random file names
 - limits per IP and per link on opening, saving and uploading
 - texts: `lib/lang.php` — one file, English and Hindi; add a language there
+
+## Sync (`sync.php`)
+
+The admin panel's side door, POST only, every request signed with the secret (wrong signature → 403, 10 of them in 10 minutes → blocked).
+It lists which links were sent, hands out the answers and the files, and deletes them (`purge`) **only** when the request proves the admin holds
+every file: the SHA-256 of each file and of the answers must match. After that the link stays locked. `discard` deletes without proof — used
+when the admin cancels a link.
 
 ## After the Excel columns change
 

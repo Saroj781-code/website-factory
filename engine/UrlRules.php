@@ -72,6 +72,26 @@ final class UrlRules
      * (autoplays after the visitor's click) and a thumbnail. Null if not recognised.
      * @return array{provider: string, id: string, embed: string, thumb: string}|null
      */
+    /**
+     * A Google Maps link a person can open (the "Share" link of a place: maps.app.goo.gl/…,
+     * google.com/maps/…, goo.gl/maps/…, maps.google.com/…) — https only. '' for anything else.
+     * Not the embed link: that one is for the <iframe> (mapEmbed).
+     */
+    public static function directionsLink(string $value): string
+    {
+        $value = trim($value);
+        if (strlen($value) > 600 || preg_match('/[\s<>"\']/', $value) || !preg_match('#^https://#i', $value)) {
+            return '';
+        }
+        $host = strtolower((string) parse_url($value, PHP_URL_HOST));
+        $path = (string) parse_url($value, PHP_URL_PATH);
+        $ok = $host === 'maps.app.goo.gl'
+            || ($host === 'goo.gl' && str_starts_with($path, '/maps'))
+            || preg_match('/^maps\.google\.[a-z.]{2,6}$/', $host)
+            || (preg_match('/^(www\.)?google\.[a-z.]{2,6}$/', $host) && str_starts_with($path, '/maps'));
+        return $ok ? $value : '';
+    }
+
     public static function video(string $value): ?array
     {
         $value = trim($value);

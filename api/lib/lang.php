@@ -89,7 +89,7 @@ final class Lang
         'h.map_link'     => ['en' => 'Open Google Maps → your place → Share → Copy link.', 'hi' => 'Google Maps खोलें → अपनी जगह → Share → Copy link।'],
 
         // ---- hours
-        'hours_intro'    => ['en' => 'Set the time for Monday, then copy it to the other days and change what is different.', 'hi' => 'सोमवार का समय भरें, फिर बाकी दिनों में कॉपी करें और जो अलग हो उसे बदल दें।'],
+        'hours_intro'    => ['en' => 'Set the time for Monday, then copy it to the other days and change what is different. Open past midnight? Just give the closing time (for example 6:00 PM to 2:00 AM).', 'hi' => 'सोमवार का समय भरें, फिर बाकी दिनों में कॉपी करें और जो अलग हो उसे बदल दें। आधी रात के बाद तक खुला रहता है? बंद होने का समय वैसा ही भरें (जैसे शाम 6:00 से रात 2:00)।'],
         'hours_copy'     => ['en' => 'Copy Monday to all days', 'hi' => 'सोमवार का समय सभी दिनों में कॉपी करें'],
         'hours_open'     => ['en' => 'Opens', 'hi' => 'खुलता है'],
         'hours_close'    => ['en' => 'Closes', 'hi' => 'बंद होता है'],

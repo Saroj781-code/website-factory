@@ -12,6 +12,8 @@ final class RateLimit
         'save'     => [240, 600],   // per IP: saving a step
         'upload'   => [80, 600],    // per IP: files
         'token-upload' => [60, 3600], // per link: files
+        'sync'     => [600, 600],   // per IP: the admin's Sync (one request per file)
+        'badsync'  => [10, 600],    // per IP: Sync requests with a wrong signature
     ];
 
     /** Count one hit. @return bool false when the limit is passed */

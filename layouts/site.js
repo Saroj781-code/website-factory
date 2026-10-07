@@ -123,7 +123,7 @@
         }
     });
 
-    // "Open now" badges and today's row in timetables, re-checked in India time so an exported
+    // "Open now" badges and today's row in timetables, re-checked in the site's country time so an exported
     // (static) page never shows a stale status. Same rules as Engine\BusinessHours::status().
     var statusEls = d.querySelectorAll('[data-open-status]');
     var dayRows = d.querySelectorAll('[data-hours-day]');
@@ -162,9 +162,14 @@
             if (el.getAttribute('data-holiday') === '1' && (!until || today <= until)) {
                 state = 'holiday'; label = 'Closed today';
             } else {
-                slots = hours[KEYS[now.day]] || [];
+                // A slot that closes "before" it opens runs past midnight: still open from yesterday evening?
+                slots = hours[KEYS[(now.day + 6) % 7]] || [];
                 for (i = 0; i < slots.length; i++) {
-                    if (now.time >= slots[i][0] && now.time < slots[i][1]) { state = 'open'; label = 'Open now · closes at ' + t12(slots[i][1]); }
+                    if (slots[i][1] < slots[i][0] && now.time < slots[i][1]) { state = 'open'; label = 'Open now · closes at ' + t12(slots[i][1]); }
+                }
+                slots = hours[KEYS[now.day]] || [];
+                for (i = 0; state !== 'open' && i < slots.length; i++) {
+                    if (now.time >= slots[i][0] && (slots[i][1] < slots[i][0] || now.time < slots[i][1])) { state = 'open'; label = 'Open now · closes at ' + t12(slots[i][1]); }
                 }
                 for (i = 0; state !== 'open' && i < 7; i++) {
                     slots = hours[KEYS[(now.day + i) % 7]] || [];

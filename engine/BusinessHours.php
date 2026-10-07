@@ -7,11 +7,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 
 /**
- * Opening hours and holiday mode, always in Indian time (Asia/Kolkata) —
- * never the visitor's or the server's timezone.
+ * Opening hours and holiday mode, always in the time of the site's country (Engine\Region:
+ * Asia/Kolkata, Asia/Riyadh …) — never the visitor's or the server's timezone.
  *
  * hours_json, current format:
  *   {"mon": {"closed": false, "slots": [["09:00","13:00"], ["16:00","21:00"]]}, ..., "sun": {"closed": true, "slots": []}}
+ * A slot whose closing time is not after its opening time runs past midnight: ["18:00","02:00"] on
+ * Friday is open Friday 6 PM until Saturday 2 AM — the hours after midnight belong to Friday's row.
  * Older sites stored free text per day ({"mon": "9 AM – 9 PM"}); that still displays as-is.
  * holiday_json: {"on": true, "message": "Closed for Diwali", "until": "2026-10-05"}
  */
@@ -41,6 +43,32 @@ final class BusinessHours
             $out[$day] = ['closed' => !empty($d['closed']), 'slots' => array_slice($slots, 0, self::MAX_SLOTS), 'text' => ''];
         }
         return $out;
+    }
+
+    /** The slot ends on the next day ("18:00" – "02:00"). */
+    public static function overnight(array $slot): bool
+    {
+        return (string) $slot[1] < (string) $slot[0];
+    }
+
+    /**
+     * Slots of one day as the Business info form may save them, or the reason they cannot be saved.
+     * @param array<int, array{0: string, 1: string}> $slots
+     */
+    public static function slotsProblem(array $slots): string
+    {
+        foreach ($slots as $n => $slot) {
+            if (!self::isTime($slot[0] ?? '') || !self::isTime($slot[1] ?? '') || $slot[0] === $slot[1]) {
+                return 'give an opening and a different closing time';
+            }
+            if (self::overnight($slot) && $n < count($slots) - 1) {
+                return 'only the last slot of a day can run past midnight';
+            }
+        }
+        if (count($slots) === 2 && $slots[0][1] > $slots[1][0]) {
+            return 'the second slot must start after the first ends';
+        }
+        return '';
     }
 
     public static function isTime(mixed $value): bool
@@ -80,7 +108,7 @@ final class BusinessHours
     }
 
     /**
-     * Open / closed right now (India time). The browser repeats this check for exported
+     * Open / closed right now (the site's country time). The browser repeats this check for exported
      * sites (layouts/site.js, same rules), so a static page never shows a stale status.
      * @return array{state: string, label: string} state: open | closed | holiday | unknown (no hours set)
      */
@@ -97,8 +125,16 @@ final class BusinessHours
         $keys = array_keys(self::DAYS);
         $todayIndex = (int) $now->format('N') - 1;
         $time = $now->format('H:i');
-        foreach ($week[$keys[$todayIndex]]['closed'] ? [] : $week[$keys[$todayIndex]]['slots'] as [$open, $close]) {
-            if ($time >= $open && $time < $close) {
+        $slotsOf = fn (int $index) => $week[$keys[$index]]['closed'] ? [] : $week[$keys[$index]]['slots'];
+        // Still open from yesterday evening? (yesterday's slot that runs past midnight)
+        foreach ($slotsOf(($todayIndex + 6) % 7) as $slot) {
+            if (self::overnight($slot) && $time < $slot[1]) {
+                return ['state' => 'open', 'label' => 'Open now · closes at ' . self::time12($slot[1])];
+            }
+        }
+        foreach ($slotsOf($todayIndex) as $slot) {
+            [$open, $close] = $slot;
+            if ($time >= $open && (self::overnight($slot) || $time < $close)) {
                 return ['state' => 'open', 'label' => 'Open now · closes at ' . self::time12($close)];
             }
         }

@@ -52,6 +52,7 @@ require __DIR__ . '/BlockRepository.php';
 require __DIR__ . '/GlobalBlockRepository.php';
 require __DIR__ . '/SectionCopier.php';
 require __DIR__ . '/Onboarding.php';
+require __DIR__ . '/OnboardingSync.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
