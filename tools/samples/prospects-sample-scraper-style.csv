@@ -1,0 +1,4 @@
+name,category,phone,city,rating,reviews_count,website,social_links,extra_phones,place_id
+Sample Gulf Grill,Restaurant,050 000 2001,Dammam,4.3,120,,[],,SAMPLEgulf0001
+Sample Insta Salon,Beauty salon,050 000 2002,Jeddah,4.6,60,,"{""instagram"":""https://www.instagram.com/sampleinstasalon""}","[""050 000 2992"",""012 000 2993""]",SAMPLEgulf0002
+Sample Own Site Cafe,Cafe,050 000 2003,Riyadh,4.1,40,https://sampleownsite.example.com,"{""facebook"":""https://facebook.com/sampleown""}",,SAMPLEgulf0003

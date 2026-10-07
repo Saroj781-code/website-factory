@@ -1,0 +1,173 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../includes/bootstrap.php';
+require_login();
+
+// Settings of the admin panel. For now: prospecting (lead score, category → blueprint, auto-delete).
+// POST: save | reset (back to the defaults) | rerate (work out every prospect's score again)
+
+$self = admin_url('settings.php');
+$ready = ProspectRepository::ready();
+
+if (is_post()) {
+    csrf_verify();
+    $ready || abort(400, 'Run migration 011 first.');
+    $defaults = ProspectRules::defaults();
+    switch (input('action')) {
+        case 'save':
+            $int = fn (mixed $v, int $min, int $max, int $fallback) => is_numeric($v) ? max($min, min($max, (int) $v)) : $fallback;
+            $lines = fn (mixed $v, int $maxItems) => array_slice(array_values(array_unique(array_filter(array_map(
+                fn ($l) => mb_substr(mb_strtolower(trim(strip_tags((string) $l))), 0, 60),
+                preg_split('/[\r\n,]+/', is_string($v) ? $v : '') ?: []
+            )))), 0, $maxItems);
+            $s = [
+                'weights' => [],
+                'rating_min' => is_numeric($_POST['rating_min'] ?? null) ? max(0.0, min(5.0, round((float) $_POST['rating_min'], 1))) : $defaults['rating_min'],
+                'reviews_min' => $int($_POST['reviews_min'] ?? null, 0, 100000, $defaults['reviews_min']),
+                'hot' => $int($_POST['hot'] ?? null, 1, 100, $defaults['hot']),
+                'warm' => $int($_POST['warm'] ?? null, 0, 100, $defaults['warm']),
+                'social_domains' => array_values(array_filter($lines($_POST['social_domains'] ?? '', 200), fn ($d) => (bool) preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $d))),
+                'no_blueprint' => $lines($_POST['no_blueprint'] ?? '', 100),
+                'categories' => [],
+                'purge_months' => $int($_POST['purge_months'] ?? null, 0, 60, 0),
+            ];
+            foreach ($defaults['weights'] as $key => $default) {
+                $s['weights'][$key] = $int($_POST['weights'][$key] ?? null, 0, 100, $default);
+            }
+            if ($s['warm'] >= $s['hot']) {
+                flash('danger', '“Warm from” must be lower than “Hot from”.');
+                redirect($self);
+            }
+            foreach ($defaults['categories'] as $rule) { // the set of rules is fixed; blueprint and keywords are yours
+                $in = is_array($_POST['cat'][$rule['id']] ?? null) ? $_POST['cat'][$rule['id']] : [];
+                $pick = fn (string $k) => is_string($in[$k] ?? null) && ($in[$k] === '' || BlueprintRepository::find($in[$k])) ? $in[$k] : '';
+                $s['categories'][] = ['id' => $rule['id'], 'label' => $rule['label'], 'blueprint' => $pick('blueprint'), 'gulf_blueprint' => $pick('gulf_blueprint'),
+                                      'keywords' => $lines($in['keywords'] ?? '', 100)];
+            }
+            AppSettings::set('prospecting', $s);
+            $changed = ProspectRepository::rerate();
+            flash('success', "Settings saved. {$changed} prospect(s) got a new score or blueprint.");
+            redirect($self);
+
+        case 'reset':
+            AppSettings::set('prospecting', []);
+            $changed = ProspectRepository::rerate();
+            flash('success', "Back to the defaults. {$changed} prospect(s) got a new score or blueprint.");
+            redirect($self);
+
+        case 'rerate':
+            flash('success', ProspectRepository::rerate() . ' prospect(s) got a new score or blueprint.');
+            redirect($self);
+
+        case 'purge':
+            flash('success', ProspectRepository::purgeOld(true) . ' old Lost / Do-not-contact prospect(s) deleted.');
+            redirect($self);
+
+        default:
+            abort(400, 'Unknown action.');
+    }
+}
+
+$s = ProspectRules::settings();
+$resolved = $ready ? ProspectRules::blueprintKeys($s) : [];
+$blueprints = BlueprintRepository::all();
+$options = array_column($blueprints, 'name', 'key');
+$weightLabels = [
+    'no_website' => 'No website', 'social_only' => 'Website is only a social page / listing', 'rating' => 'Rating at or above the limit',
+    'reviews' => 'Reviews at or above the limit', 'blueprint' => 'A blueprint fits its category',
+];
+$max = $s['weights']['no_website'] + $s['weights']['rating'] + $s['weights']['reviews'] + $s['weights']['blueprint'];
+
+$pageTitle = 'Settings';
+$activeNav = 'settings';
+require __DIR__ . '/partials/header.php';
+?>
+<?php if (!$ready): ?>
+    <div class="alert alert-warning">Run <code>database/migrations/011_prospects.sql</code> in phpMyAdmin to use these settings.</div>
+<?php else: ?>
+<form method="post" action="<?= e($self) ?>">
+    <?= csrf_field() ?><input type="hidden" name="action" value="save">
+    <div class="row g-3">
+        <div class="col-xl-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-body fw-semibold"><i class="bi bi-speedometer2"></i> Lead score (0–100)</div>
+                <div class="card-body">
+                    <?php foreach ($weightLabels as $key => $label): ?>
+                        <div class="row g-2 align-items-center mb-2">
+                            <label class="col-8 col-form-label col-form-label-sm" for="w-<?= e($key) ?>"><?= e($label) ?></label>
+                            <div class="col-4"><div class="input-group input-group-sm"><span class="input-group-text">+</span><input class="form-control" type="number" id="w-<?= e($key) ?>" name="weights[<?= e($key) ?>]" value="<?= (int) $s['weights'][$key] ?>" min="0" max="100"></div></div>
+                        </div>
+                    <?php endforeach; ?>
+                    <hr>
+                    <div class="row g-2">
+                        <div class="col-6"><label class="form-label small" for="s-rating">Rating limit</label><input class="form-control form-control-sm" type="number" step="0.1" min="0" max="5" id="s-rating" name="rating_min" value="<?= e(number_format((float) $s['rating_min'], 1)) ?>"></div>
+                        <div class="col-6"><label class="form-label small" for="s-reviews">Reviews limit</label><input class="form-control form-control-sm" type="number" min="0" id="s-reviews" name="reviews_min" value="<?= (int) $s['reviews_min'] ?>"></div>
+                        <div class="col-6"><label class="form-label small" for="s-hot">Hot from</label><input class="form-control form-control-sm" type="number" min="1" max="100" id="s-hot" name="hot" value="<?= (int) $s['hot'] ?>"></div>
+                        <div class="col-6"><label class="form-label small" for="s-warm">Warm from</label><input class="form-control form-control-sm" type="number" min="0" max="100" id="s-warm" name="warm" value="<?= (int) $s['warm'] ?>"></div>
+                    </div>
+                    <p class="form-text mb-0">The most a business can get now is <strong><?= (int) min(100, $max) ?></strong> (no website + rating + reviews + blueprint). No phone number → “No contact” (0). Permanently closed → “Excluded”.</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-body fw-semibold"><i class="bi bi-globe2"></i> Not a real website</div>
+                <div class="card-body">
+                    <label class="form-label small" for="s-social">A “website” on one of these is a social page or a listing (one per line)</label>
+                    <textarea class="form-control font-monospace small" id="s-social" name="social_domains" rows="8"><?= e(implode("\n", $s['social_domains'])) ?></textarea>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-body fw-semibold"><i class="bi bi-trash3"></i> Auto-delete</div>
+                <div class="card-body">
+                    <label class="form-label small" for="s-purge">Delete Lost and Do-not-contact prospects after (months, 0 = never)</label>
+                    <input class="form-control form-control-sm" type="number" min="0" max="60" id="s-purge" name="purge_months" value="<?= (int) $s['purge_months'] ?>" style="max-width: 8rem">
+                    <p class="form-text mb-0">Counted from the day they got that stage; checked once a day when the Prospects page is opened. A deleted “Do not contact” business stays remembered (only a hash of its phone / place id), so an import cannot bring it back as new.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-body fw-semibold"><i class="bi bi-bookmarks"></i> Category → blueprint</div>
+                <div class="card-body">
+                    <p class="small text-secondary">The first rule with a keyword in the business’s category wins (whole words; “salon” also matches “salons”). No rule → “No blueprint”: no demo is made until you choose one on the prospect’s page.</p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="s-none">Never a blueprint by itself (checked first)</label>
+                        <textarea class="form-control form-control-sm" id="s-none" name="no_blueprint" rows="2"><?= e(implode(', ', $s['no_blueprint'])) ?></textarea>
+                    </div>
+                    <?php foreach ($s['categories'] as $rule): [$own, $gulf] = $resolved[$rule['id']] ?? ['', '']; ?>
+                        <div class="border rounded p-2 mb-2">
+                            <div class="fw-semibold mb-1"><?= e($rule['label']) ?></div>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0" for="c-<?= e($rule['id']) ?>-b">Blueprint</label>
+                                    <select class="form-select form-select-sm" id="c-<?= e($rule['id']) ?>-b" name="cat[<?= e($rule['id']) ?>][blueprint]"><?= select_options($options, (string) $rule['blueprint'], 'Automatic' . ($own !== '' ? ' — ' . ($options[$own] ?? $own) : ' — none found')) ?></select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0" for="c-<?= e($rule['id']) ?>-g">In Gulf countries (<?= e(implode(', ', ProspectRules::GULF)) ?>)</label>
+                                    <select class="form-select form-select-sm" id="c-<?= e($rule['id']) ?>-g" name="cat[<?= e($rule['id']) ?>][gulf_blueprint]"><?= select_options($options, (string) $rule['gulf_blueprint'], 'Automatic' . ($gulf !== '' ? ' — ' . ($options[$gulf] ?? $gulf) : ' — none found')) ?></select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small mb-0" for="c-<?= e($rule['id']) ?>-k">Keywords (comma or new line)</label>
+                                    <textarea class="form-control form-control-sm" id="c-<?= e($rule['id']) ?>-k" name="cat[<?= e($rule['id']) ?>][keywords]" rows="2"><?= e(implode(', ', (array) $rule['keywords'])) ?></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Save and re-score all prospects</button>
+    </div>
+</form>
+
+<div class="d-flex flex-wrap gap-2 mt-3 mb-4">
+    <form method="post" action="<?= e($self) ?>"><?= csrf_field() ?><input type="hidden" name="action" value="rerate"><button class="btn btn-sm btn-outline-secondary" type="submit">Re-score all prospects now</button></form>
+    <form method="post" action="<?= e($self) ?>"><?= csrf_field() ?><input type="hidden" name="action" value="purge"><button class="btn btn-sm btn-outline-secondary" type="submit">Run auto-delete now</button></form>
+    <form method="post" action="<?= e($self) ?>" data-confirm="Put every prospecting setting back to its default?" data-confirm-button="Reset" data-confirm-class="btn-warning"><?= csrf_field() ?><input type="hidden" name="action" value="reset"><button class="btn btn-sm btn-outline-warning" type="submit">Back to the defaults</button></form>
+</div>
+<?php endif; ?>
+<?php require __DIR__ . '/partials/footer.php'; ?>

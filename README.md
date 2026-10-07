@@ -285,6 +285,18 @@ Three ways to reuse a section (migration `009_blocks.sql`):
 - **Hours past midnight**: a slot whose closing time is earlier than its opening time (18:00 – 02:00) runs into the next morning and belongs to the day it starts on — in Business info, the onboarding form, Apply, the timetables, JSON-LD and "Open now" (`BusinessHours::status` and the same rules in `layouts/site.js`, in the site's country time). Only the last slot of a day can do that.
 - **Directions link**: Business info → Location takes the place's Google Maps share link (`UrlRules::directionsLink`: maps.app.goo.gl, google.*/maps, goo.gl/maps, https only; stored in the site settings as `directions_url`). Every "Get directions" button uses it; without it they search for the address. The embed link for the map stays a separate field. Apply fills it from the client's answer.
 
+### Prospecting (Phase 6A-1)
+
+Businesses to pitch to live in `prospects` (migration `011_prospects.sql`) — separate from `clients` (a client row is made only when a prospect is Won) and from `leads` (enquiries from a site's own forms).
+
+- **Import** (`admin/prospects-import.php`, `ProspectImport`): CSV / Excel → match columns → preview → import. The headers of the scraper tool's export map themselves (`name, category, phone, whatsapp, address, city, rating, reviews_count, website, maps_url, place_id, lat, lng, lead_notes, social_links, extra_phones`). A default country is chosen for rows without one. No website but a Facebook / Instagram page in `social_links` → that page is kept as the website; `extra_phones` go into the notes.
+- **Dedupe**: same place id, else same phone (digits without country code), else same name in the same city — against saved prospects and inside the file. A duplicate is skipped or updated; an update never changes stage, notes or "Do not contact", and an empty cell never wipes a value.
+- **Score** (`ProspectRules::score`, 0–100): no website +40, only a social page / listing +30, rating ≥ 4.0 +15, reviews ≥ 30 +10, a blueprint fits +15; Hot 70+, Warm 40+. No phone → "No contact"; permanently closed → "Excluded" (hidden unless filtered for). Every prospect keeps how its score was reached.
+- **Category → blueprint** (`ProspectRules::blueprintFor`): keyword rules per blueprint, whole words, first match wins; restaurants in SA / AE / QA / OM / KW / BH get the Gulf blueprint; lodge, resort, guest house … and anything unmatched → "No blueprint" until one is chosen by hand.
+- **Settings** (`admin/settings.php`, table `app_settings`): weights, limits, the list of social / listing sites, the keyword rules, auto-delete of Lost / Do-not-contact after N months. Saving re-scores every prospect.
+- **Pipeline** (`admin/prospects.php`, `admin/prospect.php`): table with filters, search and bulk actions; board with one column per stage (drag to move); a prospect's page with details, score, blueprint, stage, notes, follow-up date and timeline.
+- **Do not contact** is remembered: the stage stores SHA-256 hashes of the phone and place id in `prospect_suppressions`, so the business stays "Do not contact" when it is deleted and imported again. No demo or pitch is made for it (Phase 6A-2 checks this on the server).
+- Sample files: `tools/samples/prospects-sample.csv`, `prospects-sample-scraper-style.csv`.
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

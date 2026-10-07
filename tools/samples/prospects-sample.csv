@@ -1,0 +1,13 @@
+name,category,phone,whatsapp,address,city,state,country,pincode,lat,lng,rating,reviews_count,website,maps_url,place_id,business_status,lead_notes
+Sample Tandoor House,Restaurant,+91 90000 10001,,"12 Link Road, Near Bus Stand",Cuttack,Odisha,India,753012,20.4625,85.8830,4.4,312,,https://maps.app.goo.gl/sampleTandoor01,SAMPLEplace0001,OPERATIONAL,No website at all
+Sample Glow Studio,Beauty salon,+91 90000 10002,+91 90000 10002,"2nd Floor, Market Complex",Bhubaneswar,Odisha,India,751007,20.2961,85.8245,4.6,88,https://www.facebook.com/sampleglowstudio,https://maps.app.goo.gl/sampleGlow02,SAMPLEplace0002,OPERATIONAL,Only a Facebook page
+Sample Care Clinic,Dental clinic,0671-2000003,,"Plot 7, College Square",Cuttack,Odisha,India,753003,20.4700,85.8790,4.8,540,https://samplecareclinic.example.com,https://maps.app.goo.gl/sampleCare03,SAMPLEplace0003,OPERATIONAL,Has its own website
+Sample Iron Gym,Gym,+91 90000 10004,,"Ring Road, Opp. Petrol Pump",Sambalpur,Odisha,India,768001,21.4669,83.9812,3.8,21,,https://maps.app.goo.gl/sampleIron04,SAMPLEplace0004,OPERATIONAL,
+Sample Mobile World,Mobile phone shop,+91 90000 10005,,"Main Road, Badambadi",Cuttack,Odisha,India,753009,20.4580,85.8800,4.1,35,https://www.justdial.com/Cuttack/Sample-Mobile-World,https://maps.app.goo.gl/sampleMobile05,SAMPLEplace0005,OPERATIONAL,Listing only
+Sample FiberNet,Internet service provider,+91 90000 10006,,"Station Road",Balasore,Odisha,India,756001,21.4934,86.9135,4.0,64,,https://maps.app.goo.gl/sampleFiber06,SAMPLEplace0006,OPERATIONAL,
+Sample Riyadh Kitchen,Indian restaurant,+966 50 000 1007,+966 50 000 1007,"King Fahd Road",Riyadh,Riyadh Province,Saudi Arabia,12211,24.7136,46.6753,4.5,950,,https://maps.app.goo.gl/sampleRiyadh07,SAMPLEplace0007,OPERATIONAL,Gulf restaurant
+Sample Hill Lodge,Lodge,+91 90000 10008,,"Hill View Road",Koraput,Odisha,India,764020,18.8135,82.7123,4.2,120,,https://maps.app.goo.gl/sampleLodge08,SAMPLEplace0008,OPERATIONAL,Lodging - no blueprint
+Sample No Phone Cafe,Cafe,,,"Lake Road",Puri,Odisha,India,752001,19.8135,85.8312,4.7,410,,https://maps.app.goo.gl/sampleNoPhone09,SAMPLEplace0009,OPERATIONAL,No phone number listed
+Sample Closed Bakery,Bakery,+91 90000 10010,,"Old Town",Bhubaneswar,Odisha,India,751002,20.2400,85.8400,4.3,77,,https://maps.app.goo.gl/sampleClosed10,SAMPLEplace0010,CLOSED_PERMANENTLY,Permanently closed
+Sample Law Office,Law firm,+91 90000 10011,,"Court Road",Cuttack,Odisha,India,753002,20.4650,85.8850,4.9,45,,https://maps.app.goo.gl/sampleLaw11,SAMPLEplace0011,OPERATIONAL,No category rule
+Sample Tandoor House (again),Restaurant,090000 10001,,"12 Link Road",Cuttack,Odisha,India,753012,,,4.4,312,,,,OPERATIONAL,Same phone as row 2 - duplicate inside the file

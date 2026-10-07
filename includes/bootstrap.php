@@ -53,6 +53,10 @@ require __DIR__ . '/GlobalBlockRepository.php';
 require __DIR__ . '/SectionCopier.php';
 require __DIR__ . '/Onboarding.php';
 require __DIR__ . '/OnboardingSync.php';
+require __DIR__ . '/AppSettings.php';
+require __DIR__ . '/ProspectRules.php';
+require __DIR__ . '/ProspectRepository.php';
+require __DIR__ . '/ProspectImport.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

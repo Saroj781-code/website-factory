@@ -1,0 +1,252 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../includes/bootstrap.php';
+require_login();
+
+// One prospect: details, score, blueprint, stage, notes, follow-up date, timeline.
+// POST: save (details) | stage | blueprint | notes | note (a timeline entry) | delete
+
+ProspectRepository::ready() || redirect(admin_url('prospects.php'));
+$id = query_int('id') ?: input_int('id');
+$p = ProspectRepository::find($id) ?? abort(404, 'Prospect not found.');
+$self = admin_url('prospect.php', ['id' => $id]);
+$errors = [];
+$form = null;
+
+if (is_post()) {
+    csrf_verify();
+    switch (input('action')) {
+        case 'save':
+            $form = [];
+            foreach (ProspectRepository::FIELDS as $f) {
+                $form[$f] = input($f);
+            }
+            [$row, $problems] = ProspectRepository::clean($form);
+            if ($problems) {
+                $errors['name'] = 'Give the business name.';
+            }
+            foreach (['website' => 'Website', 'maps_url' => 'Google Maps link'] as $f => $label) {
+                if ($form[$f] !== '' && $row[$f] === null) {
+                    $errors[$f] = $label . ': use a full link (https://…).';
+                }
+            }
+            if ($form['rating'] !== '' && $row['rating'] === null) {
+                $errors['rating'] = 'Rating: a number from 0 to 5.';
+            }
+            $dup = !$errors ? ProspectRepository::duplicateOf($row, $id) : null;
+            if ($dup) {
+                $errors['name'] = "Another prospect is the same business (same {$dup['match']}): “{$dup['name']}”.";
+            }
+            if (!$errors) {
+                ProspectRepository::update($id, ProspectRepository::rate($row, $p), 'Details edited');
+                flash('success', 'Saved. Score and blueprint were worked out again.');
+                redirect($self);
+            }
+            break;
+
+        case 'stage':
+            if (ProspectRepository::setStage($p, input('stage'))) {
+                flash('success', 'Stage: ' . ProspectRepository::STAGES[input('stage')] . '.' . (input('stage') === 'dnc' ? ' No demo or pitch will be made for this business.' : ''));
+            }
+            redirect($self);
+
+        case 'blueprint':
+            $key = input('blueprint');
+            if ($key === 'auto') { // back to the category rules
+                DB::update('prospects', ['blueprint_manual' => 0], ['id' => $id]);
+                $fresh = ProspectRepository::find($id);
+                ProspectRepository::update($id, ProspectRepository::rate(array_intersect_key($fresh, array_flip(array_merge(ProspectRepository::FIELDS, ['phone_key', 'name_key']))), $fresh), 'Blueprint back to automatic');
+            } elseif ($key === '' || BlueprintRepository::find($key)) {
+                ProspectRepository::setBlueprint($p, $key !== '' ? $key : null);
+            }
+            flash('success', 'Blueprint updated.');
+            redirect($self);
+
+        case 'notes':
+            $date = input('next_followup');
+            $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date) ? $date : null;
+            ProspectRepository::saveNotes($id, mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 5000), $date);
+            if ($date !== ($p['next_followup'] ?: null)) {
+                ProspectRepository::log($id, 'followup', $date ? 'Follow-up set for ' . format_date($date) : 'Follow-up date removed');
+            }
+            flash('success', 'Notes saved.');
+            redirect($self);
+
+        case 'note':
+            $text = mb_substr(trim(input('text')), 0, 500);
+            if ($text !== '') {
+                ProspectRepository::log($id, 'note', $text);
+            }
+            redirect($self . '#timeline');
+
+        case 'delete':
+            ProspectRepository::delete($p);
+            flash('success', "“{$p['name']}” deleted." . ($p['stage'] === 'dnc' ? ' It stays remembered as “Do not contact”.' : ''));
+            redirect(admin_url('prospects.php'));
+
+        default:
+            abort(400, 'Unknown action.');
+    }
+}
+
+$v = $form ?? $p;
+$parts = json_decode((string) ($p['score_json'] ?? ''), true) ?: [];
+$blueprints = BlueprintRepository::all();
+$blueprint = $p['blueprint_key'] ? BlueprintRepository::find($p['blueprint_key']) : null;
+$rule = ProspectRules::blueprintFor((string) $p['category'], (string) $p['name'], (string) $p['country']);
+$events = ProspectRepository::events($id);
+$kind = ProspectRules::websiteKind((string) $p['website']);
+$dnc = $p['stage'] === 'dnc';
+$icons = ['imported' => 'box-arrow-in-down', 'updated' => 'pencil', 'stage' => 'signpost', 'note' => 'chat-left-text', 'followup' => 'calendar-event'];
+
+$pageTitle = $p['name'];
+$activeNav = 'prospects';
+require __DIR__ . '/partials/header.php';
+?>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <a class="btn btn-sm btn-outline-secondary" href="<?= e(admin_url('prospects.php')) ?>"><i class="bi bi-arrow-left"></i> Prospects</a>
+    <span class="badge text-bg-<?= ProspectRepository::STAGE_COLORS[$p['stage']] ?>"><?= e(ProspectRepository::STAGES[$p['stage']]) ?></span>
+    <span class="badge text-bg-<?= ProspectRules::LABEL_COLORS[$p['score_label']] ?> border"><?= (int) $p['score'] ?> · <?= e(ProspectRules::LABELS[$p['score_label']]) ?></span>
+    <span class="small text-secondary">from <?= e($p['source']) ?><?= $p['source_ref'] ? ' · ' . e($p['source_ref']) : '' ?> · added <?= e(format_date($p['created_at'])) ?></span>
+</div>
+<?php if ($dnc): ?>
+    <div class="alert alert-danger py-2"><i class="bi bi-slash-circle"></i> <strong>Do not contact.</strong> No demo and no pitch message is made for this business.</div>
+<?php endif; ?>
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <form class="card shadow-sm" method="post" action="<?= e($self) ?>" novalidate>
+            <?= csrf_field() ?><input type="hidden" name="action" value="save">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-shop"></i> Business</div>
+            <div class="card-body row g-3">
+                <?php
+                $input = function (string $name, string $label, string $col = 'col-md-6', string $type = 'text', string $extra = '') use ($v, $errors): string {
+                    return '<div class="' . $col . '"><label class="form-label" for="p-' . $name . '">' . e($label) . '</label>'
+                        . '<input class="form-control' . invalid($errors, $name) . '" type="' . $type . '" id="p-' . $name . '" name="' . $name . '" value="' . e((string) ($v[$name] ?? '')) . '"' . $extra . '>'
+                        . field_error($errors, $name) . '</div>';
+                };
+                echo $input('name', 'Business name', 'col-md-8', 'text', ' maxlength="200" required');
+                echo $input('category', 'Category', 'col-md-4', 'text', ' maxlength="150"');
+                echo $input('phone', 'Phone', 'col-md-4', 'text', ' maxlength="30"');
+                echo $input('whatsapp', 'WhatsApp', 'col-md-4', 'text', ' maxlength="30"');
+                echo $input('country', 'Country (code or name)', 'col-md-4', 'text', ' maxlength="40"');
+                echo $input('address', 'Address', 'col-12', 'text', ' maxlength="500"');
+                echo $input('city', 'City', 'col-md-4', 'text', ' maxlength="100"');
+                echo $input('state', 'State', 'col-md-4', 'text', ' maxlength="100"');
+                echo $input('pincode', 'PIN / postal code', 'col-md-4', 'text', ' maxlength="12"');
+                echo $input('website', 'Website', 'col-md-6', 'text', ' maxlength="500"');
+                echo $input('maps_url', 'Google Maps link', 'col-md-6', 'text', ' maxlength="600"');
+                echo $input('rating', 'Rating', 'col-md-3', 'text', ' maxlength="4" inputmode="decimal"');
+                echo $input('review_count', 'Reviews', 'col-md-3', 'text', ' maxlength="8" inputmode="numeric"');
+                echo $input('lat', 'Latitude', 'col-md-3', 'text', ' maxlength="14"');
+                echo $input('lng', 'Longitude', 'col-md-3', 'text', ' maxlength="14"');
+                echo $input('place_id', 'Google place id', 'col-md-8', 'text', ' maxlength="120"');
+                ?>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check"><input type="hidden" name="closed" value="0"><input class="form-check-input" type="checkbox" id="p-closed" name="closed" value="1"<?= !empty($v['closed']) && $v['closed'] !== '0' ? ' checked' : '' ?>><label class="form-check-label" for="p-closed">Permanently closed</label></div>
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit">Save</button>
+                    <?php if ($p['maps_url']): ?><a class="btn btn-outline-secondary" href="<?= e($p['maps_url']) ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-geo-alt"></i> Open in Maps</a><?php endif; ?>
+                    <?php if ($kind !== 'none'): ?><a class="btn btn-outline-secondary" href="<?= e((string) $p['website']) ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Website</a><?php endif; ?>
+                </div>
+            </div>
+        </form>
+
+        <div class="card shadow-sm mt-3" id="timeline">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-clock-history"></i> Timeline</div>
+            <div class="card-body">
+                <form method="post" action="<?= e($self) ?>" class="d-flex gap-2 mb-3">
+                    <?= csrf_field() ?><input type="hidden" name="action" value="note">
+                    <input class="form-control form-control-sm" name="text" maxlength="500" placeholder="Add a line: “Called, asked to message on Monday”…" aria-label="Timeline note" required>
+                    <button class="btn btn-sm btn-outline-primary text-nowrap" type="submit">Add</button>
+                </form>
+                <ul class="list-unstyled mb-0 small">
+                    <?php foreach ($events as $ev): ?>
+                        <li class="d-flex gap-2 py-1 border-top">
+                            <i class="bi bi-<?= e($icons[$ev['type']] ?? 'dot') ?> text-secondary"></i>
+                            <span class="flex-grow-1"><?= e((string) $ev['detail']) ?></span>
+                            <span class="text-secondary text-nowrap"><?= e(format_date($ev['created_at'], 'd M Y, H:i')) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-signpost-split"></i> Stage</div>
+            <div class="card-body">
+                <form method="post" action="<?= e($self) ?>" class="d-flex flex-wrap gap-1">
+                    <?= csrf_field() ?><input type="hidden" name="action" value="stage">
+                    <?php foreach (ProspectRepository::STAGES as $k => $label): ?>
+                        <button class="btn btn-sm btn-<?= $k === $p['stage'] ? ProspectRepository::STAGE_COLORS[$k] : 'outline-secondary' ?>" type="submit" name="stage" value="<?= e($k) ?>"<?= $k === $p['stage'] ? ' disabled' : '' ?>
+                            <?= $k === 'dnc' ? ' data-confirm-dnc' : '' ?>><?= e($label) ?></button>
+                    <?php endforeach; ?>
+                </form>
+                <div class="form-text">In this stage since <?= e(format_date($p['stage_at'], 'd M Y, H:i')) ?>.</div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-speedometer2"></i> Score <?= (int) $p['score'] ?> / 100</div>
+            <ul class="list-group list-group-flush small">
+                <?php foreach ($parts as [$text, $points]): ?>
+                    <li class="list-group-item d-flex"><span class="flex-grow-1"><?= e((string) $text) ?></span><span class="fw-semibold<?= $points > 0 ? ' text-success' : ' text-secondary' ?>"><?= $points > 0 ? '+' . (int) $points : '0' ?></span></li>
+                <?php endforeach; ?>
+            </ul>
+            <div class="card-footer bg-body small text-secondary">Weights and limits: <a href="<?= e(admin_url('settings.php')) ?>">Settings</a>.</div>
+        </div>
+
+        <form class="card shadow-sm mt-3" method="post" action="<?= e($self) ?>">
+            <?= csrf_field() ?><input type="hidden" name="action" value="blueprint">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-bookmarks"></i> Blueprint for the demo</div>
+            <div class="card-body">
+                <p class="small mb-2">
+                    <?php if ($blueprint): ?>
+                        <strong><?= e($blueprint['name']) ?></strong> — <?= (int) $p['blueprint_manual'] ? 'chosen by hand' : 'from the category (“' . e($rule['rule']) . '” rule)' ?>.
+                    <?php elseif ($p['blueprint_key']): ?>
+                        <span class="text-danger">The chosen blueprint no longer exists.</span>
+                    <?php else: ?>
+                        <strong>No blueprint</strong> — <?= (int) $p['blueprint_manual'] ? 'set by hand' : 'no category rule matches “' . e((string) ($p['category'] ?: $p['name'])) . '”' ?>. No demo can be made until one is chosen.
+                    <?php endif; ?>
+                </p>
+                <div class="d-flex gap-2">
+                    <select class="form-select form-select-sm" name="blueprint" aria-label="Blueprint">
+                        <option value="auto">Automatic (from the category)</option>
+                        <?php foreach ($blueprints as $b): ?><option value="<?= e($b['key']) ?>"<?= (int) $p['blueprint_manual'] && $b['key'] === $p['blueprint_key'] ? ' selected' : '' ?>><?= e($b['name']) ?></option><?php endforeach; ?>
+                        <option value=""<?= (int) $p['blueprint_manual'] && !$p['blueprint_key'] ? ' selected' : '' ?>>No blueprint</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Set</button>
+                </div>
+            </div>
+        </form>
+
+        <form class="card shadow-sm mt-3" method="post" action="<?= e($self) ?>">
+            <?= csrf_field() ?><input type="hidden" name="action" value="notes">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-journal-text"></i> Notes and follow-up</div>
+            <div class="card-body">
+                <textarea class="form-control mb-2" name="notes" rows="5" maxlength="5000" aria-label="Notes" placeholder="Owner’s name, what they said, what they need…"><?= e((string) $p['notes']) ?></textarea>
+                <label class="form-label small" for="p-followup">Next follow-up</label>
+                <div class="d-flex gap-2">
+                    <input class="form-control form-control-sm" type="date" id="p-followup" name="next_followup" value="<?= e((string) $p['next_followup']) ?>" style="max-width: 12rem">
+                    <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                </div>
+            </div>
+        </form>
+
+        <form method="post" action="<?= e($self) ?>" class="mt-3 text-end" data-confirm="Delete “<?= e($p['name']) ?>”? Its timeline goes with it." data-confirm-button="Delete">
+            <?= csrf_field() ?><input type="hidden" name="action" value="delete">
+            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Delete prospect</button>
+        </form>
+    </div>
+</div>
+<script>
+document.addEventListener('click', function (ev) {
+    if (ev.target.closest('[data-confirm-dnc]') && !window.confirm('Mark as “Do not contact”? No demo or pitch will ever be made for this business, and it is remembered even if you delete it.')) {
+        ev.preventDefault();
+    }
+});
+</script>
+<?php require __DIR__ . '/partials/footer.php'; ?>
