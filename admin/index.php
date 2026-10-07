@@ -16,6 +16,16 @@ $newThisMonth = (int) DB::value('SELECT COUNT(*) FROM sites WHERE archived_at IS
 
 $recentSites = SiteRepository::search(['archived' => 'active'], 5, 0);
 
+// Prospecting (Phase 6A-3): who opened a demo today, whom to follow up, what to decide.
+$prospecting = ProspectRepository::ready() && ProspectViews::ready();
+if ($prospecting) {
+    ProspectViews::autoSync(); // at most every 15 minutes, 5 s timeout; a failure never stops the page
+    $viewedToday = ProspectViews::today();
+    $followupsToday = ProspectFollowups::due();
+    $toDecide = ProspectFollowups::decide();
+    $syncStatus = ProspectViews::status();
+}
+
 $statusIcons = ['draft' => 'bi-pencil-square', 'demo' => 'bi-eye', 'live' => 'bi-broadcast', 'suspended' => 'bi-pause-circle'];
 
 $pageTitle = 'Dashboard';
@@ -77,6 +87,60 @@ require __DIR__ . '/partials/header.php';
         </div>
     <?php endforeach; ?>
 </div>
+
+<?php if ($prospecting): $today = date('Y-m-d'); ?>
+<h2 class="h6 text-secondary text-uppercase mb-3">Prospecting</h2>
+<div class="row g-3 mb-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-body d-flex align-items-center gap-2"><span class="fw-semibold"><i class="bi bi-eye"></i> Aaj kisne demo dekha</span><span class="badge text-bg-<?= $viewedToday ? 'info' : 'light border' ?> ms-auto"><?= count($viewedToday) ?></span></div>
+            <?php if (!$viewedToday): ?>
+                <div class="card-body small text-secondary">Nobody opened a demo today<?= $syncStatus['at'] !== '' ? ' (pulled ' . e(format_date($syncStatus['at'], 'H:i')) . ')' : '' ?>.</div>
+            <?php else: ?>
+                <ul class="list-group list-group-flush small">
+                    <?php foreach (array_slice($viewedToday, 0, 8) as $p): $d = ProspectViews::days($p)[$today] ?? ['views' => 0, 'pages' => [], 'clicks' => []]; ?>
+                        <li class="list-group-item">
+                            <div class="d-flex gap-2"><a class="fw-semibold text-truncate" href="<?= e(admin_url('prospect.php', ['id' => $p['id']])) ?>"><?= e($p['name']) ?></a><span class="text-secondary text-nowrap ms-auto"><?= e(format_date($p['last_viewed_at'], 'H:i')) ?></span></div>
+                            <div class="text-secondary"><?= e(ProspectViews::summary($d)) ?></div>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+            <?php if ($syncStatus['error'] !== ''): ?><div class="card-footer bg-body small text-danger"><i class="bi bi-exclamation-triangle"></i> Views could not be pulled: <?= e($syncStatus['error']) ?></div><?php endif; ?>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-body d-flex align-items-center gap-2"><span class="fw-semibold"><i class="bi bi-reply"></i> Aaj ke follow-ups</span><span class="badge text-bg-<?= $followupsToday ? 'warning' : 'light border' ?> ms-auto"><?= count($followupsToday) ?></span></div>
+            <?php if (!$followupsToday): ?>
+                <div class="card-body small text-secondary">No follow-ups today.</div>
+            <?php else: ?>
+                <ul class="list-group list-group-flush small">
+                    <?php foreach (array_slice($followupsToday, 0, 8) as $p): ?>
+                        <li class="list-group-item"><a class="fw-semibold" href="<?= e(admin_url('prospect.php', ['id' => $p['id']])) ?>"><?= e($p['name']) ?></a><div class="text-secondary"><?= e($p['due_text']) ?><?= (int) $p['view_count'] ? ' · opened the demo ' . (int) $p['view_count'] . '×' : '' ?></div></li>
+                    <?php endforeach; ?>
+                </ul>
+                <div class="card-footer bg-body"><a class="btn btn-sm btn-outline-success" href="<?= e(admin_url('prospect-send.php', ['tab' => 'followups'])) ?>"><i class="bi bi-whatsapp"></i> Send follow-ups</a></div>
+            <?php endif; ?>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-body d-flex align-items-center gap-2"><span class="fw-semibold"><i class="bi bi-hourglass-bottom"></i> Decide</span><span class="badge text-bg-<?= $toDecide ? 'danger' : 'light border' ?> ms-auto"><?= count($toDecide) ?></span></div>
+            <?php if (!$toDecide): ?>
+                <div class="card-body small text-secondary">No expired demo is waiting for a decision.</div>
+            <?php else: ?>
+                <ul class="list-group list-group-flush small">
+                    <?php foreach (array_slice($toDecide, 0, 8) as $p): ?>
+                        <li class="list-group-item"><a class="fw-semibold" href="<?= e(admin_url('prospect.php', ['id' => $p['id']])) ?>"><?= e($p['name']) ?></a><div class="text-secondary">demo expired <?= e(format_date($p['demo_expires_at'], 'd M')) ?>, no reply</div></li>
+                    <?php endforeach; ?>
+                </ul>
+                <div class="card-footer bg-body"><a class="btn btn-sm btn-outline-secondary" href="<?= e(admin_url('prospect-send.php', ['tab' => 'decide'])) ?>">Mark Lost / follow up / keep the demo</a></div>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <div class="card shadow-sm">
     <div class="card-header bg-body d-flex align-items-center">

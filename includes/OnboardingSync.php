@@ -28,7 +28,7 @@ final class OnboardingSync
     /**
      * @return array{0: int, 1: string, 2: array<string, string>} [status, body, headers]
      */
-    private static function call(string $action, array $fields = [], ?string $saveTo = null): array
+    private static function call(string $action, array $fields = [], ?string $saveTo = null, int $timeout = self::TIMEOUT): array
     {
         if (($why = Onboarding::problem()) !== '') {
             throw new RuntimeException($why);
@@ -43,7 +43,7 @@ final class OnboardingSync
         $ch = curl_init(rtrim((string) ONBOARDING_URL, '/') . '/sync.php');
         $out = $saveTo !== null ? fopen($saveTo, 'wb') : null;
         curl_setopt_array($ch, [
-            CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($fields), CURLOPT_TIMEOUT => self::TIMEOUT, CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($fields), CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => min(10, $timeout),
             CURLOPT_FOLLOWLOCATION => false, CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_HTTPHEADER => ['Accept: application/json'],
             CURLOPT_HEADERFUNCTION => function ($ch, string $line) use (&$headers): int {
@@ -67,9 +67,15 @@ final class OnboardingSync
         return [$status, is_string($body) ? $body : '', $headers];
     }
 
-    private static function json(string $action, array $fields = []): array
+    /** A signed request to api/sync.php for other parts of the admin (demo views). */
+    public static function api(string $action, array $fields = [], int $timeout = self::TIMEOUT): array
     {
-        [$status, $body] = self::call($action, $fields);
+        return self::json($action, $fields, $timeout);
+    }
+
+    private static function json(string $action, array $fields = [], int $timeout = self::TIMEOUT): array
+    {
+        [$status, $body] = self::call($action, $fields, null, $timeout);
         $data = json_decode($body, true);
         if (!is_array($data)) {
             throw new RuntimeException("The api app answered with something unexpected (HTTP {$status}). Is ONBOARDING_URL the address of the api folder?");

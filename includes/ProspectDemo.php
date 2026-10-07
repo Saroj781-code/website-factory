@@ -131,7 +131,20 @@ final class ProspectDemo
         if (!$site) {
             return '';
         }
-        return self::settings()['domain'] . '/' . $site['slug'] . '/' . ($p['demo_code'] ? '?r=' . $p['demo_code'] : '');
+        return self::settings()['domain'] . '/' . $site['slug'] . '/' . self::query($p);
+    }
+
+    /**
+     * "?r=<code>-<tag>": the code names this prospect's demo, the tag is a short HMAC of it with the secret
+     * shared with the api app (api/lib/token.php, DemoCode) — views are only counted for codes we issued.
+     * Without that secret in config.php the link carries no code (nothing could be counted anyway).
+     */
+    public static function query(array $p): string
+    {
+        if (!$p['demo_code'] || Onboarding::problem() !== '') {
+            return '';
+        }
+        return '?r=' . $p['demo_code'] . '-' . substr(hash_hmac('sha256', 'demo|' . $p['demo_code'], (string) ONBOARDING_SECRET), 0, 6);
     }
 
     public static function expired(array $p): bool
@@ -145,6 +158,7 @@ final class ProspectDemo
         return DB::all(
             'SELECT p.*, s.slug AS site_slug, s.name AS site_name, s.status AS site_status
                FROM prospects p JOIN sites s ON s.id = p.site_id
+              WHERE p.client_id IS NULL
               ORDER BY p.demo_expires_at IS NULL, p.demo_expires_at, p.id'
         );
     }

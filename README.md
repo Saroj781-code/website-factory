@@ -310,6 +310,20 @@ Migration `012_prospect_demo.sql` (demo code, expiry, first-sent time, count on 
 - Category rules: a category that is exactly "Hotel" gets no blueprint (looked at by hand); pharmacy / chemist / medical store → Shop.
 - A prospect in a Gulf country gets its message in English first (`Pitch::languageFor`); elsewhere the language chosen in Settings.
 - `tel:` links are always international (`Region::telNumber`: +91…, +966…, landlines with their area code); the number shown stays as typed. Toll-free numbers stay national.
+
+### Demo views, follow-ups, Won → client (Phase 6A-3)
+
+Migration `013_prospect_views.sql` (view counters and `followups_sent` on `prospects`) and, in the **api** database, `api/schema-002-tracking.sql` (`demo_events`).
+
+- **The link** a prospect gets is `https://…/{slug}/?r=<code>-<tag>` (`ProspectDemo::query`): the demo code plus a 6-character HMAC of it with `ONBOARDING_SECRET`, so views cannot be reported for codes that were never issued.
+- **The beacon** (`layouts/site.js`, only in an exported **Demo** site — `Renderer::trackDemoViews`, `data-track` on `<html>`): a visitor who came through such a link sends "opened" after 2.5 s on a visible page, and "pressed" for WhatsApp, Call, Directions and menu tabs, to `api/t.php`. No cookie; the code lives in `sessionStorage` for the visit. Your own visits: open the demo once with `?notrack=1` and that browser is never counted.
+- **Nothing personal is stored**: an event is a demo code, a kind, a page and a time. The rate limit keeps a daily salted hash of the address, never the address.
+- **Sync** (`ProspectViews::sync`): the "Sync views" button on Prospects, and by itself when Prospects or the dashboard opens (at most every 15 minutes, 5 s timeout, a failure only leaves a note). Events are added to the prospect (`views_json`, per day: views, pages, buttons) and then deleted on the server. The first view moves New / Demo ready / Sent → **Viewed**; the timeline gets one line per day.
+- **Shown**: "Demo views" column and badge in the list and on the board, a "Demo views" card on the prospect's page, dashboard cards "Aaj kisne demo dekha", "Aaj ke follow-ups", "Decide".
+- **Follow-ups** (`ProspectFollowups`, send queue → Follow-ups): Day 3 and Day 7 after the first pitch while the prospect is Sent or Viewed, and any follow-up date set by hand. Templates `day3` / `day7` in three languages (Settings); `[[{if_seen}…]]` is kept only when the demo was opened, `[[{if_unseen}…]]` only when it was not. A follow-up does not count against the daily limit of new contacts. After Day 7 the stage stays as it is.
+- **Decide** (send queue → Decide): the demo's time is over and there was no reply → Mark Lost, one more follow-up (keeps the demo 15 more days) or keep the demo 15 more days. Nothing becomes Lost by itself.
+- **Convert to client** (`ProspectConvert::run`, the prospect's page): a `clients` row from the prospect; the demo site moves to it with status Draft, the chosen package, no domain, base path `/`, no expiry; an onboarding link (Phase 7B) is made; the stage becomes Won. The page then shows the client, the link and a **welcome message** (template `welcome`, field `{onboarding_link}`). Refused for Do not contact and for a prospect without a phone number.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

@@ -142,7 +142,7 @@ require __DIR__ . '/partials/header.php';
         <table class="table table-sm align-middle mb-0 small">
             <thead class="table-light"><tr><th>Business</th><th>Stage</th><th>Demo link</th><th>Until</th><th></th></tr></thead>
             <tbody>
-            <?php foreach ($demos as $p): $gone = ProspectDemo::expired($p); $link = $settings['domain'] . '/' . $p['site_slug'] . '/' . ($p['demo_code'] ? '?r=' . $p['demo_code'] : ''); ?>
+            <?php foreach ($demos as $p): $gone = ProspectDemo::expired($p); $link = $settings['domain'] . '/' . $p['site_slug'] . '/' . ProspectDemo::query($p); ?>
                 <tr<?= $gone ? ' class="table-warning"' : '' ?>>
                     <td><a class="fw-semibold" href="<?= e(admin_url('prospect.php', ['id' => $p['id']])) ?>"><?= e($p['name']) ?></a><div class="text-secondary"><?= e((string) $p['city']) ?></div></td>
                     <td><span class="badge text-bg-<?= ProspectRepository::STAGE_COLORS[$p['stage']] ?>"><?= e(ProspectRepository::STAGES[$p['stage']]) ?></span></td>

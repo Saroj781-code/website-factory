@@ -3,6 +3,28 @@ declare(strict_types=1);
 defined('WF_API') || exit;
 
 /**
+ * The code in a demo link: ?r=<code>-<tag>. The code (10 characters) names the prospect's demo in the
+ * admin panel; the tag is a short HMAC of it, so nobody can report views for codes that were never issued.
+ * The admin makes the pair (includes/ProspectDemo.php holds the same lines).
+ */
+final class DemoCode
+{
+    public static function tag(string $code, string $secret): string
+    {
+        return substr(hash_hmac('sha256', 'demo|' . $code, $secret), 0, 6);
+    }
+
+    /** @return ?string the code when "<code>-<tag>" is genuine */
+    public static function read(string $r, string $secret): ?string
+    {
+        if (!preg_match('/^([a-z0-9]{10})-([a-f0-9]{6})$/', $r, $m)) {
+            return null;
+        }
+        return hash_equals(self::tag($m[1], $secret), $m[2]) ? $m[1] : null;
+    }
+}
+
+/**
  * Onboarding link = "<payload>.<signature>", both base64url.
  *   payload   JSON: i token id (32 hex) · e expiry (unix time) · b business type · n business name
  *             · r region (IN / SA) · p parts of the form asked for

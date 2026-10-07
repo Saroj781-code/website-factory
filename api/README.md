@@ -21,7 +21,7 @@ api/
 ## Set up (hosting)
 
 1. Make a database for this app only (not the admin's) and a user for it.
-2. Run `schema.sql` in that database (phpMyAdmin → Import).
+2. Run `schema.sql` in that database (phpMyAdmin → Import), then `schema-002-tracking.sql` (demo views, Phase 6A-3).
 3. Upload the `api/` folder. The address it gets is `ONBOARDING_URL` in the admin's `config.php`
    (no trailing slash), e.g. `https://api.example.com`.
 4. Copy `config.sample.php` to `config.php` and fill in the database and `secret`.
@@ -56,6 +56,17 @@ The admin panel's side door, POST only, every request signed with the secret (wr
 It lists which links were sent, hands out the answers and the files, and deletes them (`purge`) **only** when the request proves the admin holds
 every file: the SHA-256 of each file and of the answers must match. After that the link stays locked. `discard` deletes without proof — used
 when the admin cancels a link.
+
+## Demo views (`t.php`, Phase 6A-3)
+
+An exported demo site posts here when a visitor came through a prospect's own link (`?r=<code>-<tag>`): `r` the code and tag, `e` = `view` | `click`,
+`k` = `whatsapp` | `call` | `directions` | `menu` for a click, `p` the page. The tag is an HMAC of the code with the secret; anything else is ignored.
+The answer is always `204` (also for refused requests), with `Access-Control-Allow-Origin: *` because the demo sites live on another domain.
+Stored in `demo_events`: code, kind, target, page, time — **no IP address, no cookie, no user agent**. The rate limit (150 events per 10 minutes per
+address, 400 per hour per code) keeps only a hash of the address salted with the secret and the date.
+The admin pulls the rows with `sync.php` (`events`) and deletes what it stored (`events_purge`, up to the last id it received).
+
+After an update of the admin panel that touches this app, upload `t.php`, `sync.php`, `lib/` and `.htaccess` again and run any new `schema-NNN-*.sql`.
 
 ## After the Excel columns change
 

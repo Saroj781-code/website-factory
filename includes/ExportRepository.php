@@ -64,7 +64,7 @@ final class ExportRepository
     public static function buildOnly(array $site, string $outDir): array
     {
         $settings = self::settings($site);
-        $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export'));
+        $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export')->trackDemoViews(ProspectViews::beaconUrl()));
         $data = self::data($site);
         SeoRepository::ogImages($site, $data); // share images first: pages refer to them
         $manifest = $exporter->build($data, $outDir, $settings['base_path']);
@@ -96,7 +96,7 @@ final class ExportRepository
         $settings = self::settings($site);
 
         $versionId = VersionRepository::save($siteId, 'Export ' . date('d M Y, H:i'), $adminId);
-        $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export'));
+        $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export')->trackDemoViews(ProspectViews::beaconUrl()));
         try {
             $data = self::data($site);
             SeoRepository::ogImages($site, $data);

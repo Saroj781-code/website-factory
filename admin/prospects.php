@@ -4,7 +4,8 @@ require __DIR__ . '/../includes/bootstrap.php';
 require_login();
 
 // Prospects: businesses to pitch to. GET: table (default) | view=board
-// POST: bulk (ids[] + do: stage / blueprint / delete) | move (board drag, JSON)
+// POST: bulk (ids[] + do: stage / blueprint / delete) | move (board drag, JSON) | sync (pull demo views from the api app)
+// Opening the page pulls demo views by itself when the last try is older than 15 minutes.
 
 $self = admin_url('prospects.php');
 $ready = ProspectRepository::ready();
@@ -21,6 +22,26 @@ if (is_post()) {
         }
         ProspectRepository::setStage($p, input('stage'));
         json_response(['ok' => true]);
+    }
+
+    if ($action === 'sync') {
+        $back = safe_return(input('return'), $self);
+        if (!ProspectViews::ready()) {
+            flash('danger', 'Run database/migrations/013_prospect_views.sql first.');
+        } elseif (ProspectViews::beaconUrl() === '') {
+            flash('danger', 'The api app is not set up in config.php (ONBOARDING_URL and ONBOARDING_SECRET).');
+        } else {
+            try {
+                $r = ProspectViews::sync();
+                flash('success', $r['events']
+                    ? "{$r['events']} event(s) for {$r['prospects']} prospect(s)." . ($r['viewed'] ? ' Opened their demo for the first time: ' . implode(', ', array_slice($r['viewed'], 0, 8)) . (count($r['viewed']) > 8 ? '…' : '') . '.' : '')
+                        . ($r['unknown'] ? " {$r['unknown']} event(s) belonged to deleted prospects." : '')
+                    : 'No new demo views.');
+            } catch (Throwable $e) {
+                flash('danger', $e->getMessage());
+            }
+        }
+        redirect($back);
     }
 
     if ($action === 'bulk') {
@@ -69,6 +90,10 @@ $filters = ['q' => query('q'), 'city' => query('city'), 'category' => query('cat
 $filters['label'] = isset(ProspectRules::LABELS[$filters['label']]) ? $filters['label'] : '';
 $filters['stage'] = isset(ProspectRepository::STAGES[$filters['stage']]) ? $filters['stage'] : '';
 $purged = $ready ? ProspectRepository::purgeOld() : 0;
+$viewsReady = $ready && ProspectViews::ready();
+$autoSync = $viewsReady ? ProspectViews::autoSync() : null; // at most every 15 minutes, 5 s timeout
+$syncStatus = $viewsReady ? ProspectViews::status() : null;
+$dueCount = $viewsReady ? count(ProspectFollowups::due()) + count(ProspectFollowups::decide()) : 0;
 $facets = $ready ? ProspectRepository::facets() : ['cities' => [], 'labels' => [], 'stages' => [], 'total' => 0];
 $result = $ready && $view === 'table' ? ProspectRepository::search($filters, query_int('page', 1)) : ['rows' => [], 'pager' => paginate(0, 1)];
 $board = $ready && $view === 'board' ? ProspectRepository::board(array_diff_key($filters, ['stage' => 1])) : [];
@@ -85,6 +110,8 @@ require __DIR__ . '/partials/header.php';
     <div class="alert alert-warning">Run <code>database/migrations/011_prospects.sql</code> in phpMyAdmin to use prospecting.</div>
 <?php else: ?>
 <?php if ($purged): ?><div class="alert alert-info small py-2"><?= (int) $purged ?> old Lost / Do-not-contact prospect(s) were deleted (Settings → auto-delete).</div><?php endif; ?>
+<?php if ($ready && !$viewsReady && ProspectDemo::ready()): ?><div class="alert alert-warning small py-2">Run <code>database/migrations/013_prospect_views.sql</code> for demo views, follow-ups and “Convert to client”.</div><?php endif; ?>
+<?php if ($autoSync && $autoSync['viewed']): ?><div class="alert alert-success small py-2"><i class="bi bi-eye"></i> Opened their demo for the first time: <strong><?= e(implode(', ', array_slice($autoSync['viewed'], 0, 8))) ?></strong>.</div><?php endif; ?>
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <div class="btn-group btn-group-sm" role="group" aria-label="View">
@@ -95,10 +122,22 @@ require __DIR__ . '/partials/header.php';
         <?php foreach (['hot', 'warm', 'cold'] as $k): if (!empty($facets['labels'][$k])): ?>· <a class="text-decoration-none" href="<?= e($self . '?label=' . $k) ?>"><span class="badge text-bg-<?= ProspectRules::LABEL_COLORS[$k] ?>"><?= e(ProspectRules::LABELS[$k]) ?> <?= (int) $facets['labels'][$k] ?></span></a> <?php endif; endforeach; ?>
     </span>
     <a class="btn btn-sm btn-outline-secondary ms-auto" href="<?= e(admin_url('prospect-demos.php')) ?>"><i class="bi bi-window-stack"></i> Demos</a>
-    <a class="btn btn-sm btn-outline-success" href="<?= e(admin_url('prospect-send.php')) ?>"><i class="bi bi-whatsapp"></i> Send queue</a>
+    <a class="btn btn-sm btn-outline-success" href="<?= e(admin_url('prospect-send.php', $dueCount ? ['tab' => 'followups'] : [])) ?>"><i class="bi bi-whatsapp"></i> Send queue<?= $dueCount ? ' <span class="badge text-bg-warning" title="Follow-ups and decisions waiting">' . (int) $dueCount . '</span>' : '' ?></a>
     <a class="btn btn-sm btn-primary" href="<?= e(admin_url('prospects-import.php')) ?>"><i class="bi bi-upload"></i> Import</a>
     <a class="btn btn-sm btn-outline-secondary" href="<?= e(admin_url('settings.php')) ?>"><i class="bi bi-sliders"></i> Score &amp; categories</a>
 </div>
+
+<?php if ($viewsReady): ?>
+<form method="post" action="<?= e($self) ?>" class="d-flex flex-wrap align-items-center gap-2 mb-3 small">
+    <?= csrf_field() ?><input type="hidden" name="action" value="sync"><input type="hidden" name="return" value="<?= e($here) ?>">
+    <button class="btn btn-sm btn-outline-primary" type="submit"<?= ProspectViews::beaconUrl() === '' ? ' disabled' : '' ?>><i class="bi bi-arrow-repeat"></i> Sync views</button>
+    <span class="text-secondary">
+        <?php if (ProspectViews::beaconUrl() === ''): ?>The api app is not set up in config.php, so demo views cannot be counted.
+        <?php else: ?>Demo views pulled: <?= $syncStatus['at'] !== '' ? e(format_date($syncStatus['at'], 'd M, H:i')) : 'never' ?> · by itself every <?= ProspectViews::AUTO_MINUTES ?> minutes when this page or the dashboard opens.<?php endif; ?>
+    </span>
+    <?php if ($syncStatus['error'] !== ''): ?><span class="text-danger"><i class="bi bi-exclamation-triangle"></i> Last try failed: <?= e($syncStatus['error']) ?></span><?php endif; ?>
+</form>
+<?php endif; ?>
 
 <form class="card shadow-sm mb-3" method="get" action="<?= e($self) ?>">
     <?php if ($view === 'board'): ?><input type="hidden" name="view" value="board"><?php endif; ?>
@@ -150,7 +189,7 @@ require __DIR__ . '/partials/header.php';
             <table class="table table-hover align-middle mb-0 small">
                 <thead class="table-light"><tr>
                     <th style="width: 2rem"><input class="form-check-input" type="checkbox" data-bulk-all aria-label="Tick all on this page"></th>
-                    <th>Business</th><th>City</th><th>Phone</th><th>Website</th><th>Rating</th><th>Score</th><th>Blueprint</th><th>Stage</th><th>Follow-up</th>
+                    <th>Business</th><th>City</th><th>Phone</th><th>Website</th><th>Rating</th><th>Score</th><th>Blueprint</th><th>Stage</th><th>Demo views</th><th>Follow-up</th>
                 </tr></thead>
                 <tbody>
                 <?php foreach ($result['rows'] as $p): $kind = ProspectRules::websiteKind((string) $p['website']); ?>
@@ -164,6 +203,7 @@ require __DIR__ . '/partials/header.php';
                         <td><span class="badge text-bg-<?= ProspectRules::LABEL_COLORS[$p['score_label']] ?> border"><?= (int) $p['score'] ?> · <?= e(ProspectRules::LABELS[$p['score_label']]) ?></span></td>
                         <td><?= $p['blueprint_key'] ? e($blueprintNames[$p['blueprint_key']] ?? 'missing') . ((int) $p['blueprint_manual'] ? ' <i class="bi bi-hand-index-thumb text-secondary" title="Chosen by hand"></i>' : '') : '<span class="text-secondary">No blueprint</span>' ?></td>
                         <td><span class="badge text-bg-<?= ProspectRepository::STAGE_COLORS[$p['stage']] ?>"><?= e(ProspectRepository::STAGES[$p['stage']]) ?></span><?= !empty($p['site_id']) ? ' <i class="bi bi-window-stack text-secondary" title="Has a demo site"></i>' : '' ?></td>
+                        <td class="text-nowrap"><?php if ((int) ($p['view_count'] ?? 0)): ?><span class="badge text-bg-info"><i class="bi bi-eye"></i> Viewed</span> <?= (int) $p['view_count'] ?>× <span class="text-secondary">· last <?= e(format_date($p['last_viewed_at'], 'd M, H:i')) ?></span><?php elseif (!empty($p['sent_at'])): ?><span class="text-secondary">not opened</span><?php endif; ?></td>
                         <td class="text-nowrap<?= $p['next_followup'] && $p['next_followup'] <= date('Y-m-d') ? ' text-danger fw-semibold' : '' ?>"><?= $p['next_followup'] ? e(format_date($p['next_followup'], 'd M')) : '' ?></td>
                     </tr>
                 <?php endforeach; ?>
@@ -189,6 +229,7 @@ require __DIR__ . '/partials/header.php';
                         <div class="d-flex align-items-center gap-1 mt-1">
                             <span class="badge text-bg-<?= ProspectRules::LABEL_COLORS[$p['score_label']] ?> border"><?= (int) $p['score'] ?></span>
                             <?php if ($p['rating'] !== null): ?><span class="small text-secondary"><i class="bi bi-star-fill text-warning"></i> <?= e($p['rating']) ?></span><?php endif; ?>
+                            <?php if ((int) ($p['view_count'] ?? 0)): ?><span class="small text-info-emphasis" title="Opened the demo, last on <?= e(format_date($p['last_viewed_at'], 'd M, H:i')) ?>"><i class="bi bi-eye"></i> <?= (int) $p['view_count'] ?></span><?php endif; ?>
                             <?php if ($p['next_followup']): ?><span class="small ms-auto<?= $p['next_followup'] <= date('Y-m-d') ? ' text-danger fw-semibold' : ' text-secondary' ?>"><i class="bi bi-calendar-event"></i> <?= e(format_date($p['next_followup'], 'd M')) ?></span><?php endif; ?>
                         </div>
                     </article>

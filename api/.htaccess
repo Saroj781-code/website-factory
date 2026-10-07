@@ -1,7 +1,7 @@
 Options -Indexes
 
 # Config, schema and docs are never served.
-<FilesMatch "^(config(\.sample)?\.php|schema\.sql|README\.md|\.git.*)$">
+<FilesMatch "^(config(\.sample)?\.php|schema.*\.sql|README\.md|\.git.*)$">
     Require all denied
 </FilesMatch>
 

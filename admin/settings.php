@@ -64,7 +64,7 @@ if (is_post()) {
             $pitchDefaults = Pitch::defaults();
             foreach (Pitch::LANGUAGES as $lang => $label) {
                 $pitch['optout'][$lang] = $line($_POST['optout'][$lang] ?? '', 300);
-                foreach (Pitch::STYLES as $style => $styleLabel) {
+                foreach (Pitch::kinds() as $style => $styleLabel) {
                     $text = $block($_POST['templates'][$lang][$style] ?? '');
                     if ($text !== '' && $text !== $pitchDefaults['templates'][$lang][$style]) { // only what was changed is stored
                         $pitch['templates'][$lang][$style] = $text;
@@ -223,7 +223,8 @@ require __DIR__ . '/partials/header.php';
                 <div class="col-md-4"><label class="form-label small" for="pi-domain">Demos are uploaded to</label><input class="form-control form-control-sm font-monospace" id="pi-domain" name="demo_domain" value="<?= e($demoSettings['domain']) ?>" maxlength="200"></div>
                 <div class="col-md-2"><label class="form-label small" for="pi-days">A demo lasts (days)</label><input class="form-control form-control-sm" type="number" min="1" max="365" id="pi-days" name="demo_days" value="<?= (int) $demoSettings['days'] ?>"></div>
             </div>
-            <p class="form-text">Fields: <code>{business}</code> <code>{city}</code> <code>{rating}</code> <code>{reviews}</code> <code>{demo_link}</code> <code>{price}</code> <code>{my_name}</code> <code>{my_phone}</code>.
+            <p class="form-text">Fields: <code>{business}</code> <code>{city}</code> <code>{rating}</code> <code>{reviews}</code> <code>{demo_link}</code> <code>{price}</code> <code>{my_name}</code> <code>{my_phone}</code>; in the welcome message <code>{onboarding_link}</code>.
+                In follow-ups, <code>[[{if_seen}…]]</code> is kept only when the demo was opened and <code>[[{if_unseen}…]]</code> only when it was not.
                 A part in <code>[[double brackets]]</code> is left out when a field inside it is empty — so a business without a rating gets no half sentence. A price left empty: the price sentence is left out.</p>
 
             <ul class="nav nav-tabs" role="tablist">
@@ -235,7 +236,7 @@ require __DIR__ . '/partials/header.php';
                 <?php foreach (Pitch::LANGUAGES as $lang => $label): ?>
                     <div class="tab-pane fade<?= $lang === $pitch['language'] ? ' show active' : '' ?>" id="tpl-<?= e($lang) ?>" role="tabpanel" lang="<?= e($lang) ?>">
                         <div class="row g-3">
-                            <?php foreach (Pitch::STYLES as $style => $styleLabel): ?>
+                            <?php foreach (Pitch::kinds() as $style => $styleLabel): ?>
                                 <div class="col-lg-4">
                                     <label class="form-label small fw-semibold" for="tpl-<?= e($lang . '-' . $style) ?>"><?= e($styleLabel) ?></label>
                                     <textarea class="form-control small" id="tpl-<?= e($lang . '-' . $style) ?>" name="templates[<?= e($lang) ?>][<?= e($style) ?>]" rows="12" maxlength="<?= Pitch::MAX_LENGTH ?>"><?= e($pitch['templates'][$lang][$style]) ?></textarea>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-tz="{{ region.timezone }}" data-tz-offset="{{ region.utc_offset }}"{% if e.dark_toggle %} data-scheme-key="wf-scheme-{{ site.slug }}"{% endif %}>
+<html lang="en" data-tz="{{ region.timezone }}" data-tz-offset="{{ region.utc_offset }}"{% if track_url %} data-track="{{ track_url }}"{% endif %}{% if e.dark_toggle %} data-scheme-key="wf-scheme-{{ site.slug }}"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

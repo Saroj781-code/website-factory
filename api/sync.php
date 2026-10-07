@@ -14,6 +14,8 @@ require __DIR__ . '/lib/bootstrap.php';
 //   purge    id, hashes (JSON)   → delete the data and files — ONLY when the caller proves it holds
 //                                  every file (same SHA-256 for each) and the data (same SHA-256)
 //   discard  id                  → delete without proof: for a link the admin cancelled
+//   events                       → demo view / click events, oldest first (at most 5000), with the highest id
+//   events_purge  file=<id>      → delete the events up to that id (the admin has stored them)
 // A purged / discarded link stays locked (the client cannot fill it in again).
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -129,6 +131,15 @@ switch ($action) {
         }
         $erase($id);
         json_out(['ok' => true]);
+
+    case 'events':
+        $rows = ApiDb::run('SELECT id, code, event, target, page, created_at FROM demo_events ORDER BY id LIMIT 5000')->fetchAll();
+        json_out(['ok' => true, 'events' => $rows, 'upto' => $rows ? (int) end($rows)['id'] : 0, 'now' => date('Y-m-d H:i:s')]);
+
+    case 'events_purge':
+        $upto = ctype_digit($file) ? (int) $file : 0;
+        $deleted = $upto > 0 ? ApiDb::run('DELETE FROM demo_events WHERE id <= ?', [$upto])->rowCount() : 0;
+        json_out(['ok' => true, 'deleted' => $deleted]);
 
     default:
         json_out(['ok' => false, 'error' => 'Unknown action.'], 400);

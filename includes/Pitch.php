@@ -9,7 +9,9 @@ use Engine\UrlRules;
  * filled with the prospect's details. The message is always opened in WhatsApp by a person —
  * nothing is sent from here.
  *
- * Merge fields: {business} {city} {rating} {reviews} {demo_link} {price} {my_name} {my_phone}
+ * Merge fields: {business} {city} {rating} {reviews} {demo_link} {price} {my_name} {my_phone} {onboarding_link}
+ * Besides the three pitch styles there are two follow-ups (Day 3, Day 7) and the welcome message after Won.
+ * {if_seen} / {if_unseen} print nothing; inside [[…]] they keep that part only when the demo was / was not opened.
  * A part in [[double brackets]] is left out when a field inside it is empty
  * ("[[Your {rating}★ rating …]]" disappears for a business without a rating).
  *
@@ -20,10 +22,51 @@ final class Pitch
 {
     public const LANGUAGES = ['en' => 'English', 'hi' => 'Hindi', 'or' => 'Odia'];
     public const STYLES = ['short' => 'Short', 'detailed' => 'Detailed', 'offer' => 'Offer'];
-    public const FIELDS = ['business', 'city', 'rating', 'reviews', 'demo_link', 'price', 'my_name', 'my_phone'];
+    /** Follow-ups after the first pitch (ProspectFollowups) and the message that goes with the onboarding link. */
+    public const FOLLOWUPS = ['day3' => 'Day 3 follow-up', 'day7' => 'Day 7 follow-up'];
+    public const WELCOME = ['welcome' => 'Welcome (after Won, with the onboarding link)'];
+    public const FIELDS = ['business', 'city', 'rating', 'reviews', 'demo_link', 'price', 'my_name', 'my_phone', 'onboarding_link'];
+    private const FLAGS = ['if_seen', 'if_unseen'];
+
+    /** Every kind of message: key => label. */
+    public static function kinds(): array
+    {
+        return self::STYLES + self::FOLLOWUPS + self::WELCOME;
+    }
     public const MAX_LENGTH = 1800;
 
     public static function defaults(): array
+    {
+        $d = self::pitchDefaults();
+        foreach (self::moreTemplates() as $lang => $texts) {
+            $d['templates'][$lang] += $texts;
+        }
+        return $d;
+    }
+
+    /** Follow-ups and the welcome message, per language. */
+    private static function moreTemplates(): array
+    {
+        return [
+            'en' => [
+                'day3' => "Hello! This is {my_name}, writing to you again. [[{if_seen}Thank you for looking at the sample website I made for {business}.]][[{if_unseen}Did you get a chance to look at the sample website I made for {business}?]]\n{demo_link}\n\nIf you would like anything changed in it, tell me — I can show it with your own photos.",
+                'day7' => "Hello! This is {my_name}. I am writing one last time about the website for {business}:\n{demo_link}\n\nThe sample stays online for a few more days. If you want it[[ ({price})]], reply YES and I will call you. If not, no problem at all.",
+                'welcome' => "Hello! Thank you for choosing us for the website of {business}.\n\nTo make it yours, please fill in this short form — your details, timings, logo and photos (about 10 minutes, on your phone):\n{onboarding_link}\n\nAs soon as it is in, I will show you the finished website.\n— {my_name}[[, {my_phone}]]",
+            ],
+            'hi' => [
+                'day3' => "नमस्ते! मैं {my_name}, फिर से लिख रहा हूँ। [[{if_seen}{business} के लिए बनाई सैंपल वेबसाइट देखने के लिए धन्यवाद।]][[{if_unseen}क्या आपको {business} के लिए बनाई सैंपल वेबसाइट देखने का समय मिला?]]\n{demo_link}\n\nइसमें कोई बदलाव चाहिए तो बताइए — मैं इसे आपकी अपनी फ़ोटो के साथ दिखा सकता हूँ।",
+                'day7' => "नमस्ते! मैं {my_name}। {business} की वेबसाइट के बारे में आख़िरी बार मैसेज कर रहा हूँ:\n{demo_link}\n\nयह सैंपल कुछ दिन और ऑनलाइन रहेगा। अगर आपको यह चाहिए[[ ({price})]], तो YES लिखकर भेजिए, मैं कॉल करूँगा। नहीं चाहिए तो कोई बात नहीं।",
+                'welcome' => "नमस्ते! {business} की वेबसाइट के लिए हमें चुनने का धन्यवाद।\n\nइसे पूरी तरह आपका बनाने के लिए कृपया यह छोटा फ़ॉर्म भर दीजिए — आपकी जानकारी, समय, लोगो और फ़ोटो (फ़ोन पर लगभग 10 मिनट):\n{onboarding_link}\n\nजानकारी मिलते ही मैं आपको तैयार वेबसाइट दिखाऊँगा।\n— {my_name}[[, {my_phone}]]",
+            ],
+            'or' => [
+                'day3' => "ନମସ୍କାର! ମୁଁ {my_name}, ପୁଣି ଥରେ ମେସେଜ୍ କରୁଛି। [[{if_seen}{business} ପାଇଁ ତିଆରି ନମୁନା ୱେବସାଇଟ୍ ଦେଖିଥିବାରୁ ଧନ୍ୟବାଦ।]][[{if_unseen}{business} ପାଇଁ ତିଆରି ନମୁନା ୱେବସାଇଟ୍ ଦେଖିବାକୁ ସମୟ ପାଇଲେ କି?]]\n{demo_link}\n\nଏଥିରେ କିଛି ବଦଳାଇବାକୁ ଚାହିଁଲେ କହନ୍ତୁ — ମୁଁ ଏହାକୁ ଆପଣଙ୍କ ନିଜ ଫଟୋ ସହ ଦେଖାଇପାରିବି।",
+                'day7' => "ନମସ୍କାର! ମୁଁ {my_name}। {business} ର ୱେବସାଇଟ୍ ବିଷୟରେ ଶେଷ ଥର ମେସେଜ୍ କରୁଛି:\n{demo_link}\n\nଏହି ନମୁନା ଆଉ କିଛି ଦିନ ଅନଲାଇନ୍ ରହିବ। ଯଦି ଆପଣ ଏହା ଚାହାଁନ୍ତି[[ ({price})]], YES ଲେଖି ପଠାନ୍ତୁ, ମୁଁ କଲ୍ କରିବି। ନ ଚାହିଁଲେ କୌଣସି ଅସୁବିଧା ନାହିଁ।",
+                'welcome' => "ନମସ୍କାର! {business} ର ୱେବସାଇଟ୍ ପାଇଁ ଆମକୁ ବାଛିଥିବାରୁ ଧନ୍ୟବାଦ।\n\nଏହାକୁ ସମ୍ପୂର୍ଣ୍ଣ ଆପଣଙ୍କର କରିବା ପାଇଁ ଦୟାକରି ଏହି ଛୋଟ ଫର୍ମ ପୂରଣ କରନ୍ତୁ — ଆପଣଙ୍କ ତଥ୍ୟ, ସମୟ, ଲୋଗୋ ଓ ଫଟୋ (ଫୋନ୍‌ରେ ପ୍ରାୟ 10 ମିନିଟ୍):\n{onboarding_link}\n\nତଥ୍ୟ ମିଳିବା ମାତ୍ରେ ମୁଁ ଆପଣଙ୍କୁ ପ୍ରସ୍ତୁତ ୱେବସାଇଟ୍ ଦେଖାଇବି।\n— {my_name}[[, {my_phone}]]",
+            ],
+        ];
+    }
+
+    private static function pitchDefaults(): array
     {
         return [
             'my_name' => '',
@@ -82,13 +125,21 @@ final class Pitch
     }
 
     /** What stands in the way of a pitch for this prospect ('' = nothing). Checked on the server before every send. */
-    public static function blocker(array $p): string
+    public static function blocker(array $p, string $kind = 'short'): string
     {
+        if ($kind === 'welcome') { // goes to a client, with the onboarding link
+            return match (true) {
+                $p['stage'] === 'dnc' => 'Do not contact — no message is made for this business.',
+                $p['stage'] !== 'won' => 'The welcome message is for a prospect that was Won.',
+                ProspectConvert::onboardingUrl($p) === '' => 'There is no open onboarding link for its site (site → Details → Client onboarding link).',
+                default => '',
+            };
+        }
         return match (true) {
             $p['stage'] === 'dnc' => 'Do not contact — no message is made for this business.',
             in_array($p['stage'], ['won', 'lost'], true) => 'This prospect is ' . ProspectRepository::STAGES[$p['stage']] . '.',
             $p['site_id'] === null || ProspectDemo::link($p) === '' => 'Make its demo first — the message carries the demo link.',
-            ProspectDemo::expired($p) => 'Its demo has expired.',
+            ProspectDemo::expired($p) && !isset(self::FOLLOWUPS[$kind]) => 'Its demo has expired.', // a last follow-up keeps the demo 15 more days
             default => '',
         };
     }
@@ -106,6 +157,9 @@ final class Pitch
             'price' => trim((string) ($s['price'][$p['country'] === 'SA' ? 'SA' : 'IN'] ?? '')),
             'my_name' => trim((string) $s['my_name']),
             'my_phone' => trim((string) $s['my_phone']),
+            'onboarding_link' => ($p['stage'] ?? '') === 'won' ? ProspectConvert::onboardingUrl($p) : '',
+            'if_seen' => (int) ($p['view_count'] ?? 0) > 0 ? '1' : '',
+            'if_unseen' => (int) ($p['view_count'] ?? 0) > 0 ? '' : '1',
         ];
     }
 
@@ -114,9 +168,9 @@ final class Pitch
     {
         $s = $settings ?? self::settings();
         $lang = isset(self::LANGUAGES[$lang]) ? $lang : self::languageFor($p, $s);
-        $style = isset(self::STYLES[$style]) ? $style : 'short';
+        $style = isset(self::kinds()[$style]) ? $style : 'short';
         $text = self::fill((string) $s['templates'][$lang][$style], self::values($p, $s));
-        $optout = trim((string) $s['optout'][$lang]);
+        $optout = $style === 'welcome' ? '' : trim((string) $s['optout'][$lang]); // a client is not asked to opt out
         return mb_substr(trim($text . ($optout !== '' ? "\n\n" . $optout : '')), 0, self::MAX_LENGTH);
     }
 
@@ -127,6 +181,9 @@ final class Pitch
         foreach (self::FIELDS as $f) {
             $map['{' . $f . '}'] = (string) ($values[$f] ?? '');
         }
+        foreach (self::FLAGS as $f) { // decide about a [[…]] part, print nothing themselves
+            $map['{' . $f . '}'] = (string) ($values[$f] ?? '');
+        }
         $text = (string) preg_replace_callback('/\[\[(.*?)\]\]/su', function ($m) use ($map) {
             foreach ($map as $token => $value) {
                 if ($value === '' && str_contains($m[1], $token)) {
@@ -135,7 +192,7 @@ final class Pitch
             }
             return $m[1];
         }, $template);
-        $text = strtr($text, $map);
+        $text = strtr($text, array_fill_keys(array_map(fn ($f) => '{' . $f . '}', self::FLAGS), '') + $map);
         $text = (string) preg_replace('/[ \t]+\n/', "\n", str_replace("\r", '', $text));
         return trim((string) preg_replace('/\n{3,}/', "\n\n", $text));
     }
@@ -171,6 +228,20 @@ final class Pitch
      */
     public static function markSent(array $p, string $message, string $lang, string $style, string $via): bool
     {
+        $how = $via === 'copy' ? 'copied' : 'opened in WhatsApp';
+        $meta = ['text' => mb_substr($message, 0, self::MAX_LENGTH), 'lang' => $lang, 'style' => $style, 'via' => $via];
+        if ($style === 'welcome') {
+            ProspectRepository::log((int) $p['id'], 'won', 'Welcome message with the onboarding link ' . $how . ' (' . (self::LANGUAGES[$lang] ?? $lang) . ')', $meta);
+            return false;
+        }
+        if (isset(self::FOLLOWUPS[$style])) { // not a new contact; the date set by hand is done
+            if (ProspectDemo::expired($p)) {
+                ProspectFollowups::extend($p); // the link in the message must work
+            }
+            DB::run('UPDATE prospects SET sent_count = sent_count + 1, followups_sent = followups_sent + 1, next_followup = NULL, sent_at = COALESCE(sent_at, NOW()) WHERE id = ?', [(int) $p['id']]);
+            ProspectRepository::log((int) $p['id'], 'followup', self::FOLLOWUPS[$style] . ' ' . $how . ' (' . (self::LANGUAGES[$lang] ?? $lang) . ')', $meta);
+            return false;
+        }
         $first = $p['sent_at'] === null;
         DB::run('UPDATE prospects SET sent_count = sent_count + 1, sent_at = COALESCE(sent_at, NOW()) WHERE id = ?', [(int) $p['id']]);
         ProspectRepository::log((int) $p['id'], 'pitch', ($first ? 'Pitch' : 'Message') . ' ' . ($via === 'copy' ? 'copied' : 'opened in WhatsApp') . ' (' . (self::LANGUAGES[$lang] ?? $lang) . ', ' . (self::STYLES[$style] ?? $style) . ')',

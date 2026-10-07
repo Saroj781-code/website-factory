@@ -87,6 +87,49 @@
     window.addEventListener('scroll', onScroll, {passive: true});
     requestAnimationFrame(onScroll); // not synchronously: reading the scroll position here would force an early layout
 
+    // Demo sites only (<html data-track>): tell the agency that the demo was opened and which button was
+    // pressed — and only for a visitor who came through the personal link (?r=code-tag). No cookie, nothing
+    // about the visitor is sent: the code, "view" / "click", the page. Opening any page with ?notrack=1
+    // once switches it off in this browser (for our own visits).
+    var TRACK = root.getAttribute('data-track');
+    if (TRACK && navigator.sendBeacon) {
+        var code = '';
+        var given = /[?&]r=([a-z0-9]{10}-[a-f0-9]{6})(?:&|$)/.exec(location.search);
+        try {
+            if (/[?&]notrack=1(?:&|$)/.test(location.search)) localStorage.setItem('wf-notrack', '1');
+            if (given) sessionStorage.setItem('wf-r', given[1]); // kept for the other pages of this visit (this tab only)
+            code = localStorage.getItem('wf-notrack') ? '' : (sessionStorage.getItem('wf-r') || '');
+        } catch (e) { code = given ? given[1] : ''; }
+        if (code) {
+            // A demo lives in its own folder: /{slug}/, /{slug}/privacy-policy/ → "home", "privacy-policy".
+            var trackPage = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).slice(1).join('/') || 'home';
+            var report = function (event, target) {
+                var f = new FormData();
+                f.append('r', code); f.append('e', event); f.append('p', trackPage);
+                if (target) f.append('k', target);
+                try { navigator.sendBeacon(TRACK, f); } catch (e) { /* never in the visitor's way */ }
+            };
+            setTimeout(function () { // after the page has settled, and only when it is really being looked at
+                if (d.body && /(^|\s)page-404(\s|$)/.test(d.body.className)) return; // a wrong address is not a view
+                if (d.visibilityState !== 'hidden') { report('view'); return; }
+                var onShow = function () {
+                    if (d.visibilityState === 'visible') { d.removeEventListener('visibilitychange', onShow); report('view'); }
+                };
+                d.addEventListener('visibilitychange', onShow);
+            }, 2500);
+            d.addEventListener('click', function (ev) {
+                var el = ev.target.closest ? ev.target.closest('a[href], [data-menu-tabs] [role="tab"]') : null;
+                if (!el) return;
+                var href = el.getAttribute('href') || '';
+                var target = el.getAttribute('role') === 'tab' ? 'menu'
+                    : /^https:\/\/wa\.me\//.test(href) ? 'whatsapp'
+                    : /^tel:/.test(href) ? 'call'
+                    : /google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\./.test(href) ? 'directions' : '';
+                if (target) report('click', target);
+            }, true);
+        }
+    }
+
     // Dates and opening hours are judged in the business's time zone (<html data-tz>), not the visitor's.
     var TZ = document.documentElement.getAttribute('data-tz') || 'Asia/Kolkata';
     var TZ_OFFSET = parseInt(document.documentElement.getAttribute('data-tz-offset') || '330', 10);

@@ -4,7 +4,7 @@ require __DIR__ . '/../includes/bootstrap.php';
 require_login();
 
 // One prospect: details, score, blueprint, stage, notes, follow-up date, timeline.
-// POST: save (details) | stage | blueprint | notes | note (a timeline entry) | delete
+// POST: save (details) | stage | blueprint | notes | note (a timeline entry) | convert (Won → client) | delete
 
 ProspectRepository::ready() || redirect(admin_url('prospects.php'));
 $id = query_int('id') ?: input_int('id');
@@ -79,6 +79,18 @@ if (is_post()) {
             }
             redirect($self . '#timeline');
 
+        case 'convert':
+            ProspectViews::ready() || abort(400, 'Run migration 013 first.');
+            try {
+                set_time_limit(120);
+                $done = ProspectConvert::run($p, input('package'));
+                flash('success', "“{$p['name']}” is a client now." . ($done['site_id'] ? ' Its demo became the client’s site (Draft, no domain yet).' : '')
+                    . ($done['onboarding_url'] !== '' ? ' The onboarding link is ready below — send the welcome message.' : '') . ($done['note'] !== '' ? ' ' . $done['note'] : ''));
+            } catch (Throwable $e) {
+                flash('danger', 'Not converted: ' . $e->getMessage() . '.');
+            }
+            redirect($self . '#client');
+
         case 'delete':
             ProspectRepository::delete($p);
             flash('success', "“{$p['name']}” deleted." . ($p['stage'] === 'dnc' ? ' It stays remembered as “Do not contact”.' : ''));
@@ -97,11 +109,18 @@ $rule = ProspectRules::blueprintFor((string) $p['category'], (string) $p['name']
 $events = ProspectRepository::events($id);
 $kind = ProspectRules::websiteKind((string) $p['website']);
 $dnc = $p['stage'] === 'dnc';
-$icons = ['imported' => 'box-arrow-in-down', 'updated' => 'pencil', 'stage' => 'signpost', 'note' => 'chat-left-text', 'followup' => 'calendar-event', 'demo' => 'window-stack', 'pitch' => 'whatsapp'];
+$icons = ['imported' => 'box-arrow-in-down', 'updated' => 'pencil', 'stage' => 'signpost', 'note' => 'chat-left-text', 'followup' => 'calendar-event', 'demo' => 'window-stack', 'pitch' => 'whatsapp', 'view' => 'eye', 'won' => 'trophy'];
 $demoReady = ProspectDemo::ready();
 $demoSite = $demoReady && $p['site_id'] !== null ? SiteRepository::find((int) $p['site_id']) : null;
 $demoBlock = $demoReady ? ProspectDemo::blocker($p) : 'Run database/migrations/012_prospect_demo.sql first.';
 $pitchSettings = $demoReady ? Pitch::settings() : [];
+$viewsReady = ProspectViews::ready();
+$viewDays = $viewsReady ? array_reverse(ProspectViews::days($p), true) : [];
+$viewClicks = $viewsReady ? ProspectViews::clicks($p) : [];
+$client = $p['client_id'] !== null ? ClientRepository::find((int) $p['client_id']) : null;
+$convertBlock = $viewsReady ? ProspectConvert::blocker($p) : '';
+$onboardingUrl = $client && $viewsReady ? ProspectConvert::onboardingUrl($p) : '';
+$followupDue = $viewsReady && !$client && $p['sent_at'] !== null && in_array($p['stage'], ['sent', 'viewed'], true);
 
 $pageTitle = $p['name'];
 $activeNav = 'prospects';
@@ -197,6 +216,72 @@ require __DIR__ . '/partials/header.php';
             </div>
         </div>
 
+        <?php if ($client): ?>
+        <div class="card shadow-sm mt-3 border-success" id="client">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-trophy text-success"></i> Client</div>
+            <div class="card-body">
+                <p class="mb-2"><a class="fw-semibold" href="<?= e(admin_url('clients.php', ['action' => 'view', 'id' => $client['id']])) ?>"><?= e($client['business_name'] ?: $client['name']) ?></a>
+                    <?php if ($demoSite): ?> · site <a href="<?= e(admin_url('sites.php', ['action' => 'edit', 'id' => $demoSite['id']])) ?>"><?= e($demoSite['name']) ?></a> <?= status_badge($demoSite['status']) ?> · <?= e(Options::label(Options::PACKAGES, (string) $demoSite['package'])) ?><?php endif; ?></p>
+                <?php if ($onboardingUrl !== ''): ?>
+                    <label class="form-label small mb-1" for="p-onboarding">Onboarding link</label>
+                    <div class="input-group input-group-sm mb-3">
+                        <input class="form-control font-monospace" id="p-onboarding" value="<?= e($onboardingUrl) ?>" readonly onclick="this.select()">
+                        <?php if ($demoSite): ?><a class="btn btn-outline-secondary" href="<?= e(admin_url('onboarding.php', ['site' => $demoSite['id']])) ?>" title="Onboarding of this site"><i class="bi bi-ui-checks"></i></a><?php endif; ?>
+                    </div>
+                    <div class="small fw-semibold mb-1">Welcome message</div>
+                    <?php $pitchGroup = 'welcome'; require __DIR__ . '/partials/pitch_box.php'; ?>
+                <?php elseif ($demoSite): ?>
+                    <p class="small text-secondary mb-0">No open onboarding link. Make one on the site’s <a href="<?= e(admin_url('onboarding.php', ['site' => $demoSite['id']])) ?>">Onboarding</a> page; the welcome message appears here then.</p>
+                <?php else: ?>
+                    <p class="small text-secondary mb-0">There was no demo site — create a site for this client.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php elseif ($viewsReady && $convertBlock === ''): ?>
+        <form class="card shadow-sm mt-3<?= in_array($p['stage'], ['replied', 'meeting', 'won'], true) ? ' border-success' : '' ?>" id="client" method="post" action="<?= e($self) ?>"
+              data-confirm="Make “<?= e($p['name']) ?>” a client? Its demo becomes the client’s own site (Draft)." data-confirm-button="Convert">
+            <?= csrf_field() ?><input type="hidden" name="action" value="convert">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-trophy"></i> Won? Convert to a client</div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <select class="form-select form-select-sm w-auto" name="package" aria-label="Package"><?= select_options(Options::PACKAGES, 'basic') ?></select>
+                    <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-person-check"></i> Convert to client</button>
+                </div>
+                <div class="form-text">One step: a client is made from this prospect<?= $demoSite ? ', the demo site moves to it (Demo off, expiry removed, status Draft, no domain)' : ' (there is no demo site to hand over)' ?>, an onboarding link is made and the stage becomes Won.</div>
+            </div>
+        </form>
+        <?php endif; ?>
+
+        <?php if ($viewsReady && ($p['sent_at'] !== null || $viewDays)): ?>
+        <div class="card shadow-sm mt-3" id="views">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-eye"></i> Demo views</div>
+            <?php if (!$viewDays): ?>
+                <div class="card-body small text-secondary">Has not opened the demo yet (as of the last sync).</div>
+            <?php else: ?>
+                <div class="card-body pb-2">
+                    <div class="d-flex flex-wrap gap-3 small">
+                        <div><div class="text-secondary">Views</div><div class="fs-5 fw-semibold"><?= (int) $p['view_count'] ?></div></div>
+                        <div><div class="text-secondary">Days</div><div class="fs-5 fw-semibold"><?= (int) $p['view_days'] ?></div></div>
+                        <div><div class="text-secondary">First seen</div><div class="fw-semibold"><?= e(format_date($p['first_viewed_at'], 'd M Y, H:i')) ?></div></div>
+                        <div><div class="text-secondary">Last seen</div><div class="fw-semibold"><?= e(format_date($p['last_viewed_at'], 'd M Y, H:i')) ?></div></div>
+                    </div>
+                    <div class="mt-2 small">
+                        <?php foreach (ProspectViews::CLICKS as $k => $label): ?>
+                            <span class="badge text-bg-<?= !empty($viewClicks[$k]) ? 'success' : 'light border text-secondary' ?>"><?= e($label) ?> <?= (int) ($viewClicks[$k] ?? 0) ?></span>
+                        <?php endforeach; ?>
+                        <span class="text-secondary">buttons pressed</span>
+                    </div>
+                </div>
+                <ul class="list-group list-group-flush small">
+                    <?php foreach (array_slice($viewDays, 0, 10, true) as $day => $d): ?>
+                        <li class="list-group-item d-flex gap-2"><span class="text-nowrap fw-semibold"><?= e(format_date($day, 'd M')) ?></span><span class="text-secondary"><?= e(ProspectViews::summary($d)) ?></span></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+
+        <?php if (!$client): ?>
         <div class="card shadow-sm mt-3" id="demo">
             <div class="card-header bg-body fw-semibold"><i class="bi bi-window-stack"></i> Demo site</div>
             <div class="card-body">
@@ -217,10 +302,19 @@ require __DIR__ . '/partials/header.php';
             </div>
         </div>
 
-        <?php if ($demoReady): ?>
+        <?php endif; ?>
+
+        <?php if ($demoReady && !$client): ?>
         <div class="card shadow-sm mt-3" id="pitch">
             <div class="card-header bg-body fw-semibold"><i class="bi bi-whatsapp"></i> Pitch message</div>
             <div class="card-body"><?php require __DIR__ . '/partials/pitch_box.php'; ?></div>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($followupDue): ?>
+        <div class="card shadow-sm mt-3" id="followup">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-reply"></i> Follow-up <span class="fw-normal small text-secondary">· <?= (int) $p['followups_sent'] ?> sent · pitched <?= e(format_date($p['sent_at'], 'd M')) ?> · reminders on day <?= implode(' and ', ProspectFollowups::DAYS) ?></span></div>
+            <div class="card-body"><?php $pitchGroup = 'followup'; require __DIR__ . '/partials/pitch_box.php'; ?></div>
         </div>
         <?php endif; ?>
 

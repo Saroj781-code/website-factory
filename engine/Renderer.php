@@ -30,13 +30,25 @@ final class Renderer
     /** Same renderer, different link strategy (the exporter renders each page at its own folder depth). */
     public function withUrls(UrlStrategy $urls): self
     {
-        return new self($this->twig, $this->registry, $this->theme, $this->form, $urls, $this->mode, $this->layouts);
+        $copy = new self($this->twig, $this->registry, $this->theme, $this->form, $urls, $this->mode, $this->layouts);
+        $copy->trackUrl = $this->trackUrl;
+        return $copy;
     }
 
     /** @var array<int, array> media rows of the site being rendered */
     private array $media = [];
 
     private ?ItemPresenter $items = null;
+
+    /** Where an exported DEMO site reports that it was opened (Phase 6A-3); '' = it reports nothing. */
+    private string $trackUrl = '';
+
+    /** Exports of sites in Demo mode carry a small beacon to this address. Previews and real sites never do. */
+    public function trackDemoViews(string $url): self
+    {
+        $this->trackUrl = preg_match('#^https?://[^\s"<>]+$#', $url) ? $url : '';
+        return $this;
+    }
 
     public static function create(UrlStrategy $urls, string $mode = 'preview'): self
     {
@@ -503,6 +515,7 @@ final class Renderer
             'home_url'  => $this->urls->page(['slug' => 'home']),
             'legal_links' => $this->legalLinks($pages),
             'demo'      => $ctx['demo'],
+            'track_url' => $this->mode === 'export' && $ctx['demo'] ? $this->trackUrl : '',
             'region'    => ['og_locale' => $ctx['region']->og_locale, 'timezone' => $ctx['region']->timezone, 'utc_offset' => $ctx['region']->utc_offset],
             'info'      => $infoView,
             'sections'  => $views,
