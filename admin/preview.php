@@ -60,7 +60,7 @@ foreach ($pages as $p) {
 }
 $homeSections = $home ? ($data['sections'][(int) $home['id']] ?? []) : [];
 $args = [ThemePresetRepository::layerFor(SiteRepository::theme($site)), MediaRepository::map($siteId), $data['items'], $data['categories']];
-$renderer = Renderer::create(new PreviewUrls(BASE_URL, $siteId), 'preview');
+$renderer = Renderer::create(new PreviewUrls(base_url(), $siteId), 'preview');
 
 if ($itemId = query_int('item')) {
     $item = null;

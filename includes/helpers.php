@@ -11,9 +11,30 @@ function e(mixed $value): string
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/**
+ * BASE_URL as this request should see it. The panel is normally opened as http://localhost/…; from a
+ * phone it is opened through another name of the same computer (a Tailscale name, a LAN address).
+ * Only a host listed in ALLOWED_HOSTS (config.php) is taken over — any other Host header gets links
+ * to the configured BASE_URL, so a made-up host can never end up in a link or a redirect.
+ */
+function base_url(): string
+{
+    static $base = null;
+    if ($base !== null) {
+        return $base;
+    }
+    $base = rtrim(BASE_URL, '/');
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $allowed = defined('ALLOWED_HOSTS') && is_array(ALLOWED_HOSTS) ? array_map(fn ($h) => strtolower(trim((string) $h)), ALLOWED_HOSTS) : [];
+    if ($host !== '' && preg_match('/^[a-z0-9.\-]+(:\d{1,5})?$/', $host) && in_array($host, $allowed, true)) {
+        $base = (is_https() ? 'https' : 'http') . '://' . $host . rtrim((string) parse_url(BASE_URL, PHP_URL_PATH), '/');
+    }
+    return $base;
+}
+
 function url(string $path = '', array $query = []): string
 {
-    $url = rtrim(BASE_URL, '/') . '/' . ltrim($path, '/');
+    $url = base_url() . '/' . ltrim($path, '/');
     $query = array_filter($query, fn ($v) => $v !== null && $v !== '');
     return $query ? $url . '?' . http_build_query($query) : $url;
 }

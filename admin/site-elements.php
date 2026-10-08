@@ -18,7 +18,7 @@ $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(40
 $siteId = (int) $site['id'];
 $self = admin_url('site-elements.php', ['site' => $siteId]);
 $layouts = LayoutRegistry::instance();
-$form = new SchemaForm(rtrim(BASE_URL, '/'));
+$form = new SchemaForm(base_url());
 $saved = $layouts->normalize(SiteRepository::settings($site), $form);
 
 if (is_post()) {

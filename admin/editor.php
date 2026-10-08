@@ -17,7 +17,7 @@ $site = SiteRepository::find((int) $page['site_id']) ?? abort(404, 'Site not fou
 $pageId = (int) $page['id'];
 $siteId = (int) $site['id'];
 $registry = SectionRegistry::instance();
-$form = (new SchemaForm(rtrim(BASE_URL, '/')))
+$form = (new SchemaForm(base_url()))
     ->withMediaThumbs(MediaRepository::thumbMap($siteId))
     ->withItems(ItemCategoryRepository::optionsByType($siteId), ItemRepository::counts($siteId));
 $self = admin_url('editor.php', ['page' => $pageId]);

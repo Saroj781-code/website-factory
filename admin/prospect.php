@@ -5,6 +5,8 @@ require_login();
 
 // One prospect: details, score, blueprint, stage, notes, follow-up date, timeline.
 // POST: save (details) | stage | blueprint | notes | note (a timeline entry) | convert (Won → client) | delete
+//       photo_add (photos[]) | photo_delete (file)
+// GET:  action=photo&f=<file> — one of its field photos (they are not served by the web server itself)
 
 ProspectRepository::ready() || redirect(admin_url('prospects.php'));
 $id = query_int('id') ?: input_int('id');
@@ -12,6 +14,17 @@ $p = ProspectRepository::find($id) ?? abort(404, 'Prospect not found.');
 $self = admin_url('prospect.php', ['id' => $id]);
 $errors = [];
 $form = null;
+
+if (query('action') === 'photo') {
+    $path = ProspectPhotos::ready() ? ProspectPhotos::path($p, query('f')) : null;
+    $path ?? abort(404, 'Photo not found.');
+    header('Content-Type: image/jpeg');
+    header('Content-Length: ' . filesize($path));
+    header('Cache-Control: private, max-age=86400');
+    header('X-Content-Type-Options: nosniff');
+    readfile($path);
+    exit;
+}
 
 if (is_post()) {
     csrf_verify();
@@ -79,6 +92,18 @@ if (is_post()) {
             }
             redirect($self . '#timeline');
 
+        case 'photo_add':
+            ProspectPhotos::ready() || abort(400, 'Run migration 014 first.');
+            $refused = ProspectPhotos::addUploads($p, $_FILES['photos'] ?? []);
+            flash($refused ? 'warning' : 'success', $refused ? 'Not kept — ' . implode(' ', $refused) : 'Photo added.');
+            redirect($self . '#photos');
+
+        case 'photo_delete':
+            ProspectPhotos::ready() || abort(400, 'Run migration 014 first.');
+            ProspectPhotos::remove($p, input('file'));
+            flash('success', 'Photo deleted.');
+            redirect($self . '#photos');
+
         case 'convert':
             ProspectViews::ready() || abort(400, 'Run migration 013 first.');
             try {
@@ -130,7 +155,7 @@ require __DIR__ . '/partials/header.php';
     <a class="btn btn-sm btn-outline-secondary" href="<?= e(admin_url('prospects.php')) ?>"><i class="bi bi-arrow-left"></i> Prospects</a>
     <span class="badge text-bg-<?= ProspectRepository::STAGE_COLORS[$p['stage']] ?>"><?= e(ProspectRepository::STAGES[$p['stage']]) ?></span>
     <span class="badge text-bg-<?= ProspectRules::LABEL_COLORS[$p['score_label']] ?> border"><?= (int) $p['score'] ?> · <?= e(ProspectRules::LABELS[$p['score_label']]) ?></span>
-    <span class="small text-secondary">from <?= e($p['source']) ?><?= $p['source_ref'] ? ' · ' . e($p['source_ref']) : '' ?> · added <?= e(format_date($p['created_at'])) ?></span>
+    <span class="small text-secondary">from <?= e(ProspectRepository::QUICK_SOURCES[$p['source']] ?? $p['source']) ?><?= $p['source_ref'] ? ' · ' . e($p['source_ref']) : '' ?> · added <?= e(format_date($p['created_at'])) ?></span>
 </div>
 <?php if ($dnc): ?>
     <div class="alert alert-danger py-2"><i class="bi bi-slash-circle"></i> <strong>Do not contact.</strong> No demo and no pitch message is made for this business.</div>
@@ -175,6 +200,32 @@ require __DIR__ . '/partials/header.php';
                 </div>
             </div>
         </form>
+
+        <?php if (ProspectPhotos::ready()): $photos = ProspectPhotos::of($p); ?>
+        <div class="card shadow-sm mt-3" id="photos">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-camera"></i> Photos <span class="fw-normal small text-secondary">· <?= count($photos) ?> of <?= ProspectPhotos::MAX ?> · seen only here</span></div>
+            <div class="card-body">
+                <?php if ($photos): ?>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <?php foreach ($photos as $file): $src = admin_url('prospect.php', ['id' => $id, 'action' => 'photo', 'f' => $file]); ?>
+                            <div class="text-center">
+                                <a href="<?= e($src) ?>" target="_blank" rel="noopener"><img class="rounded border" src="<?= e($src) ?>" alt="Photo of <?= e($p['name']) ?>" loading="lazy" style="width: 8rem; height: 8rem; object-fit: cover"></a>
+                                <form method="post" action="<?= e($self) ?>" data-confirm="Delete this photo?" data-confirm-button="Delete"><?= csrf_field() ?><input type="hidden" name="action" value="photo_delete"><input type="hidden" name="file" value="<?= e($file) ?>"><button class="btn btn-sm btn-link link-danger p-0" type="submit">Delete</button></form>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+                <?php if (count($photos) < ProspectPhotos::MAX): ?>
+                    <form method="post" action="<?= e($self) ?>" enctype="multipart/form-data" class="d-flex gap-2">
+                        <?= csrf_field() ?><input type="hidden" name="action" value="photo_add">
+                        <input class="form-control form-control-sm" type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple required aria-label="Add photos">
+                        <button class="btn btn-sm btn-outline-primary text-nowrap" type="submit">Add</button>
+                    </form>
+                    <div class="form-text">Shop front, visiting card, board / rate list. Saved again as a JPEG, max 1600 px.</div>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php endif; ?>
 
         <div class="card shadow-sm mt-3" id="timeline">
             <div class="card-header bg-body fw-semibold"><i class="bi bi-clock-history"></i> Timeline</div>

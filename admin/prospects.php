@@ -123,7 +123,8 @@ require __DIR__ . '/partials/header.php';
     </span>
     <a class="btn btn-sm btn-outline-secondary ms-auto" href="<?= e(admin_url('prospect-demos.php')) ?>"><i class="bi bi-window-stack"></i> Demos</a>
     <a class="btn btn-sm btn-outline-success" href="<?= e(admin_url('prospect-send.php', $dueCount ? ['tab' => 'followups'] : [])) ?>"><i class="bi bi-whatsapp"></i> Send queue<?= $dueCount ? ' <span class="badge text-bg-warning" title="Follow-ups and decisions waiting">' . (int) $dueCount . '</span>' : '' ?></a>
-    <a class="btn btn-sm btn-primary" href="<?= e(admin_url('prospects-import.php')) ?>"><i class="bi bi-upload"></i> Import</a>
+    <a class="btn btn-sm btn-primary" href="<?= e(admin_url('prospect-add.php')) ?>"><i class="bi bi-plus-lg"></i> Quick add</a>
+    <a class="btn btn-sm btn-outline-primary" href="<?= e(admin_url('prospects-import.php')) ?>"><i class="bi bi-upload"></i> Import</a>
     <a class="btn btn-sm btn-outline-secondary" href="<?= e(admin_url('settings.php')) ?>"><i class="bi bi-sliders"></i> Score &amp; categories</a>
 </div>
 

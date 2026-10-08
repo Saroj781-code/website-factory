@@ -20,7 +20,7 @@ if (!is_post() && query('action') === 'preview') {
     $key = 'block:' . (int) $block['id'];
     $data = Blueprint::renderData(BlockRepository::asBlueprint($block), $key);
     $page = $data['pages'][0];
-    echo Renderer::create(new BlueprintUrls(BASE_URL, $key), 'preview')->render(
+    echo Renderer::create(new BlueprintUrls(base_url(), $key), 'preview')->render(
         $data['site'], $data['info'], $data['pages'], $page, $data['sections'][(int) $page['id']] ?? [],
         $data['preset'], $data['media'], $data['items'], $data['categories'], null
     );

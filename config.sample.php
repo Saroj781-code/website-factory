@@ -11,6 +11,11 @@ define('DB_PASS', '');
 // Full URL of the project folder, no trailing slash.
 define('BASE_URL', 'http://localhost/website-factory');
 
+// Other names this computer may be opened by — e.g. from your phone over Tailscale or the home Wi-Fi.
+// Exactly as typed in the phone's address bar, without http:// and without a path (add :port only if not 80).
+// A request for any name that is not listed keeps getting links to BASE_URL above.
+// define('ALLOWED_HOSTS', ['my-pc.tail1234.ts.net', '100.101.102.103', '192.168.1.20']);
+
 // 'local' shows PHP errors on screen, anything else hides them.
 define('APP_ENV', 'local');
 define('APP_TIMEZONE', 'Asia/Kolkata');

@@ -26,7 +26,7 @@ $site = SiteRepository::find(query_int('site') ?: input_int('site')) ?? abort(40
 $siteId = (int) $site['id'];
 Engine\Region::set($region = Engine\Region::of($site)); // phone rules, postal code, currency of this site
 $self = admin_url('site-info.php', ['site' => $siteId]);
-$form = (new SchemaForm(rtrim(BASE_URL, '/')))->withMediaThumbs(MediaRepository::thumbMap($siteId));
+$form = (new SchemaForm(base_url()))->withMediaThumbs(MediaRepository::thumbMap($siteId));
 
 /** Form sections (SchemaForm fields, prefix "info"). Hours have their own grid below. */
 $groups = [

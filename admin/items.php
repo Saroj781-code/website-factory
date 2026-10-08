@@ -25,7 +25,7 @@ $uses = fn (string $f) => $types->uses($type, $f);
 /** URL of this tab for the current type, plus query values. */
 $urlFor = fn (array $q = []) => admin_url('items.php', array_filter(['site' => $siteId, 'type' => $type] + $q, fn ($v) => $v !== null && $v !== ''));
 $self = $urlFor();
-$form = (new SchemaForm(rtrim(BASE_URL, '/')))->withMediaThumbs(MediaRepository::thumbMap($siteId));
+$form = (new SchemaForm(base_url()))->withMediaThumbs(MediaRepository::thumbMap($siteId));
 $categoryOptions = ItemCategoryRepository::options($siteId, $type);
 
 /** Item of this site and type, or 404. */

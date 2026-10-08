@@ -324,6 +324,15 @@ Migration `013_prospect_views.sql` (view counters and `followups_sent` on `prosp
 - **Decide** (send queue → Decide): the demo's time is over and there was no reply → Mark Lost, one more follow-up (keeps the demo 15 more days) or keep the demo 15 more days. Nothing becomes Lost by itself.
 - **Convert to client** (`ProspectConvert::run`, the prospect's page): a `clients` row from the prospect; the demo site moves to it with status Draft, the chosen package, no domain, base path `/`, no expiry; an onboarding link (Phase 7B) is made; the stage becomes Won. The page then shows the client, the link and a **welcome message** (template `welcome`, field `{onboarding_link}`). Refused for Do not contact and for a prospect without a phone number.
 
+### Quick add and opening the panel from a phone (Phase 6A-4)
+
+Migration `014_prospect_photos.sql` (`photos_json` on `prospects`).
+
+- **Quick add** (`admin/prospect-add.php`, Prospects → "Quick add"): one prospect typed in on the phone — name, category (the category rules of Settings, or free text), phone, area, city, country, notes, source **Field visit / Referral / Social media** (`ProspectRepository::QUICK_SOURCES`; a referral can name who told you, a social prospect can carry its page link, which scores as "social only"). Cleaning, score, blueprint, the duplicate check (phone, name + city) and the "Do not contact" memory are the ones of the import. A duplicate is not saved; the existing prospect is shown.
+- **Photos** (`ProspectPhotos`): up to 3 per prospect (shop front, visiting card, board / rate list), from the form or the prospect's page. Each upload is decoded by its real bytes, turned upright, shrunk to 1600 px and written again as a JPEG. The files are in `uploads/_prospects/{id}/`, which the web server refuses; the panel shows them through `prospect.php?action=photo` (login required). They are deleted with the prospect and are part of the backup.
+- **From a phone** (`base_url()` in `includes/helpers.php`): links are normally built from `BASE_URL`. A request whose `Host` is listed in `ALLOWED_HOSTS` (config.php — e.g. the computer's Tailscale name) gets its links for that host instead; any other host keeps getting `BASE_URL`, so an invented Host header never ends up in a link or redirect. Login, its rate limit, CSRF and the session are unchanged. Exports never use this address.
+- Not built: finding businesses through Google Places (its terms do not allow keeping the data for outreach) or OpenStreetMap (almost no phone numbers for small Indian towns).
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

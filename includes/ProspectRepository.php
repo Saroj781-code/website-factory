@@ -19,6 +19,8 @@ final class ProspectRepository
     public const FIELDS = ['name', 'category', 'phone', 'whatsapp', 'address', 'city', 'state', 'country', 'pincode', 'lat', 'lng',
         'rating', 'review_count', 'website', 'maps_url', 'place_id', 'closed'];
     public const PER_PAGE = 50;
+    /** Sources of a prospect typed in by hand (admin/prospect-add.php). */
+    public const QUICK_SOURCES = ['field' => 'Field visit', 'referral' => 'Referral', 'social' => 'Social media'];
 
     public static function ready(): bool
     {
@@ -152,7 +154,11 @@ final class ProspectRepository
     public static function create(array $row, string $source, string $sourceRef, string $stage = 'new'): int
     {
         $id = DB::insert('prospects', $row + ['source' => $source, 'source_ref' => mb_substr($sourceRef, 0, 150) ?: null, 'stage' => $stage]);
-        self::log($id, 'imported', $source === 'manual' ? 'Added by hand' : 'Imported from ' . ($sourceRef !== '' ? $sourceRef : $source));
+        self::log($id, 'imported', match (true) {
+            $source === 'manual' => 'Added by hand',
+            isset(self::QUICK_SOURCES[$source]) => 'Added by hand — ' . self::QUICK_SOURCES[$source] . ($source === 'referral' && $sourceRef !== '' ? ', told by ' . $sourceRef : ''),
+            default => 'Imported from ' . ($sourceRef !== '' ? $sourceRef : $source),
+        });
         if ($stage === 'dnc') {
             self::log($id, 'stage', 'Do not contact — this business asked not to be contacted before');
         }
@@ -212,6 +218,7 @@ final class ProspectRepository
             self::suppress($prospect);
         }
         DB::delete('prospects', ['id' => (int) $prospect['id']]);
+        ProspectPhotos::removeAll((int) $prospect['id']); // its field photos go with it
     }
 
     /** Recalculate blueprint and score of every prospect (after the rules changed). @return int rows changed */

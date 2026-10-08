@@ -62,6 +62,7 @@ require __DIR__ . '/Pitch.php';
 require __DIR__ . '/ProspectViews.php';
 require __DIR__ . '/ProspectFollowups.php';
 require __DIR__ . '/ProspectConvert.php';
+require __DIR__ . '/ProspectPhotos.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
