@@ -23,7 +23,8 @@ final class ProspectRules
     public static function defaults(): array
     {
         return [
-            'weights' => ['no_website' => 40, 'social_only' => 30, 'rating' => 15, 'reviews' => 10, 'blueprint' => 15],
+            'weights' => ['no_website' => 40, 'social_only' => 30, 'rating' => 15, 'reviews' => 10, 'blueprint' => 15,
+                          'broken_site' => 25, 'no_https' => 10], // from the website check (Phase 6A-5)
             'rating_min' => 4.0,
             'reviews_min' => 30,
             'hot' => 70,
@@ -153,7 +154,7 @@ final class ProspectRules
     }
 
     /**
-     * @param array $p prospect fields: phone, website, rating, review_count, closed, blueprint_key
+     * @param array $p prospect fields: phone, website, website_status, rating, review_count, closed, blueprint_key
      * @return array{score: int, label: string, parts: array<int, array{0: string, 1: int}>}
      */
     public static function score(array $p, ?array $settings = null): array
@@ -172,6 +173,10 @@ final class ProspectRules
             $parts[] = ['No website', (int) $w['no_website']];
         } elseif ($kind === 'social') {
             $parts[] = ['Only a social page / listing as website', (int) $w['social_only']];
+        } elseif (($p['website_status'] ?? null) === 'broken') {
+            $parts[] = ['Its website does not open', (int) $w['broken_site']];
+        } elseif (($p['website_status'] ?? null) === 'no_https') {
+            $parts[] = ['Its website has no https', (int) $w['no_https']];
         } else {
             $parts[] = ['Has its own website', 0];
         }

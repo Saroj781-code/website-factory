@@ -98,7 +98,17 @@ final class ProspectRepository
             $row['blueprint_key'] = ProspectRules::blueprintFor((string) ($row['category'] ?? ''), (string) $row['name'], (string) $row['country'], $settings)['key'];
             $row['blueprint_manual'] = 0;
         }
-        $score = ProspectRules::score($row, $settings);
+        // The result of the website check belongs to the address it was made for.
+        $status = null;
+        if ($existing && Places::ready()) {
+            if ((string) ($existing['website'] ?? '') === (string) ($row['website'] ?? '')) {
+                $status = $existing['website_status'] ?? null;
+            } else {
+                $row['website_status'] = null;
+                $row['website_checked_at'] = null;
+            }
+        }
+        $score = ProspectRules::score($row + ['website_status' => $status], $settings);
         $row['score'] = $score['score'];
         $row['score_label'] = $score['label'];
         $row['score_json'] = json_encode($score['parts'], JSON_UNESCAPED_UNICODE);
@@ -179,6 +189,9 @@ final class ProspectRepository
         }
         DB::update('prospects', ['stage' => $stage, 'stage_at' => date('Y-m-d H:i:s')], ['id' => (int) $prospect['id']]);
         self::log((int) $prospect['id'], 'stage', self::STAGES[$prospect['stage']] . ' → ' . self::STAGES[$stage]);
+        if (Places::ready()) {
+            ProspectGoogle::onStage($prospect, $stage); // the business answered: name and numbers are its own now
+        }
         if ($stage === 'dnc') {
             self::suppress($prospect); // remembered even after this row is deleted
         }
@@ -190,7 +203,7 @@ final class ProspectRepository
         $row = array_intersect_key($prospect, array_flip(array_merge(self::FIELDS, ['phone_key', 'name_key'])));
         $row['blueprint_key'] = $key;
         $row['blueprint_manual'] = 1;
-        $score = ProspectRules::score($row);
+        $score = ProspectRules::score($row + ['website_status' => $prospect['website_status'] ?? null]);
         DB::update('prospects', ['blueprint_key' => $key, 'blueprint_manual' => 1, 'score' => $score['score'], 'score_label' => $score['label'],
             'score_json' => json_encode($score['parts'], JSON_UNESCAPED_UNICODE)], ['id' => (int) $prospect['id']]);
         self::log((int) $prospect['id'], 'updated', 'Blueprint set by hand: ' . ($key !== null ? (BlueprintRepository::find($key)['name'] ?? $key) : 'none'));
@@ -291,6 +304,14 @@ final class ProspectRepository
             $w[] = 'blueprint_key IS NOT NULL';
         } elseif (($f['blueprint'] ?? '') === 'no') {
             $w[] = 'blueprint_key IS NULL';
+        }
+        if (in_array($f['google'] ?? '', ['places', 'expiring', 'expired'], true) && Places::ready()) {
+            if ($f['google'] === 'places') {
+                $w[] = "source = 'places'";
+            } else { // "expiring" also shows what is expired already
+                $w[] = 'google_fetched_at IS NOT NULL AND google_fetched_at <= ?';
+                $p[] = date('Y-m-d H:i:s', time() - (ProspectGoogle::DAYS - ($f['google'] === 'expiring' ? ProspectGoogle::WARN_DAYS : 0)) * 86400);
+            }
         }
         if (($f['website'] ?? '') === 'none') {
             $w[] = "(website IS NULL OR website = '')";

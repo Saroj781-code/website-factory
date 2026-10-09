@@ -6,6 +6,7 @@ require_login();
 // One prospect: details, score, blueprint, stage, notes, follow-up date, timeline.
 // POST: save (details) | stage | blueprint | notes | note (a timeline entry) | convert (Won → client) | delete
 //       photo_add (photos[]) | photo_delete (file)
+//       google_refresh (1 API call) | google_clear | google_confirm (own[]) | website_check
 // GET:  action=photo&f=<file> — one of its field photos (they are not served by the web server itself)
 
 ProspectRepository::ready() || redirect(admin_url('prospects.php'));
@@ -52,6 +53,9 @@ if (is_post()) {
             }
             if (!$errors) {
                 ProspectRepository::update($id, ProspectRepository::rate($row, $p), 'Details edited');
+                if (Places::ready()) {
+                    ProspectGoogle::ownAfterEdit($p, $row); // what was changed by hand is own data from now on
+                }
                 flash('success', 'Saved. Score and blueprint were worked out again.');
                 redirect($self);
             }
@@ -91,6 +95,32 @@ if (is_post()) {
                 ProspectRepository::log($id, 'note', $text);
             }
             redirect($self . '#timeline');
+
+        case 'google_refresh':
+        case 'google_clear':
+        case 'google_confirm':
+        case 'website_check':
+            Places::ready() || abort(400, 'Run migration 015 first.');
+            try {
+                if (input('action') === 'google_refresh') {
+                    $changed = ProspectGoogle::refresh($p);
+                    flash('success', 'Google data refreshed (1 API call)' . ($changed ? ': ' . implode(', ', $changed) . ' changed.' : ' — nothing had changed.') . ' Fresh for ' . ProspectGoogle::DAYS . ' days.');
+                } elseif (input('action') === 'google_clear') {
+                    $cleared = ProspectGoogle::clear($p);
+                    flash('success', $cleared ? 'Cleared: ' . implode(', ', $cleared) . '. The name, the place id and what you confirmed stay.' : 'There was nothing left from Google to clear.');
+                } elseif (input('action') === 'google_confirm') {
+                    ProspectGoogle::setConfirmed($p, array_map('strval', (array) ($_POST['own'] ?? [])));
+                    flash('success', 'Saved. Confirmed fields are yours: they do not expire and are never cleared or overwritten.');
+                } else {
+                    $res = WebsiteCheck::check((string) $p['website']);
+                    $row = array_intersect_key($p, array_flip(array_merge(ProspectRepository::FIELDS, ['phone_key', 'name_key']))) + ['website_status' => $res['status']];
+                    ProspectRepository::update($id, ProspectRepository::rate($row, $p) + ['website_checked_at' => date('Y-m-d H:i:s')], 'Website checked: ' . WebsiteCheck::STATUSES[$res['status']] . ' (' . $res['detail'] . ')');
+                    flash($res['status'] === 'ok' ? 'success' : 'warning', 'Website: ' . WebsiteCheck::STATUSES[$res['status']] . ' — ' . $res['detail'] . '.');
+                }
+            } catch (RuntimeException $e) {
+                flash('danger', $e->getMessage());
+            }
+            redirect($self . '#google');
 
         case 'photo_add':
             ProspectPhotos::ready() || abort(400, 'Run migration 014 first.');
@@ -140,6 +170,9 @@ $demoSite = $demoReady && $p['site_id'] !== null ? SiteRepository::find((int) $p
 $demoBlock = $demoReady ? ProspectDemo::blocker($p) : 'Run database/migrations/012_prospect_demo.sql first.';
 $pitchSettings = $demoReady ? Pitch::settings() : [];
 $viewsReady = ProspectViews::ready();
+$placesReady = Places::ready();
+$googleState = $placesReady ? ProspectGoogle::state($p) : '';
+$ownFields = $placesReady ? ProspectGoogle::own($p) : [];
 $viewDays = $viewsReady ? array_reverse(ProspectViews::days($p), true) : [];
 $viewClicks = $viewsReady ? ProspectViews::clicks($p) : [];
 $client = $p['client_id'] !== null ? ClientRepository::find((int) $p['client_id']) : null;
@@ -155,7 +188,8 @@ require __DIR__ . '/partials/header.php';
     <a class="btn btn-sm btn-outline-secondary" href="<?= e(admin_url('prospects.php')) ?>"><i class="bi bi-arrow-left"></i> Prospects</a>
     <span class="badge text-bg-<?= ProspectRepository::STAGE_COLORS[$p['stage']] ?>"><?= e(ProspectRepository::STAGES[$p['stage']]) ?></span>
     <span class="badge text-bg-<?= ProspectRules::LABEL_COLORS[$p['score_label']] ?> border"><?= (int) $p['score'] ?> · <?= e(ProspectRules::LABELS[$p['score_label']]) ?></span>
-    <span class="small text-secondary">from <?= e(ProspectRepository::QUICK_SOURCES[$p['source']] ?? $p['source']) ?><?= $p['source_ref'] ? ' · ' . e($p['source_ref']) : '' ?> · added <?= e(format_date($p['created_at'])) ?></span>
+    <?php if ($googleState === 'expired'): ?><a class="badge text-bg-danger text-decoration-none" href="#google">Google data expired</a><?php endif; ?>
+    <span class="small text-secondary">from <?= e(ProspectRepository::QUICK_SOURCES[$p['source']] ?? ($p['source'] === 'places' ? 'Google Maps' : $p['source'])) ?><?= $p['source_ref'] ? ' · ' . e($p['source_ref']) : '' ?> · added <?= e(format_date($p['created_at'])) ?></span>
 </div>
 <?php if ($dnc): ?>
     <div class="alert alert-danger py-2"><i class="bi bi-slash-circle"></i> <strong>Do not contact.</strong> No demo and no pitch message is made for this business.</div>
@@ -369,9 +403,50 @@ require __DIR__ . '/partials/header.php';
         </div>
         <?php endif; ?>
 
+        <?php $refetch = $placesReady && $googleState === '' && $p['source'] === 'places' && $p['place_id']; // cleared before: can be fetched again ?>
+        <?php if ($placesReady && ($googleState !== '' || $kind === 'own' || $refetch)): ?>
+        <div class="card shadow-sm mt-3<?= $googleState === 'expired' ? ' border-danger' : ($googleState === 'expiring' ? ' border-warning' : '') ?>" id="google">
+            <div class="card-header bg-body fw-semibold d-flex align-items-center gap-2"><i class="bi bi-geo-alt"></i> <?= $googleState !== '' || $refetch ? 'Google data' : 'Website check' ?>
+                <?php if ($googleState === 'expired'): ?><span class="badge text-bg-danger ms-auto">Expired</span>
+                <?php elseif ($googleState === 'expiring'): ?><span class="badge text-bg-warning ms-auto">Expires <?= e(date('d M', (int) ProspectGoogle::expiresAt($p))) ?></span><?php endif; ?></div>
+            <div class="card-body">
+                <?php if ($googleState !== ''): ?>
+                    <p class="small mb-2">From <strong>Google Maps</strong> on <?= e(format_date($p['google_fetched_at'], 'd M Y')) ?> · <?= $googleState === 'expired' ? 'older than ' . ProspectGoogle::DAYS . ' days: refresh it or clear it' : 'fresh until ' . e(date('d M Y', (int) ProspectGoogle::expiresAt($p))) ?>.
+                        Nothing changes by itself.</p>
+                    <form method="post" action="<?= e($self) ?>" class="mb-3">
+                        <?= csrf_field() ?><input type="hidden" name="action" value="google_confirm">
+                        <div class="small fw-semibold mb-1">Confirmed by me (my own data — never expires, never cleared):</div>
+                        <div class="d-flex flex-wrap gap-3 small mb-2">
+                            <?php foreach (ProspectGoogle::CONFIRMABLE as $f => $label): ?>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" id="own-<?= e($f) ?>" name="own[]" value="<?= e($f) ?>"<?= in_array($f, $ownFields, true) ? ' checked' : '' ?>><label class="form-check-label" for="own-<?= e($f) ?>"><?= e($label) ?></label></div>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php if ($otherOwn = array_diff($ownFields, array_keys(ProspectGoogle::CONFIRMABLE))): ?><div class="small text-secondary mb-2">Also yours because you edited them: <?= e(implode(', ', $otherOwn)) ?>.</div><?php endif; ?>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Save</button>
+                        <span class="small text-secondary ms-1">A field you change in “Business” counts as confirmed by itself; so do name, phone and WhatsApp once the business answers.</span>
+                    </form>
+                    <div class="d-flex flex-wrap gap-2">
+                        <?php if ($p['place_id']): ?>
+                        <form method="post" action="<?= e($self) ?>" data-confirm="Ask Google for this business again? This is 1 API call (this month: <?= (int) Places::callsThisMonth() ?> / <?= (int) Places::limits()['monthly'] ?>)." data-confirm-button="Refresh" data-confirm-class="btn-primary"><?= csrf_field() ?><input type="hidden" name="action" value="google_refresh"><button class="btn btn-sm btn-outline-primary" type="submit"<?= Places::configured() ? '' : ' disabled' ?>><i class="bi bi-arrow-repeat"></i> Refresh (1 call)</button></form>
+                        <?php endif; ?>
+                        <form method="post" action="<?= e($self) ?>" data-confirm="Clear what came from Google? Address, PIN, coordinates, rating, reviews, website, Maps link and the phone are emptied unless you confirmed them. The name and the place id stay." data-confirm-button="Clear"><?= csrf_field() ?><input type="hidden" name="action" value="google_clear"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-eraser"></i> Clear Google fields</button></form>
+                    </div>
+                <?php elseif ($refetch): ?>
+                    <p class="small mb-2">Its Google fields were cleared. The place id is kept, so the data of <strong>Google Maps</strong> can be fetched again.</p>
+                    <form method="post" action="<?= e($self) ?>" data-confirm="Ask Google for this business again? This is 1 API call (this month: <?= (int) Places::callsThisMonth() ?> / <?= (int) Places::limits()['monthly'] ?>)." data-confirm-button="Fetch" data-confirm-class="btn-primary"><?= csrf_field() ?><input type="hidden" name="action" value="google_refresh"><button class="btn btn-sm btn-outline-primary" type="submit"<?= Places::configured() ? '' : ' disabled' ?>><i class="bi bi-arrow-repeat"></i> Fetch again (1 call)</button></form>
+                <?php endif; ?>
+                <?php if ($kind === 'own'): ?>
+                    <div class="d-flex flex-wrap align-items-center gap-2 small<?= $googleState !== '' ? ' border-top mt-3 pt-3' : '' ?>">
+                        <span>Website: <?php if ($p['website_status']): ?><span class="badge text-bg-<?= ['ok' => 'success', 'no_https' => 'warning', 'broken' => 'danger'][$p['website_status']] ?? 'secondary' ?>"><?= e(WebsiteCheck::STATUSES[$p['website_status']] ?? $p['website_status']) ?></span> <span class="text-secondary">checked <?= e(format_date($p['website_checked_at'], 'd M, H:i')) ?></span><?php else: ?><span class="text-secondary">not checked yet</span><?php endif; ?></span>
+                        <form method="post" action="<?= e($self) ?>" class="ms-auto"><?= csrf_field() ?><input type="hidden" name="action" value="website_check"><button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-globe2"></i> Check website</button></form>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <div class="card shadow-sm mt-3">
-            <div class="card-header bg-body fw-semibold"><i class="bi bi-speedometer2"></i> Score <?= (int) $p['score'] ?> / 100</div>
-            <ul class="list-group list-group-flush small">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-speedometer2"></i> Score <?= (int) $p['score'] ?> / 100</div>            <ul class="list-group list-group-flush small">
                 <?php foreach ($parts as [$text, $points]): ?>
                     <li class="list-group-item d-flex"><span class="flex-grow-1"><?= e((string) $text) ?></span><span class="fw-semibold<?= $points > 0 ? ' text-success' : ' text-secondary' ?>"><?= $points > 0 ? '+' . (int) $points : '0' ?></span></li>
                 <?php endforeach; ?>

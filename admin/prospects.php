@@ -55,6 +55,28 @@ if (is_post()) {
         if ($do === 'demos' || $do === 'export') { // one by one on their own page, with progress
             redirect(admin_url('prospect-demos.php', ['do' => $do === 'demos' ? 'create' : 'export', 'ids' => implode(',', array_column($prospects, 'id'))]));
         }
+        if ($do === 'websites') { // the website check of the ticked ones that have a site of their own
+            Places::ready() || abort(400, 'Run migration 015 first.');
+            set_time_limit(300);
+            $count = ['ok' => 0, 'no_https' => 0, 'broken' => 0];
+            $checked = 0;
+            $skipped = 0;
+            foreach ($prospects as $p) {
+                if (ProspectRules::websiteKind((string) $p['website']) !== 'own' || $checked >= 15) {
+                    $skipped++;
+                    continue;
+                }
+                $res = WebsiteCheck::check((string) $p['website']);
+                $row = array_intersect_key($p, array_flip(array_merge(ProspectRepository::FIELDS, ['phone_key', 'name_key']))) + ['website_status' => $res['status']];
+                ProspectRepository::update((int) $p['id'], ProspectRepository::rate($row, $p) + ['website_checked_at' => date('Y-m-d H:i:s')], 'Website checked: ' . WebsiteCheck::STATUSES[$res['status']] . ' (' . $res['detail'] . ')');
+                $count[$res['status']]++;
+                $checked++;
+            }
+            flash($checked ? 'success' : 'warning', $checked
+                ? "{$checked} website(s) checked: {$count['ok']} open, {$count['no_https']} without https, {$count['broken']} do not open." . ($skipped ? " {$skipped} skipped (no website of their own, or more than 15 at once)." : '')
+                : 'None of the ticked prospects has a website of its own.');
+            redirect($back);
+        }
         $n = 0;
         if (str_starts_with($do, 'stage:') && isset(ProspectRepository::STAGES[substr($do, 6)])) {
             foreach ($prospects as $p) {
@@ -86,11 +108,12 @@ if (is_post()) {
 
 $view = query('view') === 'board' ? 'board' : 'table';
 $filters = ['q' => query('q'), 'city' => query('city'), 'category' => query('category'), 'label' => query('label'), 'stage' => query('stage'),
-            'website' => query('website'), 'rating' => query('rating'), 'blueprint' => query('blueprint')];
+            'website' => query('website'), 'rating' => query('rating'), 'blueprint' => query('blueprint'), 'google' => query('google')];
 $filters['label'] = isset(ProspectRules::LABELS[$filters['label']]) ? $filters['label'] : '';
 $filters['stage'] = isset(ProspectRepository::STAGES[$filters['stage']]) ? $filters['stage'] : '';
 $purged = $ready ? ProspectRepository::purgeOld() : 0;
 $viewsReady = $ready && ProspectViews::ready();
+$placesReady = $ready && Places::ready();
 $autoSync = $viewsReady ? ProspectViews::autoSync() : null; // at most every 15 minutes, 5 s timeout
 $syncStatus = $viewsReady ? ProspectViews::status() : null;
 $dueCount = $viewsReady ? count(ProspectFollowups::due()) + count(ProspectFollowups::decide()) : 0;
@@ -124,6 +147,7 @@ require __DIR__ . '/partials/header.php';
     <a class="btn btn-sm btn-outline-secondary ms-auto" href="<?= e(admin_url('prospect-demos.php')) ?>"><i class="bi bi-window-stack"></i> Demos</a>
     <a class="btn btn-sm btn-outline-success" href="<?= e(admin_url('prospect-send.php', $dueCount ? ['tab' => 'followups'] : [])) ?>"><i class="bi bi-whatsapp"></i> Send queue<?= $dueCount ? ' <span class="badge text-bg-warning" title="Follow-ups and decisions waiting">' . (int) $dueCount . '</span>' : '' ?></a>
     <a class="btn btn-sm btn-primary" href="<?= e(admin_url('prospect-add.php')) ?>"><i class="bi bi-plus-lg"></i> Quick add</a>
+    <a class="btn btn-sm btn-outline-primary" href="<?= e(admin_url('prospects-find.php')) ?>"><i class="bi bi-binoculars"></i> Find businesses</a>
     <a class="btn btn-sm btn-outline-primary" href="<?= e(admin_url('prospects-import.php')) ?>"><i class="bi bi-upload"></i> Import</a>
     <a class="btn btn-sm btn-outline-secondary" href="<?= e(admin_url('settings.php')) ?>"><i class="bi bi-sliders"></i> Score &amp; categories</a>
 </div>
@@ -150,6 +174,7 @@ require __DIR__ . '/partials/header.php';
         <?php if ($view === 'table'): ?><div class="col-6 col-md-1"><label class="form-label small mb-1" for="f-stage">Stage</label><select class="form-select form-select-sm" id="f-stage" name="stage"><?= select_options(ProspectRepository::STAGES, $filters['stage'], 'All') ?></select></div><?php endif; ?>
         <div class="col-6 col-md-1"><label class="form-label small mb-1" for="f-web">Website</label><select class="form-select form-select-sm" id="f-web" name="website"><?= select_options(['none' => 'None', 'has' => 'Has one'], $filters['website'], 'Any') ?></select></div>
         <div class="col-6 col-md-1"><label class="form-label small mb-1" for="f-rating">Rating ≥</label><select class="form-select form-select-sm" id="f-rating" name="rating"><?= select_options(['3' => '3.0', '3.5' => '3.5', '4' => '4.0', '4.5' => '4.5'], $filters['rating'], 'Any') ?></select></div>
+        <?php if ($placesReady): ?><div class="col-6 col-md-1"><label class="form-label small mb-1" for="f-google">Google</label><select class="form-select form-select-sm" id="f-google" name="google"><?= select_options(['places' => 'From Google', 'expiring' => 'Expiring / expired', 'expired' => 'Expired'], $filters['google'], 'Any') ?></select></div><?php endif; ?>
         <div class="col-auto d-flex gap-1">
             <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-funnel"></i> Filter</button>
             <?php if ($filtered): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($self . ($view === 'board' ? '?view=board' : '')) ?>">Clear</a><?php endif; ?>
@@ -178,6 +203,7 @@ require __DIR__ . '/partials/header.php';
                         <?php foreach ($blueprints as $b): ?><option value="blueprint:<?= e($b['key']) ?>"><?= e($b['name']) ?></option><?php endforeach; ?>
                         <option value="blueprint:">No blueprint</option>
                     </optgroup>
+                    <?php if ($placesReady): ?><option value="websites">Check their websites (max 15)</option><?php endif; ?>
                     <option value="delete">Delete</option>
                 </select>
                 <button class="btn btn-sm btn-outline-primary" type="submit">Apply</button>
@@ -199,11 +225,11 @@ require __DIR__ . '/partials/header.php';
                         <td><a class="fw-semibold" href="<?= e(admin_url('prospect.php', ['id' => $p['id']])) ?>"><?= e($p['name']) ?></a><div class="text-secondary"><?= e((string) $p['category']) ?></div></td>
                         <td><?= e((string) $p['city']) ?><?= $p['country'] !== 'IN' ? ' <span class="badge text-bg-light border">' . e($p['country']) . '</span>' : '' ?></td>
                         <td class="text-nowrap"><?= e((string) ($p['phone'] ?? '—')) ?></td>
-                        <td><?php if ($kind === 'none'): ?><span class="text-success">none</span><?php else: ?><a href="<?= e((string) $p['website']) ?>" target="_blank" rel="noopener noreferrer"><?= $kind === 'social' ? 'social / listing' : 'own site' ?></a><?php endif; ?></td>
+                        <td><?php if ($kind === 'none'): ?><span class="text-success">none</span><?php else: ?><a href="<?= e((string) $p['website']) ?>" target="_blank" rel="noopener noreferrer"><?= $kind === 'social' ? 'social / listing' : 'own site' ?></a><?php if ($kind === 'own' && !empty($p['website_status']) && $p['website_status'] !== 'ok'): ?> <span class="badge text-bg-<?= $p['website_status'] === 'broken' ? 'danger' : 'warning' ?>"><?= $p['website_status'] === 'broken' ? 'broken' : 'no https' ?></span><?php endif; ?><?php endif; ?></td>
                         <td class="text-nowrap"><?= $p['rating'] !== null ? e($p['rating']) . ' <span class="text-secondary">(' . (int) $p['review_count'] . ')</span>' : '—' ?></td>
                         <td><span class="badge text-bg-<?= ProspectRules::LABEL_COLORS[$p['score_label']] ?> border"><?= (int) $p['score'] ?> · <?= e(ProspectRules::LABELS[$p['score_label']]) ?></span></td>
                         <td><?= $p['blueprint_key'] ? e($blueprintNames[$p['blueprint_key']] ?? 'missing') . ((int) $p['blueprint_manual'] ? ' <i class="bi bi-hand-index-thumb text-secondary" title="Chosen by hand"></i>' : '') : '<span class="text-secondary">No blueprint</span>' ?></td>
-                        <td><span class="badge text-bg-<?= ProspectRepository::STAGE_COLORS[$p['stage']] ?>"><?= e(ProspectRepository::STAGES[$p['stage']]) ?></span><?= !empty($p['site_id']) ? ' <i class="bi bi-window-stack text-secondary" title="Has a demo site"></i>' : '' ?></td>
+                        <td><span class="badge text-bg-<?= ProspectRepository::STAGE_COLORS[$p['stage']] ?>"><?= e(ProspectRepository::STAGES[$p['stage']]) ?></span><?= !empty($p['site_id']) ? ' <i class="bi bi-window-stack text-secondary" title="Has a demo site"></i>' : '' ?><?php if ($placesReady && ($gs = ProspectGoogle::state($p)) !== '' && $gs !== 'fresh'): ?> <span class="badge text-bg-<?= $gs === 'expired' ? 'danger' : 'warning' ?>" title="Google data from <?= e(format_date($p['google_fetched_at'])) ?>"><?= $gs === 'expired' ? 'Expired' : 'Expiring' ?></span><?php endif; ?></td>
                         <td class="text-nowrap"><?php if ((int) ($p['view_count'] ?? 0)): ?><span class="badge text-bg-info"><i class="bi bi-eye"></i> Viewed</span> <?= (int) $p['view_count'] ?>× <span class="text-secondary">· last <?= e(format_date($p['last_viewed_at'], 'd M, H:i')) ?></span><?php elseif (!empty($p['sent_at'])): ?><span class="text-secondary">not opened</span><?php endif; ?></td>
                         <td class="text-nowrap<?= $p['next_followup'] && $p['next_followup'] <= date('Y-m-d') ? ' text-danger fw-semibold' : '' ?>"><?= $p['next_followup'] ? e(format_date($p['next_followup'], 'd M')) : '' ?></td>
                     </tr>

@@ -30,6 +30,10 @@ define('BACKUP_KEEP', 14);
 // Keep a copy of it OUTSIDE this file too — without it a backup cannot be opened.
 define('BACKUP_PASSWORD', '');
 
+// Find businesses (Prospects → Find businesses): a key of a Google Cloud project with "Places API (New)" switched on.
+// Restrict the key to that API in the Google console. It is only ever sent to places.googleapis.com.
+// define('GOOGLE_PLACES_KEY', '');
+
 // Client onboarding links (site → Details → Client onboarding link). The form is the separate api/ app.
 // Address of the api app, no trailing slash. Local test: http://localhost/website-factory/api
 // define('ONBOARDING_URL', 'https://api.example.com');

@@ -47,6 +47,9 @@ if (is_post()) {
                                       'keywords' => $lines($in['keywords'] ?? '', 100)];
             }
             AppSettings::set('prospecting', $s);
+            if (isset($_POST['places_daily'], $_POST['places_monthly'])) { // limits of "Find businesses"
+                AppSettings::set('places', ['daily' => $int($_POST['places_daily'], 0, 100, 5), 'monthly' => $int($_POST['places_monthly'], 0, 100000, 300)]);
+            }
             $changed = ProspectRepository::rerate();
             flash('success', "Settings saved. {$changed} prospect(s) got a new score or blueprint.");
             redirect($self);
@@ -113,6 +116,7 @@ $options = array_column($blueprints, 'name', 'key');
 $weightLabels = [
     'no_website' => 'No website', 'social_only' => 'Website is only a social page / listing', 'rating' => 'Rating at or above the limit',
     'reviews' => 'Reviews at or above the limit', 'blueprint' => 'A blueprint fits its category',
+    'broken_site' => 'Its own website does not open (website check)', 'no_https' => 'Its own website has no https (website check)',
 ];
 $max = $s['weights']['no_website'] + $s['weights']['rating'] + $s['weights']['reviews'] + $s['weights']['blueprint'];
 
@@ -155,9 +159,22 @@ require __DIR__ . '/partials/header.php';
                 </div>
             </div>
 
-            <div class="card shadow-sm mt-3">
-                <div class="card-header bg-body fw-semibold"><i class="bi bi-trash3"></i> Auto-delete</div>
+            <?php if (Places::ready()): $placeLimits = Places::limits(); ?>
+            <div class="card shadow-sm mt-3" id="places">
+                <div class="card-header bg-body fw-semibold"><i class="bi bi-binoculars"></i> Find businesses (Google Places)</div>
                 <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-6"><label class="form-label small" for="s-places-daily">Searches per day</label><input class="form-control form-control-sm" type="number" min="0" max="100" id="s-places-daily" name="places_daily" value="<?= (int) $placeLimits['daily'] ?>"></div>
+                        <div class="col-6"><label class="form-label small" for="s-places-monthly">API calls per month</label><input class="form-control form-control-sm" type="number" min="0" max="100000" id="s-places-monthly" name="places_monthly" value="<?= (int) $placeLimits['monthly'] ?>"></div>
+                    </div>
+                    <p class="form-text mb-0">Used this month: <strong><?= (int) Places::callsThisMonth() ?></strong> calls · today: <strong><?= (int) Places::searchesToday() ?></strong> searches. One call = up to 20 results; a Refresh of one prospect = 1 call. At a limit nothing more is sent to Google.
+                        The key is <code>GOOGLE_PLACES_KEY</code> in config.php (<?= Places::configured() ? 'set' : 'not set' ?>).</p>
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-body fw-semibold"><i class="bi bi-trash3"></i> Auto-delete</div>                <div class="card-body">
                     <label class="form-label small" for="s-purge">Delete Lost and Do-not-contact prospects after (months, 0 = never)</label>
                     <input class="form-control form-control-sm" type="number" min="0" max="60" id="s-purge" name="purge_months" value="<?= (int) $s['purge_months'] ?>" style="max-width: 8rem">
                     <p class="form-text mb-0">Counted from the day they got that stage; checked once a day when the Prospects page is opened. A deleted “Do not contact” business stays remembered (only a hash of its phone / place id), so an import cannot bring it back as new.</p>
