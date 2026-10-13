@@ -449,7 +449,7 @@ sections/gallery/
 ## Security
 
 - **Passwords:** `password_hash` / `password_verify` with rehash on login.
-- **Sessions:** strict mode, HttpOnly + SameSite=Lax cookie, ID regenerated on login, 2-hour idle timeout.
+- **Sessions:** strict mode, HttpOnly + SameSite=Lax cookie, ID regenerated on login, idle timeout of 2 hours — 8 hours where `APP_ENV` is `local` (`session_idle_seconds()`). Session files are kept in `cache/sessions/` (not served, not in git) with a matching lifetime, so PHP’s 24-minute default clean-up of a shared folder cannot end a login early.
 - **Login rate limit:** 5 failed attempts per IP or email within 15 minutes locks login for 15 minutes.
 - **CSRF:** token on every form, including logout and the editor's JSON calls.
 - **Theme tokens:** every value is validated, so `theme_json` can't inject CSS.

@@ -3,17 +3,31 @@ declare(strict_types=1);
 
 const LOGIN_MAX_ATTEMPTS = 5;      // failed attempts allowed ...
 const LOGIN_LOCK_MINUTES = 15;     // ... within this window, then locked for the same window
-const SESSION_IDLE_SECONDS = 7200; // log out after 2 hours without activity
+const SESSION_IDLE_SECONDS = 7200;        // log out after 2 hours without activity …
+const SESSION_IDLE_SECONDS_LOCAL = 28800; // … 8 hours on the own computer (APP_ENV 'local')
 
 // Valid bcrypt hash used when the email is unknown, so response time
 // doesn't reveal which emails exist.
 const DUMMY_PASSWORD_HASH = '$2y$10$FZqZDgWadwo0yu19z2I0suETPpGFDXlYH9Q.38TU8rjzkY5XbFklm';
+
+/** How long a login may sit idle: 8 hours where APP_ENV is 'local', 2 hours anywhere else. */
+function session_idle_seconds(): int
+{
+    return defined('APP_ENV') && APP_ENV === 'local' ? SESSION_IDLE_SECONDS_LOCAL : SESSION_IDLE_SECONDS;
+}
 
 function start_secure_session(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
+    // PHP deletes session files after session.gc_maxlifetime (24 minutes by default), and in a shared folder
+    // another app's clean-up does it with its own, shorter limit. So: our own folder and our own limit.
+    $dir = APP_ROOT . '/cache/sessions';
+    if (is_dir($dir) || @mkdir($dir, 0700, true)) {
+        ini_set('session.save_path', $dir);
+    }
+    ini_set('session.gc_maxlifetime', (string) (session_idle_seconds() + 600));
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
     session_name('wf_admin');
@@ -40,7 +54,7 @@ function current_admin(): ?array
 /** Guard for every protected page. Redirects to login when not signed in. */
 function require_login(): array
 {
-    if (isset($_SESSION['admin_id']) && time() - (int) ($_SESSION['last_activity'] ?? 0) > SESSION_IDLE_SECONDS) {
+    if (isset($_SESSION['admin_id']) && time() - (int) ($_SESSION['last_activity'] ?? 0) > session_idle_seconds()) {
         logout();
         start_secure_session();
         flash('warning', 'Your session expired. Please log in again.');
