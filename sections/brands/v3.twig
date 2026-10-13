@@ -1,0 +1,15 @@
+{# Names as text chips — for insurers, TPAs and schemes, where a logo may not be used. #}
+<div class="container">
+    {% if c.eyebrow or c.heading or c.intro %}
+    <div class="section-head">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        {% if c.heading %}<h2>{{ c.heading }}</h2>{% endif %}
+        {% if c.intro %}<p class="section-intro">{{ c.intro }}</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if not c.chips %}{% include '@sections/_shared/empty.twig' with {message: 'Add the names to show.'} %}{% endif %}
+    <ul class="chip-list">
+        {% for chip in c.chips %}{% if chip.text %}<li class="chip chip-primary">{{ icon('shield-check') }} {{ chip.text }}</li>{% endif %}{% endfor %}
+    </ul>
+    {% if c.note %}<p class="chip-note">{{ c.note }}</p>{% endif %}
+</div>

@@ -1,0 +1,10 @@
+{# Emergency numbers above the header (hospitals). `e.emergency` is prepared by the Renderer. #}
+{% if e.emergency %}
+<div class="emergency-bar" role="region" aria-label="Emergency numbers">
+    <div class="container emergency-row">
+        {% for n in e.emergency %}
+        <a class="emergency-link emergency-link--{{ n.kind }}" href="{{ n.href }}">{{ icon(n.icon) }}<span class="emergency-text"><span class="emergency-label">{{ n.label }}</span><strong class="emergency-number">{{ n.display }}</strong></span></a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}

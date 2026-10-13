@@ -120,3 +120,18 @@ Downloaded 2026-10-06.
 | fiber-colours.jpg | https://www.pexels.com/photo/copper-wire-28286034/ | Nic Wood | Pexels License |
 | tower.jpg | https://www.pexels.com/photo/photo-of-a-wi-fi-tower-under-a-blue-sky-7862565/ | Edouard Matte | Pexels License |
 | towers-sky.jpg | https://www.pexels.com/photo/low-angle-shot-of-telecommunications-towers-under-blue-sky-19851982/ | Nishant Aneja | Pexels License |
+
+## hospital/
+
+Downloaded 2026-10-13, same format as above. No people, no hospital names. Two files were cropped to remove a maker's name that could be read at full size (the Pexels License allows changes).
+
+| File | Pexels photo | Photographer | License |
+|---|---|---|---|
+| building-aerial.jpg | https://www.pexels.com/photo/aerial-view-of-hospital-building-at-sunset-36078152/ | Alari Tammsalu | Pexels License |
+| corridor.jpg | https://www.pexels.com/photo/modern-hospital-corridor-in-ankara-turkiye-29948395/ | Burçak Çubukçu | Pexels License |
+| reception.jpg | https://www.pexels.com/photo/waiting-room-in-a-hospital-8459996/ | Los Muertos Crew | Pexels License |
+| operation-theatre.jpg | https://www.pexels.com/photo/operating-table-inside-a-room-7108118/ | Pavel Danilyuk | Pexels License |
+| scanner.jpg (top edge cropped) | https://www.pexels.com/photo/photo-of-ct-scanner-7089024/ | MART PRODUCTION | Pexels License |
+| ward.jpg | https://www.pexels.com/photo/a-hospital-ward-7563452/ | gorden murah surabaya | Pexels License |
+| lab-microscope.jpg | https://www.pexels.com/photo/desk-in-medical-laboratory-with-a-microscope-and-mini-rotator-for-blood-samples-8442033/ | Pavel Danilyuk | Pexels License |
+| ot-lights.jpg (right edge cropped) | https://www.pexels.com/photo/lamps-in-operating-room-19563295/ | MESSALA CIULLA | Pexels License |

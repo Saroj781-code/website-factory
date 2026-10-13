@@ -44,8 +44,11 @@ final class ProspectRules
                  'keywords' => ['restaurant', 'cafe', 'café', 'dhaba', 'hotel', 'bakery', 'sweet shop', 'sweets', 'biryani', 'tiffin', 'fast food', 'food court', 'mess', 'eatery']],
                 ['id' => 'salon', 'label' => 'Salon', 'blueprint' => '', 'gulf_blueprint' => '',
                  'keywords' => ['salon', 'beauty parlour', 'beauty parlor', 'parlour', 'spa', 'barber', 'makeup', 'hair', 'nail']],
+                // Before Clinic: "City Hospital & Diagnostic Centre" is a hospital.
+                ['id' => 'hospital', 'label' => 'Hospital', 'blueprint' => '', 'gulf_blueprint' => '',
+                 'keywords' => ['hospital', 'nursing home', 'multispeciality', 'multi-speciality', 'multi speciality', 'multispecialty', 'multi-specialty', 'medical college']],
                 ['id' => 'clinic', 'label' => 'Clinic', 'blueprint' => '', 'gulf_blueprint' => '',
-                 'keywords' => ['clinic', 'hospital', 'doctor', 'dentist', 'dental', 'diagnostic', 'physiotherapy', 'physiotherapist', 'nursing home', 'pathology']],
+                 'keywords' => ['clinic', 'doctor', 'dentist', 'dental', 'diagnostic', 'physiotherapy', 'physiotherapist', 'pathology']],
                 ['id' => 'gym', 'label' => 'Gym', 'blueprint' => '', 'gulf_blueprint' => '',
                  'keywords' => ['gym', 'fitness', 'yoga', 'zumba', 'crossfit', 'pilates']],
                 ['id' => 'shop', 'label' => 'Shop', 'blueprint' => '', 'gulf_blueprint' => '',
@@ -64,7 +67,33 @@ final class ProspectRules
         $saved = AppSettings::get('prospecting', []);
         $s = array_replace(self::defaults(), is_array($saved) ? $saved : []);
         $s['weights'] = array_replace(self::defaults()['weights'], is_array($s['weights']) ? $s['weights'] : []);
+        $s['categories'] = self::withNewRules(is_array($s['categories']) ? $s['categories'] : [], self::defaults()['categories']);
         return $s;
+    }
+
+    /**
+     * Saved category rules plus the rules added to the defaults since they were saved (e.g. Hospital),
+     * each at its default position. A keyword that moved to a new rule is taken out of the saved rule
+     * it used to be in, so the new rule is not only first but also the only one.
+     */
+    public static function withNewRules(array $saved, array $defaults): array
+    {
+        $have = array_column($saved, null, 'id');
+        $new = array_values(array_filter($defaults, fn ($r) => !isset($have[$r['id']])));
+        if (!$new) {
+            return $saved;
+        }
+        $moved = array_merge(...array_column($new, 'keywords'));
+        $out = [];
+        foreach ($defaults as $rule) {
+            if (isset($have[$rule['id']])) {
+                $have[$rule['id']]['keywords'] = array_values(array_diff((array) $have[$rule['id']]['keywords'], $moved));
+                $out[] = $have[$rule['id']];
+            } else {
+                $out[] = $rule;
+            }
+        }
+        return $out;
     }
 
     /**

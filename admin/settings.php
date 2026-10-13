@@ -59,11 +59,24 @@ if (is_post()) {
             $block = fn (mixed $v) => mb_substr(trim(str_replace("\r\n", "\n", strip_tags(is_string($v) ? $v : ''))), 0, Pitch::MAX_LENGTH);
             $pitch = [
                 'my_name' => $line($_POST['my_name'] ?? '', 80), 'my_phone' => $line($_POST['my_phone'] ?? '', 30),
-                'price' => ['IN' => $line($_POST['price']['IN'] ?? '', 60), 'SA' => $line($_POST['price']['SA'] ?? '', 60)],
+                'price' => ['IN' => Pitch::amountOnly($line($_POST['price']['IN'] ?? '', 60)), 'SA' => Pitch::amountOnly($line($_POST['price']['SA'] ?? '', 60))],
                 'daily_limit' => max(1, min(500, (int) ($_POST['daily_limit'] ?? 25))),
                 'language' => isset(Pitch::LANGUAGES[$_POST['language'] ?? '']) ? $_POST['language'] : 'en',
-                'optout' => [], 'templates' => [],
+                'optout' => [], 'templates' => [], 'formal' => [], 'price_blueprint' => [],
             ];
+            foreach ((array) ($_POST['price_blueprint'] ?? []) as $key => $text) { // a price text for the prospects of one blueprint
+                if (is_string($text) && BlueprintRepository::find((string) $key) && Pitch::amountOnly($line($text, 60)) !== '') {
+                    $pitch['price_blueprint'][(string) $key] = Pitch::amountOnly($line($text, 60));
+                }
+            }
+            foreach (Pitch::formalDefaults() as $lang => $kinds) {
+                foreach ($kinds as $kind => $default) {
+                    $text = $block($_POST['formal'][$lang][$kind] ?? '');
+                    if ($text !== '' && $text !== $default) {
+                        $pitch['formal'][$lang][$kind] = $text;
+                    }
+                }
+            }
             $pitchDefaults = Pitch::defaults();
             foreach (Pitch::LANGUAGES as $lang => $label) {
                 $pitch['optout'][$lang] = $line($_POST['optout'][$lang] ?? '', 300);
@@ -86,7 +99,7 @@ if (is_post()) {
 
         case 'reset_pitch':
             $keep = Pitch::settings();
-            AppSettings::set('pitch', ['my_name' => $keep['my_name'], 'my_phone' => $keep['my_phone'], 'price' => $keep['price'], 'daily_limit' => $keep['daily_limit'], 'language' => $keep['language']]);
+            AppSettings::set('pitch', ['my_name' => $keep['my_name'], 'my_phone' => $keep['my_phone'], 'price' => $keep['price'], 'price_blueprint' => $keep['price_blueprint'], 'daily_limit' => $keep['daily_limit'], 'language' => $keep['language']]);
             flash('success', 'Templates and opt-out lines are back to the built-in texts. Your name, phone and prices were kept.');
             redirect($self . '#pitch');
 
@@ -233,8 +246,8 @@ require __DIR__ . '/partials/header.php';
             <div class="row g-3">
                 <div class="col-md-3"><label class="form-label small" for="pi-name">Your name <code>{my_name}</code></label><input class="form-control form-control-sm" id="pi-name" name="my_name" value="<?= e($pitch['my_name']) ?>" maxlength="80"></div>
                 <div class="col-md-3"><label class="form-label small" for="pi-phone">Your phone <code>{my_phone}</code></label><input class="form-control form-control-sm" id="pi-phone" name="my_phone" value="<?= e($pitch['my_phone']) ?>" maxlength="30"></div>
-                <div class="col-md-3"><label class="form-label small" for="pi-price-in">Price text, India <code>{price}</code></label><input class="form-control form-control-sm" id="pi-price-in" name="price[IN]" value="<?= e($pitch['price']['IN']) ?>" maxlength="60" placeholder="₹4,999"></div>
-                <div class="col-md-3"><label class="form-label small" for="pi-price-sa">Price text, Saudi Arabia <code>{price}</code></label><input class="form-control form-control-sm" id="pi-price-sa" name="price[SA]" value="<?= e($pitch['price']['SA']) ?>" maxlength="60" placeholder="SAR 499"></div>
+                <div class="col-md-3"><label class="form-label small" for="pi-price-in">Price, India <code>{price}</code> <span class="text-secondary">(amount only: ₹4,999)</span></label><input class="form-control form-control-sm" id="pi-price-in" name="price[IN]" value="<?= e($pitch['price']['IN']) ?>" maxlength="60" placeholder="₹4,999"></div>
+                <div class="col-md-3"><label class="form-label small" for="pi-price-sa">Price, Saudi Arabia <code>{price}</code> <span class="text-secondary">(SAR 499)</span></label><input class="form-control form-control-sm" id="pi-price-sa" name="price[SA]" value="<?= e($pitch['price']['SA']) ?>" maxlength="60" placeholder="SAR 499"></div>
                 <div class="col-md-3"><label class="form-label small" for="pi-lang">Language shown first <span class="text-secondary">(Gulf: always English)</span></label><select class="form-select form-select-sm" id="pi-lang" name="language"><?= select_options(Pitch::LANGUAGES, $pitch['language']) ?></select></div>
                 <div class="col-md-3"><label class="form-label small" for="pi-limit">New contacts a day (warning after)</label><input class="form-control form-control-sm" type="number" min="1" max="500" id="pi-limit" name="daily_limit" value="<?= (int) $pitch['daily_limit'] ?>"></div>
                 <div class="col-md-4"><label class="form-label small" for="pi-domain">Demos are uploaded to</label><input class="form-control form-control-sm font-monospace" id="pi-domain" name="demo_domain" value="<?= e($demoSettings['domain']) ?>" maxlength="200"></div>
@@ -243,6 +256,27 @@ require __DIR__ . '/partials/header.php';
             <p class="form-text">Fields: <code>{business}</code> <code>{city}</code> <code>{rating}</code> <code>{reviews}</code> <code>{demo_link}</code> <code>{price}</code> <code>{my_name}</code> <code>{my_phone}</code>; in the welcome message <code>{onboarding_link}</code>.
                 In follow-ups, <code>[[{if_seen}…]]</code> is kept only when the demo was opened and <code>[[{if_unseen}…]]</code> only when it was not.
                 A part in <code>[[double brackets]]</code> is left out when a field inside it is empty — so a business without a rating gets no half sentence. A price left empty: the price sentence is left out.</p>
+
+            <h3 class="h6 mt-4"><i class="bi bi-hospital"></i> Hospitals — formal templates</h3>
+            <p class="form-text mt-0">Used for a prospect whose blueprint is a hospital. English and Odia only; a prospect set to Hindi gets the English text. There is no “offer” message for hospitals. Same fields as above.</p>
+            <?php foreach (Pitch::FORMAL_LANGUAGES as $lang): ?>
+                <div class="row g-3 mb-2" lang="<?= e($lang) ?>">
+                    <?php foreach (Pitch::FORMAL_KINDS as $kind => $kindLabel): ?>
+                        <div class="col-lg-3 col-md-6">
+                            <label class="form-label small fw-semibold" for="formal-<?= e($lang . '-' . $kind) ?>"><?= e(Pitch::LANGUAGES[$lang] . ' · ' . $kindLabel) ?></label>
+                            <textarea class="form-control small" id="formal-<?= e($lang . '-' . $kind) ?>" name="formal[<?= e($lang) ?>][<?= e($kind) ?>]" rows="11" maxlength="<?= Pitch::MAX_LENGTH ?>"><?= e($pitch['formal'][$lang][$kind]) ?></textarea>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endforeach; ?>
+
+            <h3 class="h6 mt-4"><i class="bi bi-tag"></i> Price by blueprint</h3>
+            <p class="form-text mt-0">Optional. When a blueprint has an amount here, <code>{price}</code> is this amount for its prospects instead of the region’s price above. Write the amount only (₹4,999) — “Starting from” is in the templates, in each language.</p>
+            <div class="row g-2 mb-3">
+                <?php foreach ($blueprints as $b): ?>
+                    <div class="col-lg-3 col-md-4 col-6"><label class="form-label small" for="pb-<?= e(md5($b['key'])) ?>"><?= e($b['name']) ?></label><input class="form-control form-control-sm" id="pb-<?= e(md5($b['key'])) ?>" name="price_blueprint[<?= e($b['key']) ?>]" value="<?= e((string) ($pitch['price_blueprint'][$b['key']] ?? '')) ?>" maxlength="60"></div>
+                <?php endforeach; ?>
+            </div>
 
             <ul class="nav nav-tabs" role="tablist">
                 <?php foreach (Pitch::LANGUAGES as $lang => $label): ?>

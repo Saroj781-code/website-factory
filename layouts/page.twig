@@ -53,12 +53,13 @@
     <style id="wf-custom">{{ custom_css }}</style>
     {% if seo %}{{ seo.head_code }}{% endif %}
 </head>
-<body class="page-{{ page.slug }} {{ body_classes }}{{ e.bottom_bar_items ? ' has-bottom-bar' : '' }}">
+<body class="page-{{ page.slug }} {{ body_classes }}{{ e.bottom_bar_items ? ' has-bottom-bar' : '' }}{{ e.emergency ? ' has-emergency' : '' }}">
 {% if seo %}{{ seo.body_code }}{% endif %}
 <!--wf-icon-sprite-->
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="page">
 
+{% include '@elements/_emergency.twig' %}
 {% include '@elements/_holiday.twig' %}
 {% include '@elements/_announcement.twig' %}
 {% include header.template with {h: header.h, hv: header} %}

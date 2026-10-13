@@ -23,6 +23,13 @@
             ]
         },
 
+        { "name": "h_emergency", "type": "heading", "label": "Emergency bar (hospitals)" },
+        { "name": "emergency", "type": "toggle", "label": "Show emergency numbers above the header", "default": false, "help": "Two large tap-to-call numbers. On phones the bar stays at the top while scrolling." },
+        { "name": "emergency_label", "type": "text", "label": "First label", "max": 30, "default": "24×7 Emergency" },
+        { "name": "emergency_phone", "type": "text", "label": "Emergency number", "max": 30, "help": "Empty = the first phone of Business info." },
+        { "name": "ambulance_label", "type": "text", "label": "Second label", "max": 30, "default": "Ambulance" },
+        { "name": "ambulance_phone", "type": "text", "label": "Ambulance number", "max": 30, "help": "Empty = the second phone of Business info, else the first." },
+
         { "name": "h_announce", "type": "heading", "label": "Announcement bar" },
         { "name": "announce", "type": "toggle", "label": "Show announcement bar", "default": false },
         { "name": "announce_text", "type": "text", "label": "Text", "max": 160, "placeholder": "Diwali offer: 20% off all week!" },

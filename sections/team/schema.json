@@ -10,6 +10,9 @@
         { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Our team" },
         { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Meet the people behind {business}" },
         { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        { "name": "book_button", "type": "toggle", "label": "“Book” button on every person (WhatsApp)", "default": false, "help": "Opens WhatsApp with the person’s name in the message. Needs a WhatsApp number in Business info." },
+        { "name": "book_label", "type": "text", "label": "Button text", "max": 40, "default": "Book with this doctor", "show_if": { "book_button": [true] } },
+        { "name": "book_message", "type": "text", "label": "WhatsApp message", "max": 200, "default": "Hello {business}, I would like an appointment with {name}.", "help": "{name} = the person; {department} = their department.", "show_if": { "book_button": [true] } },
         {
             "name": "source", "type": "select", "label": "Team comes from", "default": "manual",
             "options": { "manual": "Typed here (this section only)", "library": "Content tab (Team)" }
@@ -21,6 +24,8 @@
                 { "name": "name", "type": "text", "label": "Name", "required": true, "max": 80 },
                 { "name": "role", "type": "text", "label": "Role", "max": 80, "placeholder": "Head Chef" },
                 { "name": "qualification", "type": "text", "label": "Qualification", "max": 120, "placeholder": "MBBS, MD" },
+                { "name": "department", "type": "text", "label": "Department", "max": 60, "placeholder": "Cardiology" },
+                { "name": "opd", "type": "text", "label": "OPD days and time", "max": 80, "placeholder": "Mon–Sat · 10 am – 1 pm" },
                 { "name": "experience", "type": "text", "label": "Experience", "max": 40, "placeholder": "12 years" },
                 { "name": "bio", "type": "textarea", "label": "Short bio", "max": 300, "rows": 2 },
                 { "name": "photo", "type": "image", "label": "Photo" }

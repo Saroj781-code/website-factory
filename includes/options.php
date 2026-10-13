@@ -7,7 +7,8 @@ final class Options
     public const BUSINESS_TYPES = [
         'restaurant' => 'Restaurant / Cafe',
         'salon'      => 'Salon / Spa',
-        'clinic'     => 'Clinic / Hospital',
+        'clinic'     => 'Clinic / Doctor',
+        'hospital'   => 'Hospital',
         'gym'        => 'Gym / Fitness',
         'automobile' => 'Automobile',
         'isp'        => 'Internet Provider (ISP)',

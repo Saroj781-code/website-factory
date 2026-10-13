@@ -15,6 +15,7 @@ final class JsonLd
         'restaurant' => 'Restaurant',
         'salon'      => 'BeautySalon',
         'clinic'     => 'MedicalClinic',
+        'hospital'   => 'Hospital',
         'gym'        => 'ExerciseGym',
         'automobile' => 'AutomotiveBusiness',
         'isp'        => 'LocalBusiness',

@@ -67,7 +67,7 @@ final class LegalTemplates
         $offer = match ($type) {
             'restaurant' => 'Menu items, prices and availability may change without notice. Photos are for illustration; the dish served may look slightly different.',
             'shop'       => 'Products, prices and stock may change without notice. Colours in photos may look slightly different on your screen.',
-            'salon', 'clinic', 'gym' => 'Services, timings and prices may change without notice. Results of treatments and services can differ from person to person.',
+            'salon', 'clinic', 'hospital', 'gym' => 'Services, timings and prices may change without notice. Results of treatments and services can differ from person to person.',
             default      => 'Services, products and prices may change without notice. Photos are for illustration.',
         };
         return '<p>By using this website of {business} you agree to these terms.</p>'

@@ -1,0 +1,983 @@
+{
+    "format": 1,
+    "name": "Hospital",
+    "business_type": "hospital",
+    "website_type": "single",
+    "region": "IN",
+    "stock_folder": "hospital",
+    "theme": {
+        "preset": "corporate",
+        "choices": [],
+        "colors": [],
+        "overrides": [],
+        "custom_css": ""
+    },
+    "preset_layer": null,
+    "settings": {
+        "header": {
+            "variant": "",
+            "settings": {
+                "sticky": true,
+                "shrink": true,
+                "mobile_menu": "slide",
+                "logo_height": 42,
+                "cta": {
+                    "label": "Book appointment",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "topbar_phone": false,
+                "topbar_email": false,
+                "topbar_hours": "",
+                "topbar_offer": ""
+            }
+        },
+        "footer": {
+            "variant": "",
+            "settings": {
+                "about": "{tagline}",
+                "show_columns": true,
+                "show_hours": true,
+                "show_social": true,
+                "banner_heading": "Need an appointment at {business}?",
+                "banner_text": "Message the help desk on WhatsApp. For emergencies, call the number at the top of the page.",
+                "banner_cta": {
+                    "label": "Book on WhatsApp",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "copyright": "© {year} {business}. All rights reserved.",
+                "credit": true,
+                "credit_url": ""
+            }
+        },
+        "elements": {
+            "variant": "",
+            "settings": {
+                "floating": "whatsapp",
+                "floating_side": "right",
+                "whatsapp_message": "Hello {business}, I would like to book an appointment.",
+                "bottom_bar": true,
+                "bottom_bar_items": [
+                    {
+                        "action": "call",
+                        "label": "Call"
+                    },
+                    {
+                        "action": "whatsapp",
+                        "label": "Appointment"
+                    },
+                    {
+                        "action": "direction",
+                        "label": "Directions"
+                    }
+                ],
+                "announce": false,
+                "announce_text": "",
+                "announce_link": "",
+                "announce_bg": "",
+                "announce_color": "",
+                "announce_start": "",
+                "announce_end": "",
+                "back_to_top": true,
+                "dark_toggle": true,
+                "emergency": true,
+                "emergency_label": "24×7 Emergency",
+                "emergency_phone": "",
+                "ambulance_label": "Ambulance",
+                "ambulance_phone": ""
+            }
+        },
+        "seo": {
+            "title_pattern": "{page} | {site}, {city}",
+            "home_title": "{site} — Multi-speciality Hospital in {city}",
+            "delay_tracking": true
+        },
+        "region": "IN"
+    },
+    "pages": [
+        {
+            "title": "Home",
+            "slug": "home",
+            "type": "normal",
+            "in_menu": 1,
+            "sections": [
+                {
+                    "type": "hero",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Multi-speciality Hospital, {city}",
+                        "heading": "{business}",
+                        "text": "<p>Emergency care round the clock, specialist OPDs, diagnostics and in-patient care under one roof.</p>",
+                        "image": "stock/hospital/building-aerial.jpg",
+                        "image_alt": "{business} hospital building",
+                        "overlay": 60,
+                        "primary_cta": {
+                            "label": "Book appointment",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "Emergency call",
+                            "type": "call",
+                            "value": ""
+                        },
+                        "images": [],
+                        "slides": [],
+                        "badges": [],
+                        "offer_badge": "Flat 20% off",
+                        "offer_note": "On your first order",
+                        "highlights": "",
+                        "show_status": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "stats",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "",
+                        "heading": "{business} at a glance",
+                        "items": [
+                            {
+                                "value": "100",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Beds (sample figure)"
+                            },
+                            {
+                                "value": "25",
+                                "prefix": "",
+                                "suffix": "+",
+                                "label": "Doctors (sample figure)"
+                            },
+                            {
+                                "value": "12",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Departments (sample figure)"
+                            },
+                            {
+                                "value": "15",
+                                "prefix": "",
+                                "suffix": "+",
+                                "label": "Years of service (sample figure)"
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Departments",
+                        "heading": "Specialities at {business}",
+                        "intro": "Consultants are available in the OPD by appointment. Emergency is open at all hours.",
+                        "image": "",
+                        "image_alt": "",
+                        "columns": "4",
+                        "items": [
+                            {
+                                "icon": "heart-pulse",
+                                "title": "Cardiology",
+                                "text": "Heart check-ups, ECG, echo and follow-up care."
+                            },
+                            {
+                                "icon": "bandaid",
+                                "title": "Orthopaedics",
+                                "text": "Fractures, joint pain, spine and sports injuries."
+                            },
+                            {
+                                "icon": "gender-female",
+                                "title": "Gynaecology",
+                                "text": "Pregnancy care, delivery and women’s health."
+                            },
+                            {
+                                "icon": "emoji-smile",
+                                "title": "Paediatrics",
+                                "text": "Newborn care, vaccination and children’s illnesses."
+                            },
+                            {
+                                "icon": "clipboard2-pulse",
+                                "title": "General Medicine",
+                                "text": "Fever, diabetes, blood pressure and thyroid care."
+                            },
+                            {
+                                "icon": "scissors",
+                                "title": "General Surgery",
+                                "text": "Planned and emergency surgical procedures."
+                            },
+                            {
+                                "icon": "ear",
+                                "title": "ENT",
+                                "text": "Ear, nose and throat consultations and procedures."
+                            },
+                            {
+                                "icon": "hospital",
+                                "title": "Emergency",
+                                "text": "Doctors and nurses on duty 24 hours, every day."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Book appointment",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Departments",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "team",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Doctors",
+                        "heading": "Consultants at {business}",
+                        "intro": "OPD timings can change — please confirm on WhatsApp before you travel.",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Dr. A. Kumar (Sample)",
+                                "role": "Consultant",
+                                "qualification": "MBBS, MD, DM (Cardiology)",
+                                "department": "Cardiology",
+                                "opd": "Mon–Sat · 10 am – 1 pm",
+                                "experience": "",
+                                "bio": "",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Dr. S. Mishra (Sample)",
+                                "role": "Consultant",
+                                "qualification": "MBBS, MS (Ortho)",
+                                "department": "Orthopaedics",
+                                "opd": "Mon–Fri · 11 am – 2 pm",
+                                "experience": "",
+                                "bio": "",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Dr. P. Das (Sample)",
+                                "role": "Consultant",
+                                "qualification": "MBBS, MS (O&G)",
+                                "department": "Gynaecology",
+                                "opd": "Mon–Sat · 5 pm – 8 pm",
+                                "experience": "",
+                                "bio": "",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Dr. R. Panda (Sample)",
+                                "role": "Consultant",
+                                "qualification": "MBBS, MD (Paediatrics)",
+                                "department": "Paediatrics",
+                                "opd": "Mon–Sat · 9 am – 12 noon",
+                                "experience": "",
+                                "bio": "",
+                                "photo": ""
+                            }
+                        ],
+                        "book_button": true,
+                        "book_label": "Book with this doctor",
+                        "book_message": "Hello {business}, I would like an appointment with {name} ({department})."
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Doctors",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Facilities",
+                        "heading": "Care and diagnostics under one roof",
+                        "intro": "",
+                        "image": "stock/hospital/operation-theatre.jpg",
+                        "image_alt": "Operation theatre at {business}",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "activity",
+                                "title": "ICU",
+                                "text": "Monitored beds with trained nursing staff."
+                            },
+                            {
+                                "icon": "scissors",
+                                "title": "Operation theatre",
+                                "text": "For planned and emergency procedures."
+                            },
+                            {
+                                "icon": "droplet",
+                                "title": "Lab / Diagnostics",
+                                "text": "Blood tests and routine investigations in-house."
+                            },
+                            {
+                                "icon": "capsule",
+                                "title": "Pharmacy 24×7",
+                                "text": "Medicines available at any hour."
+                            },
+                            {
+                                "icon": "camera",
+                                "title": "X-ray / CT",
+                                "text": "Imaging on the premises."
+                            },
+                            {
+                                "icon": "truck",
+                                "title": "Ambulance",
+                                "text": "Call the ambulance number at the top of this page."
+                            },
+                            {
+                                "icon": "shield-check",
+                                "title": "Cashless",
+                                "text": "Ask the TPA desk which covers are accepted."
+                            }
+                        ],
+                        "cta": {
+                            "label": "",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Facilities",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "brands",
+                    "variant": "v3",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Insurance & schemes",
+                        "heading": "Insurance, TPA and government schemes",
+                        "intro": "Sample list — the hospital confirms which of these it is empanelled with.",
+                        "logos": [],
+                        "grayscale": true,
+                        "speed": "normal",
+                        "chips": [
+                            {
+                                "text": "Ayushman Bharat (PM-JAY)"
+                            },
+                            {
+                                "text": "BSKY"
+                            },
+                            {
+                                "text": "ESI"
+                            },
+                            {
+                                "text": "CGHS"
+                            },
+                            {
+                                "text": "Cashless TPA"
+                            }
+                        ],
+                        "note": "Please confirm your cover at the TPA desk before admission.",
+                        "confirmed": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Insurance",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "pricing",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Health packages",
+                        "heading": "Preventive health check-ups",
+                        "intro": "Sample packages and prices — the hospital sets the final list.",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 3,
+                            "sort": "manual"
+                        },
+                        "popular_label": "Most chosen",
+                        "note": "Come fasting for 10–12 hours. Reports are explained by a doctor.",
+                        "cta": {
+                            "label": "Ask about packages",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Packages",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gallery",
+                        "heading": "Inside the hospital",
+                        "intro": "",
+                        "images": [
+                            "stock/hospital/reception.jpg",
+                            "stock/hospital/corridor.jpg",
+                            "stock/hospital/ward.jpg",
+                            "stock/hospital/scanner.jpg",
+                            "stock/hospital/lab-microscope.jpg",
+                            "stock/hospital/ot-lights.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "testimonials",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Feedback",
+                        "heading": "What visitors say about our service",
+                        "intro": "Sample feedback — to be replaced with real feedback given with consent.",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Visitor (Sample)",
+                                "text": "Sample: The reception staff guided us at every step and the billing was explained clearly.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "other",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Attendant (Sample)",
+                                "text": "Sample: The ward was clean and the nurses answered whenever we called.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "other",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Visitor (Sample)",
+                                "text": "Sample: We got the OPD appointment on WhatsApp and the waiting time was short.",
+                                "rating": "4",
+                                "location": "",
+                                "review_source": "other",
+                                "photo": ""
+                            }
+                        ],
+                        "show_summary": false,
+                        "reviews_link": ""
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "timings",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Timings",
+                        "heading": "OPD timings",
+                        "intro": "Emergency and pharmacy are open 24 hours, every day.",
+                        "show_status": true,
+                        "show_contact": true,
+                        "note": "Visiting hours for in-patients: 4 pm – 6 pm daily (sample — set by the hospital)."
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Timings",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "faq",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "FAQ",
+                        "heading": "Before you visit",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "question": "How do I book an OPD appointment?",
+                                "answer": "Message us on WhatsApp or call the hospital. Tell us the doctor or department and a time that suits you."
+                            },
+                            {
+                                "question": "What should I do in an emergency?",
+                                "answer": "Call the emergency number at the top of this page or come straight to the emergency entrance. It is open 24 hours."
+                            },
+                            {
+                                "question": "Do you have an ambulance?",
+                                "answer": "Yes. Call the ambulance number at the top of this page and share your location."
+                            },
+                            {
+                                "question": "Which insurance and schemes do you accept?",
+                                "answer": "Please check the list on this page and confirm your cover at the TPA desk before admission."
+                            },
+                            {
+                                "question": "What are the visiting hours?",
+                                "answer": "Visiting hours are shown in the Timings section. One attendant can stay with the patient."
+                            },
+                            {
+                                "question": "Which documents should I bring for admission?",
+                                "answer": "A photo ID, earlier reports and prescriptions, and your insurance or scheme card if you have one."
+                            }
+                        ],
+                        "open_first": true,
+                        "help_title": "Still have a question?",
+                        "help_text": "Message the help desk on WhatsApp — we reply during working hours. For emergencies, please call.",
+                        "cta": {
+                            "label": "Ask on WhatsApp",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "schema": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "map",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Find us",
+                        "heading": "How to reach {business}",
+                        "intro": "",
+                        "landmark": "",
+                        "height": "md",
+                        "show_hours": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Location",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "contact",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Contact",
+                        "heading": "Book an appointment",
+                        "intro": "Tell us your name, the doctor or department, and a time that suits you. For emergencies, please call.",
+                        "show_form": true,
+                        "form_title": "Request an appointment",
+                        "button_label": "Send on WhatsApp",
+                        "show_map": false,
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Contact",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                }
+            ]
+        }
+    ],
+    "categories": [],
+    "items": [
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Basic Health Check (Sample)",
+            "short": "A yearly check for adults",
+            "long": "<ul><li>Doctor consultation</li><li>Blood sugar and haemogram</li><li>Blood pressure, height and weight</li><li>Urine routine</li></ul>",
+            "price": 999,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book this package",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "",
+                "ott": "",
+                "data": "",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Comprehensive Check (Sample)",
+            "short": "Recommended after 35",
+            "long": "<ul><li>Everything in Basic</li><li>Lipid profile, liver and kidney function</li><li>ECG and chest X-ray</li><li>Report review with a physician</li></ul>",
+            "price": 2499,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book this package",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "",
+                "ott": "",
+                "data": "",
+                "highlighted": true
+            },
+            "featured": 1,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Cardiac Check (Sample)",
+            "short": "For heart health",
+            "long": "<ul><li>Cardiologist consultation</li><li>ECG and echocardiography</li><li>Lipid profile and blood sugar</li><li>Diet advice</li></ul>",
+            "price": 3999,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Book this package",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "",
+                "ott": "",
+                "data": "",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        }
+    ],
+    "form": null,
+    "created": "2026-10-13T00:00:00+05:30"
+}

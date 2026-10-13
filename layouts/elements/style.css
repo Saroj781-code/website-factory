@@ -112,3 +112,26 @@
 .holiday-banner { background: var(--error); color: var(--on-overlay); font-size: .92rem; font-weight: var(--weight-bold); }
 .holiday-banner[hidden] { display: none; }
 .holiday-row { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; padding-block: .45rem; text-align: center; }
+/* Emergency bar (hospitals): two tap-to-call numbers above the header; stays at the top on phones. */
+/* Its own red, the same in the light and the dark palette: white on it must stay readable. */
+.emergency-bar { background: #b3261e; color: #fff; }
+.emergency-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem 2.5rem; min-height: 46px; padding-block: .4rem; }
+.emergency-link { display: inline-flex; align-items: center; gap: .55rem; min-height: 38px; color: inherit; text-decoration: none; }
+.emergency-link .bi { font-size: 1.15rem; }
+.emergency-text { display: inline-flex; align-items: baseline; gap: .5rem; }
+.emergency-label { font-size: .85rem; font-weight: 500; opacity: .92; }
+.emergency-number { font-size: 1.12rem; font-weight: var(--weight-bold); letter-spacing: .01em; white-space: nowrap; }
+.emergency-link:hover .emergency-number, .emergency-link:focus-visible .emergency-number { text-decoration: underline; }
+@media (max-width: 767.98px) {
+    .emergency-bar { position: sticky; top: 0; z-index: 70; box-shadow: 0 2px 10px var(--shadow-color); }
+    .emergency-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: 52px; padding-block: 0; padding-inline: 0; }
+    .emergency-link { justify-content: center; min-height: 52px; padding: .3rem .4rem; }
+    .emergency-link + .emergency-link { border-left: 1px solid rgb(255 255 255 / .28); }
+    .emergency-row > .emergency-link:only-child { grid-column: 1 / -1; }
+    .emergency-text { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.15; }
+    .emergency-label { font-size: .7rem; }
+    .emergency-number { font-size: 1rem; }
+    .has-emergency .site-header.is-sticky { top: 52px; } /* the header sticks below the bar, not under it */
+}
+.nav-open .emergency-bar { z-index: 0; }
+@media print { .emergency-bar { position: static; } }

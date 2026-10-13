@@ -117,6 +117,39 @@ stock/") + (str_starts_with($files, 'stock/') ? 1 : 0); // library copies + dire
             $check($stock === 0, 'warning', "{$stock} sample photo(s) from the stock library are still used — replace them with the client’s own.", $url('media.php'), 'Own photos');
         }
 
+        // --- Hospitals and clinics: nothing that reads like a promise about treatment
+        $sections = [];
+        foreach ($data['pages'] as $p) {
+            foreach ($data['sections'][(int) $p['id']] ?? [] as $s) {
+                if ((int) $s['is_enabled']) {
+                    $sections[] = $s + ['page_title' => (string) $p['title']];
+                }
+            }
+        }
+        if (in_array($site['business_type'] ?? '', self::MEDICAL_TYPES, true)) {
+            $claims = self::medicalClaims(self::pages($dir));
+            $check(!$claims, 'warning', 'Words that read like a medical promise (' . implode(', ', array_map(fn ($w, $n) => "“{$w}”" . ($n > 1 ? " ×{$n}" : ''), array_keys($claims), $claims))
+                . ') — a hospital or clinic should not claim to be the best or to guarantee a cure.', $url('pages.php'), 'No medical promises in the text');
+            $beforeAfter = array_filter($sections, fn ($s) => $s['type'] === 'before-after');
+            $check(!$beforeAfter, 'warning', 'A “Before / after” section is on a medical site — patient before/after pictures should not be shown.', $url('pages.php'), 'No patient before/after pictures');
+        }
+        // Insurers, TPAs and schemes as text chips: a wrong claim of empanelment must never go live.
+        $unconfirmed = [];
+        foreach ($sections as $s) {
+            $c = json_decode((string) ($s['content_json'] ?? ''), true) ?: [];
+            if ($s['type'] === 'brands' && ($s['variant'] ?? '') === 'v3' && array_filter((array) ($c['chips'] ?? []), fn ($chip) => trim((string) ($chip['text'] ?? '')) !== '')) {
+                if (empty($c['confirmed'])) {
+                    $unconfirmed[] = $s['page_title'];
+                } else {
+                    $passed[] = 'Insurance / scheme list confirmed by the hospital';
+                }
+            }
+        }
+        if ($unconfirmed) {
+            $items[] = ['level' => 'error', 'message' => 'The insurance / TPA / scheme list is not confirmed (' . implode(', ', array_unique($unconfirmed))
+                . '): get the hospital’s confirmation for every name, remove the ones it is not empanelled with, then tick “Empanelment confirmed by hospital” in that section.', 'fix' => $url('pages.php')];
+        }
+
         // --- Blueprint sample content that was never changed
         $samples = Blueprint::remainingSamples($site, $data);
         if ($samples['texts']) {
@@ -148,6 +181,36 @@ stock/") + (str_starts_with($files, 'stock/') ? 1 : 0); // library copies + dire
             $passed[] = 'Links, images, headings and alt texts';
         }
         return self::result($items, $passed);
+    }
+
+    /** Business types whose texts are checked for medical promises. */
+    public const MEDICAL_TYPES = ['hospital', 'clinic'];
+    /** Promise words, as they would be read by a patient. Legal pages are not looked at ("we do not guarantee …"). */
+    private const CLAIM_WORDS = '/(?<![\w])(best|no\.?\s?1|number\s+one|guaranteed?|guarantees|100\s?%|cures?|cured|painless|miracle|world[- ]class|side[- ]effect[- ]free|permanent\s+(?:cure|solution|relief))(?![\w])/iu';
+    private const LEGAL_PATHS = '#^(privacy-policy|terms-and-conditions|refund-policy|disclaimer)/#';
+
+    /**
+     * @param array<string, string> $pages built pages: path => HTML
+     * @return array<string, int> word => how often
+     */
+    public static function medicalClaims(array $pages): array
+    {
+        $found = [];
+        foreach ($pages as $path => $html) {
+            if (preg_match(self::LEGAL_PATHS, $path)) {
+                continue;
+            }
+            $main = preg_match('#<main\b.*?</main>#is', $html, $m) ? $m[0] : $html;
+            $main = (string) preg_replace('#<(script|style|svg)\b.*?</\1>#is', ' ', $main);
+            $text = html_entity_decode(strip_tags(str_replace('<', ' <', $main)), ENT_QUOTES | ENT_HTML5); // a tag is a word break
+            if (preg_match_all(self::CLAIM_WORDS, $text, $hits)) {
+                foreach ($hits[1] as $w) {
+                    $w = mb_strtolower((string) preg_replace('/\s+/', ' ', $w));
+                    $found[$w] = ($found[$w] ?? 0) + 1;
+                }
+            }
+        }
+        return $found;
     }
 
     private static function result(array $items, array $passed): array

@@ -40,3 +40,9 @@
 .s-team--v2 .team-photo { width: 88px; height: 88px; flex-shrink: 0; overflow: hidden; border-radius: 50%; }
 .s-team--v2 .team-initials { font-size: 1.6rem; }
 @media (min-width: 640px) { .s-team--v2 .team-photo { width: 112px; height: 112px; } }
+
+/* Doctors: department and OPD timing lines */
+.s-team .team-dept, .s-team .team-opd { display: flex; align-items: baseline; gap: .4rem; margin: .2rem 0 0; font-size: .9rem; color: var(--text-muted, inherit); }
+.s-team .team-dept .bi, .s-team .team-opd .bi { color: var(--primary); flex: none; }
+.s-team .team-cta { margin-top: .75rem; }
+.s-team .team-grid .team-dept, .s-team .team-grid .team-opd { justify-content: center; } /* photo cards are centred */

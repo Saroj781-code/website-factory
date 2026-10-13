@@ -1,11 +1,11 @@
 {% set rows = [] %}
 {% if c.source == 'library' %}
     {% for it in c.library.items %}
-        {% set rows = rows|merge([{name: it.name, role: it.extra_text.role ?? '', qualification: it.extra_text.qualification ?? '', experience: it.extra_text.experience ?? '', bio: it.short, photo: it.image, cta: it.cta, url: it.url}]) %}
+        {% set rows = rows|merge([{name: it.name, role: it.extra_text.role ?? '', qualification: it.extra_text.qualification ?? '', department: it.extra_text.department ?? '', opd: it.extra_text.opd ?? '', experience: it.extra_text.experience ?? '', bio: it.short, photo: it.image, cta: it.cta, url: it.url}]) %}
     {% endfor %}
 {% else %}
     {% for r in c.items %}
-        {% set rows = rows|merge([{name: r.name, role: r.role, qualification: r.qualification, experience: r.experience, bio: r.bio, photo: r.photo, cta: null}]) %}
+        {% set rows = rows|merge([{name: r.name, role: r.role, qualification: r.qualification, department: r.department ?? '', opd: r.opd ?? '', experience: r.experience, bio: r.bio, photo: r.photo, cta: null}]) %}
     {% endfor %}
 {% endif %}
 <div class="container">
@@ -20,16 +20,20 @@
                 {% if p.photo %}
                     {{ image(p.photo, {alt: p.name, class: 'team-img', sizes: s.variant == 'v2' ? '112px' : '(min-width: 1000px) 25vw, (min-width: 640px) 33vw, 50vw'}) }}
                 {% else %}
-                    <span class="team-initials" aria-hidden="true">{{ p.name|split(' ')|slice(0, 2)|map(w => w|first)|join|upper }}</span>
+                    {# "Dr. A. Kumar (Sample)" → AK: titles and bracketed notes are not part of the initials #}
+                    <span class="team-initials" aria-hidden="true">{{ p.name|replace({'Dr. ': '', 'Dr ': '', 'Prof. ': '', 'Mr. ': '', 'Mrs. ': '', 'Ms. ': ''})|split('(')|first|trim|split(' ')|slice(0, 2)|map(w => w|first)|join|upper }}</span>
                 {% endif %}
             </div>
             <div class="team-body">
                 <h3 class="team-name">{% if p.url ?? false %}<a class="item-link" href="{{ p.url }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</h3>
                 {% if p.role %}<p class="team-role">{{ p.role }}</p>{% endif %}
                 {% if p.qualification %}<p class="team-qual">{{ icon('mortarboard') }} {{ p.qualification }}</p>{% endif %}
+                {% if p.department %}<p class="team-dept">{{ icon('hospital') }} {{ p.department }}</p>{% endif %}
+                {% if p.opd %}<p class="team-opd">{{ icon('clock') }} <span>OPD: {{ p.opd }}</span></p>{% endif %}
                 {% if p.experience %}<span class="chip chip-primary">{{ icon('award') }} {{ p.experience }}</span>{% endif %}
                 {% if p.bio %}<p class="team-bio">{{ p.bio }}</p>{% endif %}
-                {% if p.cta and p.cta.enabled %}<a class="btn btn-sm btn-outline team-cta" {{ cta_attrs(p.cta) }}>{{ icon(p.cta.icon) }}<span>{{ p.cta.label }}</span></a>{% endif %}
+                {% if p.cta and p.cta.enabled %}<a class="btn btn-sm btn-outline team-cta" {{ cta_attrs(p.cta) }}>{{ icon(p.cta.icon) }}<span>{{ p.cta.label }}</span></a>
+                {% elseif c.book_button and info.whatsapp %}<a class="btn btn-sm btn-outline team-cta" href="{{ info.whatsapp.href }}?text={{ c.book_message|replace({'{name}': p.name|split('(')|first|trim, '{department}': p.department})|url_encode }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}<span>{{ c.book_label ?: 'Book appointment' }}</span></a>{% endif %}
             </div>
         </article>
         {% endfor %}

@@ -657,6 +657,20 @@ final class Renderer
             ];
         }
 
+        // Emergency bar: two numbers a visitor in a hurry can tap. A number left empty comes from Business info.
+        $emergency = [];
+        if (!empty($e['emergency'])) {
+            $fallback = [$info['phones'][0]['display'] ?? '', $info['phones'][1]['display'] ?? ($info['phones'][0]['display'] ?? '')];
+            foreach ([['emergency', 'telephone-fill', '24×7 Emergency'], ['ambulance', 'truck', 'Ambulance']] as $i => [$key, $icon, $defaultLabel]) {
+                $number = trim((string) ($e[$key . '_phone'] ?? '')) ?: (string) $fallback[$i];
+                $digits = UrlRules::phoneDigits($number);
+                if ($digits !== '') {
+                    $emergency[] = ['kind' => $key, 'icon' => $icon, 'label' => $ph->text(trim((string) ($e[$key . '_label'] ?? ''))) ?: $defaultLabel,
+                                    'display' => $number, 'href' => 'tel:' . $digits];
+                }
+            }
+        }
+
         $side = ($e['floating_side'] ?? 'right') === 'left' ? 'left' : 'right';
         return [
             'header'            => $header,
@@ -667,6 +681,7 @@ final class Renderer
                 'floating_side'    => $side,
                 'bottom_bar_items' => $bar,
                 'announcement'     => $announcement,
+                'emergency'        => $emergency,
                 'back_to_top'      => !empty($e['back_to_top']),
                 'back_to_top_side' => $floating && $side === 'right' ? 'left' : 'right',
                 'dark_toggle'      => !empty($e['dark_toggle']),
@@ -683,6 +698,12 @@ final class Renderer
     private function isEmptyList(array $definition, array $c, array $info): bool
     {
         foreach ($definition['hide_if_empty'] ?? [] as $field) {
+            if (str_contains($field, '|')) { // "logos|chips": lists of different variants — hidden only when all are empty
+                if (!array_filter(explode('|', $field), fn ($f) => !empty($c[$f]))) {
+                    return true;
+                }
+                continue;
+            }
             $value = $c[$field] ?? null;
             if (is_array($value) && isset($value['items'])) {
                 if ($value['items'] === [] && (!isset($c['source']) || $c['source'] === 'library')) {

@@ -348,6 +348,18 @@ Migration `015_places.sql` (`places_searches`, `places_usage`; `google_fetched_a
 - **Website check** (`WebsiteCheck`; the prospect's page, or "Check their websites" for up to 15 ticked prospects with a site of their own): `ok` / `no_https` / `broken`; broken +25, no https +10 (Settings). Guarded against SSRF: only http/https and ports 80/443, the host is resolved first and every address must be public IPv4 (private, loopback, link-local, carrier-NAT / Tailscale and reserved ranges are refused), the request is pinned to the checked address, redirects are not followed by curl — each of at most 3 hops goes through the same checks — 5 s per request, 16 KB of body at most.
 - "Google Maps" is named as the source on the preview and on the prospect's page.
 
+### Hospital blueprint
+
+`blueprints/sites/hospital.json` (built-in, business type `hospital`, Corporate preset, single page), photos in `stock/hospital/`. No migration.
+
+- **Emergency bar** (site element, `layouts/elements/_emergency.twig`): two large tap-to-call numbers above the header — "24×7 Emergency" and "Ambulance"; on phones the bar stays at the top and the sticky header sits below it. A number left empty comes from Business info (first / second phone).
+- **Doctors** (Team section): new fields Department and OPD days/time, and an optional "Book with this doctor" WhatsApp button whose message carries the doctor's name (`{name}`, `{department}`). A person without a photo gets initials; "Dr." and a bracketed note are not part of them.
+- **Insurance / TPA / schemes** (Brands section, variant "Text chips"): names as text, never logos. The section has a tick "Empanelment confirmed by hospital"; until it is ticked the publish checklist shows an **error**, so the site can be exported as a demo but not marked live.
+- **Publish checklist for hospitals and clinics** (`PublishChecklist::medicalClaims`): a warning for words that read like a medical promise (best, guaranteed, cure, 100%, painless, No. 1, world-class …) outside the legal pages, and for a Before / after section. Sample doctors, figures, packages and feedback are caught by the "sample text still there" check of every blueprint.
+- **Sample content rules** of this blueprint: figures are labelled "sample figure", doctors and packages "(Sample)", feedback starts with "Sample:" and is about service only (no treatment results), no star average, no Google badge. Photos show buildings, rooms and equipment — no people.
+- **Category rules**: a new rule "Hospital" (hospital, nursing home, multispeciality, medical college) stands before "Clinic" (clinic, doctor, dentist, diagnostic …). Rules saved before a rule existed get it added at its place (`ProspectRules::withNewRules`).
+- **Pitch**: a price per blueprint (Settings → Price by blueprint; Hospital: ₹4,999) replaces the region’s price for that blueprint’s prospects. A price is the amount only — the templates say "Starting from {price}" in their own language, and an older text such as "₹999 se shuru" is read as "₹999" (`Pitch::amountOnly`). Prospects with a hospital blueprint get the **formal templates** (`Pitch::formalDefaults`, English and Odia: short, detailed, day 3, day 7); Hindi shows the English text, and there is no "offer" message.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

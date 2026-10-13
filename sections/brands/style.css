@@ -21,3 +21,8 @@
     .s-brands--v2 .marquee-list[aria-hidden] { display: none; }
     .s-brands--v2 .marquee-list { flex-wrap: wrap; justify-content: center; }
 }
+
+/* v3 — text chips (insurers, TPAs, schemes: names only, never logos) */
+.s-brands--v3 .chip-list { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem .7rem; margin: 0; padding: 0; list-style: none; }
+.s-brands--v3 .chip { font-size: .95rem; padding: .5rem .9rem; }
+.s-brands--v3 .chip-note { margin: 1.25rem auto 0; max-width: 46rem; text-align: center; font-size: .9rem; opacity: .85; }

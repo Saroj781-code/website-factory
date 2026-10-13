@@ -3,14 +3,22 @@
     "description": "Logos of brands you use, sell or work with — a neat strip or a slowly moving marquee.",
     "variants": {
         "v1": "Logo grid",
-        "v2": "Moving marquee"
+        "v2": "Moving marquee",
+        "v3": "Text chips (no logos)"
     },
-    "hide_if_empty": ["logos"],
+    "hide_if_empty": ["logos|chips"],
     "fields": [
         { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60 },
         { "name": "heading", "type": "text", "label": "Heading", "max": 120, "default": "Brands we trust" },
-        { "name": "logos", "type": "gallery", "label": "Logos", "max_items": 24, "help": "Transparent PNG or SVG logos look best. The media alt text is used as the brand name." },
-        { "name": "grayscale", "type": "toggle", "label": "Show logos in grey (colour on hover)", "default": true },
+        { "name": "logos", "type": "gallery", "label": "Logos", "max_items": 24, "help": "Transparent PNG or SVG logos look best. The media alt text is used as the brand name.", "variants": ["v1", "v2"] },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 300, "variants": ["v3"] },
+        {
+            "name": "chips", "type": "repeater", "label": "Names (text only)", "item_label": "name", "max_items": 30, "variants": ["v3"],
+            "fields": [ { "name": "text", "type": "text", "label": "Name", "required": true, "max": 60, "placeholder": "Ayushman Bharat (PM-JAY)" } ]
+        },
+        { "name": "note", "type": "text", "label": "Small note below", "max": 200, "variants": ["v3"], "placeholder": "Please confirm cover with our TPA desk before admission." },
+        { "name": "confirmed", "type": "toggle", "label": "Empanelment confirmed by hospital", "default": false, "variants": ["v3"], "help": "Tick only after the client has confirmed in writing that every scheme and insurer listed here is accepted. Until then the publish checklist shows an error and the site cannot be marked live." },
+        { "name": "grayscale", "type": "toggle", "label": "Show logos in grey (colour on hover)", "default": true, "variants": ["v1", "v2"] },
         { "name": "speed", "type": "select", "label": "Marquee speed", "options": { "slow": "Slow", "normal": "Normal", "fast": "Fast" }, "default": "normal", "variants": ["v2"] }
     ]
 }
