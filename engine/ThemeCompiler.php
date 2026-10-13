@@ -365,6 +365,12 @@ final class ThemeCompiler
         $p['primary-contrast'] = ColorEngine::bestText($primary);
         $p['secondary-contrast'] = ColorEngine::bestText($secondary);
         $p['accent-contrast'] = ColorEngine::bestText($accent);
+        // The accent as a text colour (small labels): the same hue, as dark or light as it must be to reach
+        // 4.5:1 on every page background of this palette (page, card and alternate section).
+        $p['accent-text'] = $accent;
+        foreach ([$p['surface-2'], $p['surface'], $p['bg']] as $behind) {
+            $p['accent-text'] = ColorEngine::fixContrast($p['accent-text'], $behind);
+        }
         $p['footer-text'] = ColorEngine::luminance($p['footer-bg']) < 0.18 ? $hsl($nh, min($ns, 14), 80) : $hsl($nh, min($ns, 25), 20);
         $p['overlay'] = $hsl($nh, min($ns, 40), 8);
         $p['on-overlay'] = '#ffffff';
@@ -449,7 +455,7 @@ final class ThemeCompiler
         $p = $this->palette($resolved['colors'], $mode);
         $p['link'] = ColorEngine::fixContrast($p['primary'], $p['bg']);
         $keys = ['bg', 'surface', 'surface-2', 'text', 'heading', 'muted', 'border', 'success', 'error', 'link',
-                 'footer-bg', 'footer-text', 'page-outer', 'primary-light', 'shadow-color', 'shadow-color-strong'];
+                 'footer-bg', 'footer-text', 'page-outer', 'primary-light', 'shadow-color', 'shadow-color-strong', 'accent-text'];
         $lines = [];
         foreach ($keys as $k) {
             $lines[] = "  --{$k}: {$p[$k]};";

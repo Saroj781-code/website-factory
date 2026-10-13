@@ -1,6 +1,7 @@
 /* Corporate: accent top rule on cards, left-aligned section heads on desktop. */
 .theme-corporate .card { border-top: 3px solid var(--primary); }
-.theme-corporate .eyebrow { color: var(--accent); }
+.theme-corporate .eyebrow { color: var(--accent-text, var(--accent)); } /* the accent, dark enough to read as small text */
+.theme-corporate .bg-dark .eyebrow { color: var(--accent); } /* on a dark section the bright accent is the readable one */
 @media (min-width: 900px) {
     .theme-corporate .section-head { text-align: left; margin-left: 0; }
     .theme-corporate .section-head + * + .btn-group--center,
