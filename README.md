@@ -360,6 +360,15 @@ Migration `015_places.sql` (`places_searches`, `places_usage`; `google_fetched_a
 - **Category rules**: a new rule "Hospital" (hospital, nursing home, multispeciality, medical college) stands before "Clinic" (clinic, doctor, dentist, diagnostic …). Rules saved before a rule existed get it added at its place (`ProspectRules::withNewRules`).
 - **Pitch**: a price per blueprint (Settings → Price by blueprint; Hospital: ₹4,999) replaces the region’s price for that blueprint’s prospects. A price is the amount only — the templates say "Starting from {price}" in their own language, and an older text such as "₹999 se shuru" is read as "₹999" (`Pitch::amountOnly`). Prospects with a hospital blueprint get the **formal templates** (`Pitch::formalDefaults`, English and Odia: short, detailed, day 3, day 7); Hindi shows the English text, and there is no "offer" message.
 
+### Showcase demos
+
+`admin/showcase.php` (Blueprints → "Showcase demos"), `includes/Showcase.php`. One public sample site per blueprint for social-media posts, under the client "Saroj Digital Showcase": `hospital-demo`, `clinic-demo`, `gym-demo`, `restaurant-demo`, `salon-demo`, `shop-demo`, `isp-demo` — made-up names, city Brahmapur.
+
+- **Only your own number**: phone and WhatsApp are "Your phone" of Settings → Pitch, so the emergency bar, the booking buttons and the bottom bar use it too. Nothing is made while that setting is empty or still a test number.
+- **Dressing** (`Showcase::dress`, also "Refresh numbers"): status Demo, the demo domain and `/{slug}/`, sample opening hours, a banner at the top and a call-to-action above the footer that open your WhatsApp with "Mujhe {category} jaisi website chahiye", the footer credit. On the Hospital site the insurance / scheme chips and the texts that point at them are removed — a sample claim of empanelment is not shown in public.
+- **Export all into one ZIP**: every site is built into its own `{slug}/` folder and searched for phone numbers (`Showcase::leaks`: call and WhatsApp links, structured data, numbers in the text). Any number that is not yours, or a view beacon, marks the site in red and no ZIP is made. The ZIP is `exports/_showcase/showcase-<time>.zip` (the newest three are kept) — extract it once in the web root of the demo domain.
+- **View beacon**: only the export of a site that is a prospect's demo carries it (`ExportRepository::beaconFor`); showcase sites and any other Demo-status site do not.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

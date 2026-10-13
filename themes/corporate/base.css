@@ -2,6 +2,7 @@
 .theme-corporate .card { border-top: 3px solid var(--primary); }
 .theme-corporate .eyebrow { color: var(--accent-text, var(--accent)); } /* the accent, dark enough to read as small text */
 .theme-corporate .bg-dark .eyebrow { color: var(--accent); } /* on a dark section the bright accent is the readable one */
+.theme-corporate .s-cta--v1 .eyebrow { color: var(--primary-contrast); } /* on the colour band the label is the band’s own text colour */
 @media (min-width: 900px) {
     .theme-corporate .section-head { text-align: left; margin-left: 0; }
     .theme-corporate .section-head + * + .btn-group--center,

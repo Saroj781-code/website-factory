@@ -61,10 +61,17 @@ final class ExportRepository
      * Build a static copy without recording anything (tools/render-static.php, checks).
      * @return array manifest from Exporter::build + 'report' from ExportChecker
      */
+    /** Where a site's export reports demo views: only a site that is a prospect's demo has a beacon ('' = none). */
+    public static function beaconFor(array $site): string
+    {
+        $isProspectDemo = ProspectDemo::ready() && DB::value('SELECT 1 FROM prospects WHERE site_id = ? LIMIT 1', [(int) $site['id']]);
+        return $isProspectDemo ? ProspectViews::beaconUrl() : '';
+    }
+
     public static function buildOnly(array $site, string $outDir): array
     {
         $settings = self::settings($site);
-        $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export')->trackDemoViews(ProspectViews::beaconUrl()));
+        $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export')->trackDemoViews(self::beaconFor($site)));
         $data = self::data($site);
         SeoRepository::ogImages($site, $data); // share images first: pages refer to them
         $manifest = $exporter->build($data, $outDir, $settings['base_path']);
@@ -96,7 +103,7 @@ final class ExportRepository
         $settings = self::settings($site);
 
         $versionId = VersionRepository::save($siteId, 'Export ' . date('d M Y, H:i'), $adminId);
-        $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export')->trackDemoViews(ProspectViews::beaconUrl()));
+        $exporter = new Exporter(APP_ROOT, Renderer::create(new ExportUrls(), 'export')->trackDemoViews(self::beaconFor($site)));
         try {
             $data = self::data($site);
             SeoRepository::ogImages($site, $data);
