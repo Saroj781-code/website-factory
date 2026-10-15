@@ -1,0 +1,26 @@
+{# Newest first; "limit" newest are shown. #}
+{% set notices = c.items|filter(n => n.title)|sort((a, b) => b.date <=> a.date) %}
+{% if c.limit > 0 %}{% set notices = notices|slice(0, c.limit) %}{% endif %}
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not notices %}{% include '@sections/_shared/empty.twig' with {message: 'Add a notice.'} %}{% endif %}
+    <ul class="notice-list">
+        {% for n in notices %}
+        <li class="notice card">
+            {% if n.date %}<time class="notice-date" datetime="{{ n.date }}"><span class="notice-day">{{ n.date|date('d') }}</span><span class="notice-month">{{ n.date|date('M Y') }}</span></time>{% endif %}
+            <div class="notice-body">
+                <h3 class="notice-title">{{ n.title }}</h3>
+                {% if n.text %}<p class="notice-text">{{ n.text }}</p>{% endif %}
+                {% if n.document or n.link %}
+                <p class="notice-links">
+                    {% if n.document %}<a href="{{ n.document.url }}" target="_blank" rel="noopener">{{ icon('file-earmark-pdf') }} {{ n.document.title }}</a>{% endif %}
+                    {% if n.link and (n.link starts with 'https://' or n.link starts with 'http://' or n.link starts with '/' or n.link starts with '#') %}<a href="{{ n.link }}"{% if n.link starts with 'http' %} target="_blank" rel="noopener"{% endif %}>{{ icon('arrow-right') }} Read more</a>{% endif %}
+                </p>
+                {% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</div>

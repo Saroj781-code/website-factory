@@ -135,3 +135,31 @@ Downloaded 2026-10-13, same format as above. No people, no hospital names. Two f
 | ward.jpg | https://www.pexels.com/photo/a-hospital-ward-7563452/ | gorden murah surabaya | Pexels License |
 | lab-microscope.jpg | https://www.pexels.com/photo/desk-in-medical-laboratory-with-a-microscope-and-mini-rotator-for-blood-samples-8442033/ | Pavel Danilyuk | Pexels License |
 | ot-lights.jpg (right edge cropped) | https://www.pexels.com/photo/lamps-in-operating-room-19563295/ | MESSALA CIULLA | Pexels License |
+
+## playschool/, school/, college/
+
+Downloaded 2026-10-15, same format as above. No children, students or teachers; buildings and rooms without a readable school name. wall-art.jpg was cropped at the top to remove a branded water bottle.
+
+| File | Pexels photo | Photographer | License |
+|---|---|---|---|
+| playschool/classroom.jpg | https://www.pexels.com/photo/classroom-in-a-kindergarten-15052434/ | Batuhan Kocabaş | Pexels License |
+| playschool/bright-room.jpg | https://www.pexels.com/photo/brown-wooden-table-with-chairs-8088099/ | Artem Podrez | Pexels License |
+| playschool/art-room.jpg | https://www.pexels.com/photo/blue-and-brown-wooden-chairs-in-the-room-8535629/ | Ksenia Chernaya | Pexels License |
+| playschool/wall-art.jpg (top cropped) | https://www.pexels.com/photo/planet-cutouts-on-wall-8537193/ | Ksenia Chernaya | Pexels License |
+| playschool/crayons.jpg | https://www.pexels.com/photo/assorted-color-crayons-2078147/ | Rahul Pandit | Pexels License |
+| playschool/playground-slides.jpg | https://www.pexels.com/photo/colorful-outdoor-playground-slides-in-park-38437142/ | Haibo Ni | Pexels License |
+| playschool/swings.jpg | https://www.pexels.com/photo/slide-and-swings-in-a-playground-5826495/ | Nicolette Villavicencio | Pexels License |
+| school/classroom.jpg | https://www.pexels.com/photo/empty-classroom-with-desks-and-chalkboard-36650154/ | Valentin Ivantsov | Pexels License |
+| school/classroom-sunlit.jpg | https://www.pexels.com/photo/empty-classroom-with-sunlit-desks-30281236/ | Oliver Hung | Pexels License |
+| school/library-books.jpg | https://www.pexels.com/photo/books-on-the-wooden-shelf-8499497/ | RDNE Stock project | Pexels License |
+| school/science-lab.jpg | https://www.pexels.com/photo/a-laboratory-with-desks-and-chairs-in-it-18471527/ | Ludovic Delot | Pexels License |
+| school/test-tubes.jpg | https://www.pexels.com/photo/test-tubes-on-test-tube-rack-9629701/ | Ivan S | Pexels License |
+| school/sports-courts.jpg | https://www.pexels.com/photo/aerial-view-of-basketball-courts-8783116/ | RDNE Stock project | Pexels License |
+| college/campus.jpg | https://www.pexels.com/photo/historic-brick-building-on-a-clear-sunny-day-37877709/ | Kaca Pic | Pexels License |
+| college/building.jpg | https://www.pexels.com/photo/beige-concrete-buildings-under-blue-sky-12444974/ | Borys Zaitsev | Pexels License |
+| college/lecture-hall.jpg | https://www.pexels.com/photo/modern-empty-lecture-hall-with-blue-seats-36834057/ | DOAN THANH BINH | Pexels License |
+| college/lecture-hall-wood.jpg | https://www.pexels.com/photo/historic-lecture-hall-with-wooden-benches-35231688/ | photomood_55 | Pexels License |
+| college/library.jpg | https://www.pexels.com/photo/low-angle-photography-of-library-1296000/ | Ann Marie Kennon | Pexels License |
+| college/computer-lab.jpg | https://www.pexels.com/photo/empty-computer-lab-with-multiple-workstations-39178037/ | Ivan Chumak | Pexels License |
+| college/lab.jpg | https://www.pexels.com/photo/modern-laboratory-with-glass-condensers-32769363/ | Kleison Leopoldino | Pexels License |
+| college/graduation-cap.jpg | https://www.pexels.com/photo/black-graduation-cap-on-white-table-7713400/ | RDNE Stock project | Pexels License |

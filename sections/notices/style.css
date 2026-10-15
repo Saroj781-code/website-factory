@@ -1,0 +1,8 @@
+.s-notices .notice-list { display: grid; gap: .8rem; max-width: 820px; margin: 0 auto; padding: 0; list-style: none; }
+.s-notices .notice { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem 1.1rem; }
+.s-notices .notice-date { flex: none; display: grid; place-items: center; width: 64px; padding: .45rem 0; border-radius: var(--radius-card, 8px); background: var(--primary-light); color: var(--heading); line-height: 1.1; text-align: center; }
+.s-notices .notice-day { font-size: 1.4rem; font-weight: var(--weight-bold); }
+.s-notices .notice-month { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+.s-notices .notice-title { margin: 0 0 .25rem; font-size: 1.05rem; }
+.s-notices .notice-text { margin: 0; color: var(--muted); }
+.s-notices .notice-links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .5rem 0 0; font-size: .92rem; }

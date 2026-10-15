@@ -34,7 +34,8 @@ final class ProspectRules
                 'wa.me', 'whatsapp.com', 'business.site', 'g.page', 'google.com', 'goo.gl', 'youtube.com', 'x.com', 'twitter.com', 'zomato.com', 'swiggy.com',
                 'magicpin.in', 'practo.com', 'olx.in', 'tripadvisor.com', 'tripadvisor.in'],
             // Checked first: a category with one of these never gets a blueprint by itself.
-            'no_blueprint' => ['lodge', 'resort', 'guest house', 'guesthouse', 'homestay', 'home stay', 'inn', 'hostel'],
+            'no_blueprint' => ['lodge', 'resort', 'guest house', 'guesthouse', 'homestay', 'home stay', 'inn', 'hostel',
+                'dance academy', 'music academy', 'cricket academy', 'sports academy', 'football academy', 'badminton academy'],
             // A category that is exactly one of these (nothing else in it) gets no blueprint either: "Hotel" alone is
             // usually a place to stay and is looked at by hand, while "Hotel & Restaurant" still matches the rules below.
             'no_blueprint_exact' => ['hotel', 'hotels'],
@@ -47,6 +48,14 @@ final class ProspectRules
                 // Before Clinic: "City Hospital & Diagnostic Centre" is a hospital.
                 ['id' => 'hospital', 'label' => 'Hospital', 'blueprint' => '', 'gulf_blueprint' => '',
                  'keywords' => ['hospital', 'nursing home', 'multispeciality', 'multi-speciality', 'multi speciality', 'multispecialty', 'multi-specialty', 'medical college']],
+                // Education: a play school before a school ("Little Stars Play School"), a college before a school
+                // ("… School and College", "… Coaching Academy").
+                ['id' => 'playschool', 'label' => 'Play School', 'blueprint' => '', 'gulf_blueprint' => '',
+                 'keywords' => ['play school', 'playschool', 'play-school', 'preschool', 'pre-school', 'pre school', 'kindergarten', 'montessori', 'day care', 'daycare', 'creche', 'crèche']],
+                ['id' => 'college', 'label' => 'College / Institute', 'blueprint' => '', 'gulf_blueprint' => '',
+                 'keywords' => ['college', 'university', 'institute', 'coaching', 'tuition', 'tutorial', 'training centre', 'training center', 'nursing college', 'iti']],
+                ['id' => 'school', 'label' => 'School', 'blueprint' => '', 'gulf_blueprint' => '',
+                 'keywords' => ['school', 'public school', 'high school', 'vidyalaya', 'vidyalay', 'vidya mandir', 'convent', 'shishu mandir']],
                 ['id' => 'clinic', 'label' => 'Clinic', 'blueprint' => '', 'gulf_blueprint' => '',
                  'keywords' => ['clinic', 'doctor', 'dentist', 'dental', 'diagnostic', 'physiotherapy', 'physiotherapist', 'pathology']],
                 ['id' => 'gym', 'label' => 'Gym', 'blueprint' => '', 'gulf_blueprint' => '',

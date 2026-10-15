@@ -360,12 +360,29 @@ Migration `015_places.sql` (`places_searches`, `places_usage`; `google_fetched_a
 - **Category rules**: a new rule "Hospital" (hospital, nursing home, multispeciality, medical college) stands before "Clinic" (clinic, doctor, dentist, diagnostic …). Rules saved before a rule existed get it added at its place (`ProspectRules::withNewRules`).
 - **Pitch**: a price per blueprint (Settings → Price by blueprint; Hospital: ₹4,999) replaces the region’s price for that blueprint’s prospects. A price is the amount only — the templates say "Starting from {price}" in their own language, and an older text such as "₹999 se shuru" is read as "₹999" (`Pitch::amountOnly`). Prospects with a hospital blueprint get the **formal templates** (`Pitch::formalDefaults`, English and Odia: short, detailed, day 3, day 7); Hindi shows the English text, and there is no "offer" message.
 
+### Play School, School and College / Institute blueprints
+
+`blueprints/sites/{playschool,school,college}.json`, business types `playschool`, `school`, `college`; photos in `stock/playschool/`, `stock/school/`, `stock/college/` (no children, students or teachers). Single page; Creative, Minimal and Corporate presets.
+
+- **Play School**: "Admissions open {year}", programmes with age and timing (Content tab, category Programmes), why parents choose us, a day at school, fees "from", parents' feedback, FAQ (age, timings, pickup), timings, map, contact.
+- **School**: an "Admissions open" announcement bar (dates editable in Header & footer), principal's message, board affiliation chips, academics, facilities, **Notice board**, achievements, admission steps, **Mandatory Public Disclosure**, FAQ, timings, map, contact.
+- **College / Institute**: courses (duration, eligibility, seats), departments, faculty (initials), approval chips, placements and results, campus, admission steps, notices, FAQ, map, contact.
+- Every sample name says "(Sample)", every figure "(sample figure)", feedback starts with "Sample:".
+- **`{year}`** placeholder (the current year) in any text.
+- **Notice board** section (`sections/notices`): dated notices, newest first, the newest N shown; a notice can link to a page or one of the site's PDFs.
+- **PDF documents** (site → **Documents** tab, `SiteDocuments`): PDF only (checked by its bytes), up to 10 MB, stored under a random name in `uploads/site-{id}/docs/`, copied into an export when a page links to it. Sections pick a document in a `document` field.
+- **Public disclosure** section (`sections/disclosure`): titles with a PDF each; on the real site it is hidden until at least one entry has a PDF (`hide_if_empty` "items.document").
+- **Text chips** have a kind — insurers / board affiliation / approvals — and the publish checklist shows an **error** until "Confirmed by the client" is ticked, worded for that kind.
+- **Checklist for education** (`PublishChecklist::educationClaims`): a warning for "100% placement / results", "guaranteed job / admission", "rank 1", "No. 1", "best". For schools and play schools, `childrenContent()` warns when the client's own photos (gallery, achievements, reviews, team) or achievement texts that may name a child are on the site, until "Parents' permission taken" is ticked on the Publish page.
+- **Category rules**: Play School (play school, preschool, kindergarten, montessori, day care, creche) and College / Institute (college, university, institute, coaching, tuition, training centre, nursing college, ITI) come before School (school, vidyalaya, convent …). "Dance / music / cricket / sports academy" get no blueprint.
+- **Pitch**: template sets by blueprint type (`Pitch::formalSet`): hospital, education (school and college — with "Fee, attendance and admission software is also available."), play school (friendly). English and Odia; Hindi shows English; no offer. Prices: Play School ₹2,999, School ₹4,999, College ₹6,999 (a blueprint added after the last Settings save gets its default).
+
 ### Showcase demos
 
-`admin/showcase.php` (Blueprints → "Showcase demos"), `includes/Showcase.php`. One public sample site per blueprint for social-media posts, under the client "Saroj Digital Showcase": `hospital-demo`, `clinic-demo`, `gym-demo`, `restaurant-demo`, `salon-demo`, `shop-demo`, `isp-demo` — made-up names, city Brahmapur.
+`admin/showcase.php` (Blueprints → "Showcase demos"), `includes/Showcase.php`. One public sample site per blueprint for social-media posts, under the client "Saroj Digital Showcase": `hospital-demo`, `clinic-demo`, `gym-demo`, `restaurant-demo`, `salon-demo`, `shop-demo`, `isp-demo`, `playschool-demo`, `school-demo`, `college-demo` — made-up names, city Brahmapur.
 
 - **Only your own number**: phone and WhatsApp are "Your phone" of Settings → Pitch, so the emergency bar, the booking buttons and the bottom bar use it too. Nothing is made while that setting is empty or still a test number.
-- **Dressing** (`Showcase::dress`, also "Refresh numbers"): status Demo, the demo domain and `/{slug}/`, sample opening hours, a banner at the top and a call-to-action above the footer that open your WhatsApp with "Mujhe {category} jaisi website chahiye", the footer credit. On the Hospital site the insurance / scheme chips and the texts that point at them are removed — a sample claim of empanelment is not shown in public.
+- **Dressing** (`Showcase::dress`, also "Refresh numbers"): status Demo, the demo domain and `/{slug}/`, sample opening hours, a banner at the top and a call-to-action above the footer that open your WhatsApp with "Mujhe {category} jaisi website chahiye", the footer credit. Text chips (insurance, affiliation, approvals) and the texts that point at them are removed — a sample claim is not shown in public.
 - **Export all into one ZIP**: every site is built into its own `{slug}/` folder and searched for phone numbers (`Showcase::leaks`: call and WhatsApp links, structured data, numbers in the text). Any number that is not yours, or a view beacon, marks the site in red and no ZIP is made. The ZIP is `exports/_showcase/showcase-<time>.zip` (the newest three are kept) — extract it once in the web root of the demo domain.
 - **View beacon**: only the export of a site that is a prospect's demo carries it (`ExportRepository::beaconFor`); showcase sites and any other Demo-status site do not.
 

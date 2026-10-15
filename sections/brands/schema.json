@@ -11,13 +11,14 @@
         { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60 },
         { "name": "heading", "type": "text", "label": "Heading", "max": 120, "default": "Brands we trust" },
         { "name": "logos", "type": "gallery", "label": "Logos", "max_items": 24, "help": "Transparent PNG or SVG logos look best. The media alt text is used as the brand name.", "variants": ["v1", "v2"] },
+        { "name": "chips_kind", "type": "select", "label": "These names are", "default": "insurance", "variants": ["v3"], "options": { "insurance": "Insurers, TPAs and schemes (hospital)", "affiliation": "Board affiliation (school)", "approval": "Approvals and recognition (college)", "other": "Something else" } },
         { "name": "intro", "type": "textarea", "label": "Intro", "max": 300, "variants": ["v3"] },
         {
             "name": "chips", "type": "repeater", "label": "Names (text only)", "item_label": "name", "max_items": 30, "variants": ["v3"],
             "fields": [ { "name": "text", "type": "text", "label": "Name", "required": true, "max": 60, "placeholder": "Ayushman Bharat (PM-JAY)" } ]
         },
         { "name": "note", "type": "text", "label": "Small note below", "max": 200, "variants": ["v3"], "placeholder": "Please confirm cover with our TPA desk before admission." },
-        { "name": "confirmed", "type": "toggle", "label": "Empanelment confirmed by hospital", "default": false, "variants": ["v3"], "help": "Tick only after the client has confirmed in writing that every scheme and insurer listed here is accepted. Until then the publish checklist shows an error and the site cannot be marked live." },
+        { "name": "confirmed", "type": "toggle", "label": "Confirmed by the client (empanelment / affiliation / approval)", "default": false, "variants": ["v3"], "help": "Tick only after the client has confirmed in writing that every name here is true for them — empanelment of a hospital, affiliation of a school, approval of a college. Until then the publish checklist shows an error and the site cannot be marked live." },
         { "name": "grayscale", "type": "toggle", "label": "Show logos in grey (colour on hover)", "default": true, "variants": ["v1", "v2"] },
         { "name": "speed", "type": "select", "label": "Marquee speed", "options": { "slow": "Slow", "normal": "Normal", "fast": "Fast" }, "default": "normal", "variants": ["v2"] }
     ]

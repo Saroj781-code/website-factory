@@ -133,21 +133,38 @@ stock/") + (str_starts_with($files, 'stock/') ? 1 : 0); // library copies + dire
             $beforeAfter = array_filter($sections, fn ($s) => $s['type'] === 'before-after');
             $check(!$beforeAfter, 'warning', 'A “Before / after” section is on a medical site — patient before/after pictures should not be shown.', $url('pages.php'), 'No patient before/after pictures');
         }
-        // Insurers, TPAs and schemes as text chips: a wrong claim of empanelment must never go live.
-        $unconfirmed = [];
+        // Schools, play schools, colleges: no result or placement promises; children's photos and names only with consent.
+        if (in_array($site['business_type'] ?? '', self::EDUCATION_TYPES, true)) {
+            $claims = self::educationClaims(self::pages($dir));
+            $check(!$claims, 'warning', 'Words that read like a promise about results or jobs (' . implode(', ', array_map(fn ($w, $n) => "“{$w}”" . ($n > 1 ? " ×{$n}" : ''), array_keys($claims), $claims))
+                . ') — a school or college should not claim 100% placement, a guaranteed job or admission, or to be rank 1 / the best.', $url('pages.php'), 'No promises about results or jobs');
+        }
+        if (in_array($site['business_type'] ?? '', self::CHILDREN_TYPES, true)) {
+            $children = self::childrenContent($sections, $data);
+            if ($children && empty(SiteRepository::settings($site)['children_consent'])) {
+                $items[] = ['level' => 'warning', 'message' => 'Photos or names of children may be on the site (' . implode('; ', array_slice($children, 0, 4)) . (count($children) > 4 ? '; …' : '')
+                    . '). Were the parents asked? Tick “Parents’ permission taken” on this page once they agreed — or remove those photos and names.', 'fix' => $url('publish.php') . '#children-consent'];
+            } elseif ($children) {
+                $passed[] = 'Parents’ permission for children’s photos and names';
+            }
+        }
+        // Insurers, TPAs and schemes / board affiliation / approvals as text chips: a wrong claim must never go live.
+        $unconfirmed = []; // kind => page titles
         foreach ($sections as $s) {
             $c = json_decode((string) ($s['content_json'] ?? ''), true) ?: [];
             if ($s['type'] === 'brands' && ($s['variant'] ?? '') === 'v3' && array_filter((array) ($c['chips'] ?? []), fn ($chip) => trim((string) ($chip['text'] ?? '')) !== '')) {
+                $kind = isset(self::CHIP_KINDS[$c['chips_kind'] ?? '']) ? $c['chips_kind'] : 'insurance';
                 if (empty($c['confirmed'])) {
-                    $unconfirmed[] = $s['page_title'];
+                    $unconfirmed[$kind][] = $s['page_title'];
                 } else {
-                    $passed[] = 'Insurance / scheme list confirmed by the hospital';
+                    $passed[] = ucfirst(self::CHIP_KINDS[$kind][0]) . ' confirmed by the client';
                 }
             }
         }
-        if ($unconfirmed) {
-            $items[] = ['level' => 'error', 'message' => 'The insurance / TPA / scheme list is not confirmed (' . implode(', ', array_unique($unconfirmed))
-                . '): get the hospital’s confirmation for every name, remove the ones it is not empanelled with, then tick “Empanelment confirmed by hospital” in that section.', 'fix' => $url('pages.php')];
+        foreach ($unconfirmed as $kind => $pages) {
+            [$what, $who, $claim] = self::CHIP_KINDS[$kind];
+            $items[] = ['level' => 'error', 'message' => "The {$what} is not confirmed (" . implode(', ', array_unique($pages))
+                . "): get the {$who}’s written confirmation for every name, remove the ones that are not true ({$claim}), then tick “Confirmed by the client” in that section.", 'fix' => $url('pages.php')];
         }
 
         // --- Blueprint sample content that was never changed
@@ -183,6 +200,73 @@ stock/") + (str_starts_with($files, 'stock/') ? 1 : 0); // library copies + dire
         return self::result($items, $passed);
     }
 
+    /** Text chips (Brands section, "Text chips"): kind => [what, whose confirmation, what must be true]. */
+    public const CHIP_KINDS = [
+        'insurance'   => ['insurance / TPA / scheme list', 'hospital', 'not empanelled'],
+        'affiliation' => ['board affiliation list', 'school', 'no affiliation'],
+        'approval'    => ['list of approvals and recognition', 'institute', 'not approved'],
+        'other'       => ['list of names', 'client', 'not true'],
+    ];
+    /** Business types whose texts are checked for promises about results and jobs. */
+    public const EDUCATION_TYPES = ['playschool', 'school', 'college'];
+    /** Business types where children's photos and names need the parents' permission. */
+    public const CHILDREN_TYPES = ['playschool', 'school'];
+    private const EDUCATION_CLAIMS = '/(?<![\w])(100\s?%\s*(?:placement|placements|results?|pass|selection)|guaranteed?\s+(?:job|jobs|placement|admission|selection|success|marks|results?)|job\s+guarantee|placement\s+guarantee|rank\s*(?:no\.?\s*)?1|no\.?\s?1|number\s+one|best|top\s*1)(?![\w])/iu';
+
+    /** @return array<string, int> promise word => how often (built pages, legal pages left out) */
+    public static function educationClaims(array $pages): array
+    {
+        return self::claims($pages, self::EDUCATION_CLAIMS);
+    }
+
+    /**
+     * Where a school's site may show children: the client's own photos (not stock) in a gallery,
+     * an achievements / stats / features block, a testimonial or a team card; and names in
+     * achievement-like texts that are not marked "(Sample)".
+     * @return string[] "Gallery (Home): 3 own photo(s)" …
+     */
+    public static function childrenContent(array $sections, array $data): array
+    {
+        $own = fn (string $ref) => $ref !== '' && !str_starts_with($ref, 'stock/') && !preg_match('#^https?://#i', $ref);
+        $stockMedia = [];
+        $hashes = Engine\StockPhotos::hashes(APP_ROOT);
+        foreach ($data['media'] ?? [] as $m) { // library copies of stock photos (they come with the blueprint) are not children
+            if (!empty($m['hash']) && isset($hashes[$m['hash']])) {
+                $stockMedia['media:' . $m['id']] = true;
+                $stockMedia[(string) $m['path']] = true;
+            }
+        }
+        $found = [];
+        foreach ($sections as $s) {
+            if (!in_array($s['type'], ['gallery', 'stats', 'features', 'testimonials', 'team', 'about', 'hero'], true)) {
+                continue;
+            }
+            $c = json_decode((string) ($s['content_json'] ?? ''), true) ?: [];
+            $photos = 0;
+            array_walk_recursive($c, function ($v, $k) use (&$photos, $own, $stockMedia) {
+                if (is_string($v) && in_array($k, ['image', 'photo', 'bg_image'], true) || (is_int($k) && is_string($v) && preg_match('#^(media:\d+|uploads/)#', $v))) {
+                    $photos += $own((string) $v) && !isset($stockMedia[$v]) ? 1 : 0;
+                }
+            });
+            $label = ucfirst($s['type']) . ' (' . $s['page_title'] . ')';
+            if ($photos) {
+                $found[] = "{$label}: {$photos} own photo(s)";
+            }
+            if (in_array($s['type'], ['stats', 'features', 'testimonials'], true)) {
+                $names = 0;
+                array_walk_recursive($c, function ($v, $k) use (&$names) {
+                    if (in_array($k, ['name', 'title', 'text', 'label'], true) && is_string($v) && preg_match('/\b(?:topper|rank|scored|secured|won|winner|medal|selected)\b/i', $v) && !str_contains($v, '(Sample)') && !str_starts_with($v, 'Sample')) {
+                        $names++;
+                    }
+                });
+                if ($names) {
+                    $found[] = "{$label}: {$names} achievement(s) that may name a child";
+                }
+            }
+        }
+        return $found;
+    }
+
     /** Business types whose texts are checked for medical promises. */
     public const MEDICAL_TYPES = ['hospital', 'clinic'];
     /** Promise words, as they would be read by a patient. Legal pages are not looked at ("we do not guarantee …"). */
@@ -195,6 +279,12 @@ stock/") + (str_starts_with($files, 'stock/') ? 1 : 0); // library copies + dire
      */
     public static function medicalClaims(array $pages): array
     {
+        return self::claims($pages, self::CLAIM_WORDS);
+    }
+
+    /** @return array<string, int> */
+    private static function claims(array $pages, string $pattern): array
+    {
         $found = [];
         foreach ($pages as $path => $html) {
             if (preg_match(self::LEGAL_PATHS, $path)) {
@@ -203,7 +293,7 @@ stock/") + (str_starts_with($files, 'stock/') ? 1 : 0); // library copies + dire
             $main = preg_match('#<main\b.*?</main>#is', $html, $m) ? $m[0] : $html;
             $main = (string) preg_replace('#<(script|style|svg)\b.*?</\1>#is', ' ', $main);
             $text = html_entity_decode(strip_tags(str_replace('<', ' <', $main)), ENT_QUOTES | ENT_HTML5); // a tag is a word break
-            if (preg_match_all(self::CLAIM_WORDS, $text, $hits)) {
+            if (preg_match_all($pattern, $text, $hits)) {
                 foreach ($hits[1] as $w) {
                     $w = mb_strtolower((string) preg_replace('/\s+/', ' ', $w));
                     $found[$w] = ($found[$w] ?? 0) + 1;

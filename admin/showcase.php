@@ -35,7 +35,7 @@ if (is_post()) {
                 json_response(['ok' => !$r['leaks'] && !$r['beacon'] && !$r['errors'],
                     'text' => "{$r['pages']} page(s), {$r['files']} files" . ($r['errors'] ? ", {$r['errors']} export error(s)" : '')
                         . ($r['beacon'] ? ' · VIEW BEACON FOUND' : ' · no view beacon')
-                        . ($r['leaks'] ? ' · OTHER NUMBERS: ' . implode(' | ', array_slice($r['leaks'], 0, 6)) : ' · only your number'),
+                        . ($r['leaks'] ? ' · PROBLEMS: ' . implode(' | ', array_slice($r['leaks'], 0, 6)) : ' · only your number, no placeholders'),
                     'error' => $r['leaks'] || $r['beacon'] ? 'This site must be fixed before the ZIP is used.' : '']);
             case 'zip':
                 $r = Showcase::zipBatch(input('stamp'));
@@ -59,6 +59,7 @@ if (query('action') === 'download') { // the newest ZIPs of exports/_showcase/ o
     exit;
 }
 
+Showcase::removeStaleBatches(); // folders of an export that was not zipped
 $targets = Showcase::targets();
 $blocker = Showcase::blocker();
 $made = count(array_filter($targets, fn ($t) => $t['site'] !== null));

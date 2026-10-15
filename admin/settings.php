@@ -63,17 +63,20 @@ if (is_post()) {
                 'daily_limit' => max(1, min(500, (int) ($_POST['daily_limit'] ?? 25))),
                 'language' => isset(Pitch::LANGUAGES[$_POST['language'] ?? '']) ? $_POST['language'] : 'en',
                 'optout' => [], 'templates' => [], 'formal' => [], 'price_blueprint' => [],
+                'price_blueprint_known' => array_keys(Pitch::defaults()['price_blueprint']), // their defaults were on the form
             ];
             foreach ((array) ($_POST['price_blueprint'] ?? []) as $key => $text) { // a price text for the prospects of one blueprint
                 if (is_string($text) && BlueprintRepository::find((string) $key) && Pitch::amountOnly($line($text, 60)) !== '') {
                     $pitch['price_blueprint'][(string) $key] = Pitch::amountOnly($line($text, 60));
                 }
             }
-            foreach (Pitch::formalDefaults() as $lang => $kinds) {
-                foreach ($kinds as $kind => $default) {
-                    $text = $block($_POST['formal'][$lang][$kind] ?? '');
-                    if ($text !== '' && $text !== $default) {
-                        $pitch['formal'][$lang][$kind] = $text;
+            foreach (Pitch::formalDefaults() as $setKey => $langs) {
+                foreach ($langs as $lang => $kinds) {
+                    foreach ($kinds as $kind => $default) {
+                        $text = $block($_POST['formal'][$setKey][$lang][$kind] ?? '');
+                        if ($text !== '' && $text !== $default) {
+                            $pitch['formal'][$setKey][$lang][$kind] = $text;
+                        }
                     }
                 }
             }
@@ -99,7 +102,7 @@ if (is_post()) {
 
         case 'reset_pitch':
             $keep = Pitch::settings();
-            AppSettings::set('pitch', ['my_name' => $keep['my_name'], 'my_phone' => $keep['my_phone'], 'price' => $keep['price'], 'price_blueprint' => $keep['price_blueprint'], 'daily_limit' => $keep['daily_limit'], 'language' => $keep['language']]);
+            AppSettings::set('pitch', ['my_name' => $keep['my_name'], 'my_phone' => $keep['my_phone'], 'price' => $keep['price'], 'price_blueprint' => $keep['price_blueprint'], 'price_blueprint_known' => array_keys(Pitch::defaults()['price_blueprint']), 'daily_limit' => $keep['daily_limit'], 'language' => $keep['language']]);
             flash('success', 'Templates and opt-out lines are back to the built-in texts. Your name, phone and prices were kept.');
             redirect($self . '#pitch');
 
@@ -257,19 +260,20 @@ require __DIR__ . '/partials/header.php';
                 In follow-ups, <code>[[{if_seen}…]]</code> is kept only when the demo was opened and <code>[[{if_unseen}…]]</code> only when it was not.
                 A part in <code>[[double brackets]]</code> is left out when a field inside it is empty — so a business without a rating gets no half sentence. A price left empty: the price sentence is left out.</p>
 
-            <h3 class="h6 mt-4"><i class="bi bi-hospital"></i> Hospitals — formal templates</h3>
-            <p class="form-text mt-0">Used for a prospect whose blueprint is a hospital. English and Odia only; a prospect set to Hindi gets the English text. There is no “offer” message for hospitals. Same fields as above.</p>
+            <?php foreach (Pitch::FORMAL_SETS as $setKey => $setLabel): ?>
+            <h3 class="h6 mt-4"><i class="bi bi-<?= $setKey === 'hospital' ? 'hospital' : 'mortarboard' ?>"></i> <?= e($setLabel) ?> — own templates</h3>
+            <p class="form-text mt-0"><?= $setKey === 'playschool' ? 'Friendly and respectful.' : 'Formal.' ?> Used for a prospect whose blueprint is <?= e(implode(' / ', array_map(fn ($t) => Options::BUSINESS_TYPES[$t] ?? $t, array_keys(Pitch::SET_FOR_TYPE, $setKey, true)))) ?>. English and Odia only; a prospect set to Hindi gets the English text. No “offer” message. Same fields as above.</p>
             <?php foreach (Pitch::FORMAL_LANGUAGES as $lang): ?>
                 <div class="row g-3 mb-2" lang="<?= e($lang) ?>">
                     <?php foreach (Pitch::FORMAL_KINDS as $kind => $kindLabel): ?>
                         <div class="col-lg-3 col-md-6">
-                            <label class="form-label small fw-semibold" for="formal-<?= e($lang . '-' . $kind) ?>"><?= e(Pitch::LANGUAGES[$lang] . ' · ' . $kindLabel) ?></label>
-                            <textarea class="form-control small" id="formal-<?= e($lang . '-' . $kind) ?>" name="formal[<?= e($lang) ?>][<?= e($kind) ?>]" rows="11" maxlength="<?= Pitch::MAX_LENGTH ?>"><?= e($pitch['formal'][$lang][$kind]) ?></textarea>
+                            <label class="form-label small fw-semibold" for="formal-<?= e($setKey . '-' . $lang . '-' . $kind) ?>"><?= e(Pitch::LANGUAGES[$lang] . ' · ' . $kindLabel) ?></label>
+                            <textarea class="form-control small" id="formal-<?= e($setKey . '-' . $lang . '-' . $kind) ?>" name="formal[<?= e($setKey) ?>][<?= e($lang) ?>][<?= e($kind) ?>]" rows="11" maxlength="<?= Pitch::MAX_LENGTH ?>"><?= e($pitch['formal'][$setKey][$lang][$kind]) ?></textarea>
                         </div>
                     <?php endforeach; ?>
                 </div>
             <?php endforeach; ?>
-
+            <?php endforeach; ?>
             <h3 class="h6 mt-4"><i class="bi bi-tag"></i> Price by blueprint</h3>
             <p class="form-text mt-0">Optional. When a blueprint has an amount here, <code>{price}</code> is this amount for its prospects instead of the region’s price above. Write the amount only (₹4,999) — “Starting from” is in the templates, in each language.</p>
             <div class="row g-2 mb-3">

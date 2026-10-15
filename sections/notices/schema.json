@@ -1,0 +1,25 @@
+{
+    "label": "Notice board",
+    "description": "Dated announcements, newest first — admissions, holidays, results. A notice can link to a page, a website or one of the site’s PDF documents.",
+    "variants": {
+        "v1": "Dated list"
+    },
+    "hide_if_empty": ["items"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Notice board" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Latest announcements" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 300 },
+        { "name": "limit", "type": "number", "label": "Show the newest (0 = all)", "min": 0, "max": 50, "default": 6 },
+        {
+            "name": "items", "type": "repeater", "label": "Notices", "item_label": "notice", "max_items": 50,
+            "fields": [
+                { "name": "date", "type": "date", "label": "Date", "required": true },
+                { "name": "title", "type": "text", "label": "Title", "required": true, "max": 140 },
+                { "name": "text", "type": "textarea", "label": "Text", "max": 400, "rows": 2 },
+                { "name": "link", "type": "text", "label": "Link (optional)", "max": 300, "placeholder": "https://…, /page or #contact" },
+                { "name": "document", "type": "document", "label": "PDF (optional)" }
+            ],
+            "default": []
+        }
+    ]
+}

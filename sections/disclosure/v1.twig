@@ -1,0 +1,20 @@
+{# Only entries with a document are listed; the section is hidden when there is none (hide_if_empty "items.document"). #}
+{% set docs = c.items|filter(d => d.document) %}
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not docs %}{% include '@sections/_shared/empty.twig' with {message: 'Choose a PDF for at least one entry (Documents tab).'} %}{% endif %}
+    <ul class="doc-list">
+        {% for d in docs %}
+        <li class="doc card">
+            <span class="doc-icon" aria-hidden="true">{{ icon('file-earmark-pdf') }}</span>
+            <div class="doc-body">
+                <a class="doc-title" href="{{ d.document.url }}" target="_blank" rel="noopener">{{ d.title }}</a>
+                <span class="doc-meta">PDF{% if d.document.bytes %} · {{ d.document.bytes >= 1048576 ? (d.document.bytes / 1048576)|number_format(1) ~ ' MB' : (d.document.bytes / 1024)|round ~ ' KB' }}{% endif %}{% if d.note %} · {{ d.note }}{% endif %}</span>
+            </div>
+            <a class="btn btn-sm btn-outline doc-open" href="{{ d.document.url }}" target="_blank" rel="noopener" aria-label="Open {{ d.title }}">{{ icon('box-arrow-up-right') }}<span>Open</span></a>
+        </li>
+        {% endfor %}
+    </ul>
+</div>

@@ -19,7 +19,8 @@ $siteId = (int) $site['id'];
 $registry = SectionRegistry::instance();
 $form = (new SchemaForm(base_url()))
     ->withMediaThumbs(MediaRepository::thumbMap($siteId))
-    ->withItems(ItemCategoryRepository::optionsByType($siteId), ItemRepository::counts($siteId));
+    ->withItems(ItemCategoryRepository::optionsByType($siteId), ItemRepository::counts($siteId))
+    ->withDocuments(SiteDocuments::options($site));
 $self = admin_url('editor.php', ['page' => $pageId]);
 
 /** Section of this page (from POST/GET "id"), or a JSON 404. */

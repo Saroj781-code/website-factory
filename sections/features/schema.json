@@ -26,7 +26,8 @@
                         "hand-thumbs-up": "Thumbs up", "lightning-charge": "Lightning", "truck": "Delivery", "geo-alt": "Location",
                         "cup-hot": "Hot drink", "egg-fried": "Food", "wifi": "Wi-Fi", "tools": "Tools", "house-door": "House",
                         "car-front": "Car", "heart-pulse": "Health", "capsule": "Medicine", "hospital": "Hospital", "bandaid": "Bandage", "activity": "Pulse line", "ear": "Ear",
-                        "clipboard2-pulse": "Medical chart", "gender-female": "Women", "lungs": "Lungs", "thermometer-half": "Thermometer", "gift": "Gift", "camera": "Camera", "graph-up-arrow": "Growth"
+                        "clipboard2-pulse": "Medical chart", "gender-female": "Women", "lungs": "Lungs", "thermometer-half": "Thermometer",
+                        "book": "Book", "journal-bookmark": "Notebook", "mortarboard": "Graduation cap", "backpack": "School bag", "easel": "Easel / board", "pc-display": "Computer", "lightbulb": "Idea", "music-note-beamed": "Music", "bus-front": "School bus", "camera-video": "CCTV camera", "1-circle": "Step 1", "2-circle": "Step 2", "3-circle": "Step 3", "4-circle": "Step 4", "gift": "Gift", "camera": "Camera", "graph-up-arrow": "Growth"
                     }
                 },
                 { "name": "title", "type": "text", "label": "Title", "required": true, "max": 80 },

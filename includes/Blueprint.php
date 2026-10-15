@@ -868,6 +868,9 @@ final class Blueprint
                     continue;
                 }
                 $content = self::mapFields($def['fields'], $s['content'], function (string $type, mixed $v, array $f) use ($catIds) {
+                    if ($type === 'date' && is_string($v)) {
+                        return Engine\SchemaForm::date($v);
+                    }
                     if ($type === 'items' && is_array($v)) {
                         $v['category'] = (string) ($catIds[$f['item_type'] . '|' . ($v['category'] ?? '')] ?? '');
                     }
@@ -948,6 +951,9 @@ final class Blueprint
                         continue;
                     }
                     $content = self::mapFields($def['fields'], $s['content'], function (string $type, mixed $v, array $f) use ($catIds, &$sampleTexts) {
+                        if ($type === 'date' && is_string($v)) {
+                            return Engine\SchemaForm::date($v); // sample notices dated around the day the site is made
+                        }
                         if ($type === 'items' && is_array($v)) {
                             $v['category'] = (string) ($catIds[$f['item_type'] . '|' . ($v['category'] ?? '')] ?? '');
                             if ($v['category'] === '' && ($v['source'] ?? '') === 'category') {

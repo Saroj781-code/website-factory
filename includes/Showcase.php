@@ -30,6 +30,9 @@ final class Showcase
         'salon-demo'      => ['Demo Glow Salon', 'Salon', 'Salon'],
         'shop-demo'       => ['Demo Mart', 'Shop', 'Shop'],
         'isp-demo'        => ['Demo Fiber Net', 'Internet Provider', 'Internet Provider'],
+        'playschool-demo' => ['Demo Little Steps Play School', 'Play School', 'Play School'],
+        'school-demo'     => ['Demo Public School', 'School', 'School'],
+        'college-demo'    => ['Demo College of Science & Management', 'College / Institute', 'College'],
     ];
     private const BANNER = 'Ye ek sample website hai — apne business ke liye aisi website chahiye? WhatsApp karein';
     private const CTA_HEADING = 'Apne business ke liye aisi website chahiye?';
@@ -168,7 +171,7 @@ final class Showcase
             if ($s['type'] === 'brands' && ($s['variant'] ?? '') === 'v3') {
                 SectionRepository::delete($s); // no sample list of insurers / schemes in public
             } elseif ($s['type'] === 'faq' && is_array($c['items'] ?? null)) {
-                $kept = array_values(array_filter($c['items'], fn ($q) => !preg_match('/insurance|scheme|empanel|TPA/i', (string) ($q['question'] ?? '') . ' ' . (string) ($q['answer'] ?? ''))));
+                $kept = array_values(array_filter($c['items'], fn ($q) => !preg_match('/insurance|scheme|empanel|TPA|affiliat|AICTE|NAAC|approv|recogni/i', (string) ($q['question'] ?? '') . ' ' . (string) ($q['answer'] ?? ''))));
                 if (count($kept) !== count($c['items'])) {
                     SectionRepository::saveContent((int) $s['id'], ['items' => $kept] + $c);
                 }
@@ -176,6 +179,11 @@ final class Showcase
                 $kept = array_values(array_filter($c['items'], fn ($f) => !preg_match('/cashless|TPA|insurance/i', (string) ($f['title'] ?? '') . ' ' . (string) ($f['text'] ?? ''))));
                 if (count($kept) !== count($c['items'])) {
                     SectionRepository::saveContent((int) $s['id'], ['items' => $kept] + $c);
+                }
+            } elseif (in_array($s['type'], ['team', 'testimonials'], true) && is_array($c['items'] ?? null)) {
+                $marked = array_map(fn ($it) => is_array($it) ? self::samplePerson($it, $s['type']) : $it, $c['items']);
+                if ($marked !== $c['items']) { // "Doctor name 1" / "Customer name 1" never go public
+                    SectionRepository::saveContent((int) $s['id'], ['items' => $marked] + $c);
                 }
             } elseif ($s['type'] === 'cta' && ($c['heading'] ?? '') === self::CTA_HEADING) {
                 $hasCta = true;
@@ -189,6 +197,21 @@ final class Showcase
                 'secondary_cta' => ['label' => '', 'type' => 'call', 'value' => ''],
             ]);
         }
+    }
+
+    /** A placeholder person of an older blueprint → a clearly marked sample (and never a "Google" review). */
+    public static function samplePerson(array $it, string $type): array
+    {
+        $doctors = ['Doctor name 1' => 'Dr. R. Sharma (Sample)', 'Doctor name 2' => 'Dr. P. Mohanty (Sample)', 'Doctor name 3' => 'Dr. S. Rath (Sample)'];
+        if ($type === 'team' && isset($doctors[$it['name'] ?? ''])) {
+            $it['name'] = $doctors[$it['name']];
+        }
+        if ($type === 'testimonials' && preg_match('/^Customer name(?: \d+)?$/i', trim((string) ($it['name'] ?? '')))) {
+            $it['name'] = 'Customer (Sample)';
+            $it['text'] = str_starts_with((string) ($it['text'] ?? ''), 'Sample:') ? $it['text'] : 'Sample: ' . ($it['text'] ?? '');
+            $it['review_source'] = 'other';
+        }
+        return $it;
     }
 
     // ------------------------------------------------------------------ export
@@ -212,7 +235,7 @@ final class Showcase
         $m = ExportRepository::buildOnly($site, $dir);
         $index = (string) @file_get_contents($dir . '/index.html');
         return ['slug' => $slug, 'pages' => (int) $m['report']['stats']['pages'], 'files' => (int) $m['report']['stats']['files'], 'errors' => count($m['report']['errors']),
-                'leaks' => self::leaks($dir, self::phone()), 'beacon' => str_contains($index, 'data-track=')];
+                'leaks' => array_merge(self::leaks($dir, self::phone()), self::placeholdersLeft($dir)), 'beacon' => str_contains($index, 'data-track=')];
     }
 
     /**
@@ -239,6 +262,25 @@ final class Showcase
             }
         }
         return array_values(array_unique($found));
+    }
+
+    /** Placeholder text that was never filled in: {business}, “Your Business Name”, “Your City” … @return string[] "page: what" */
+    public static function placeholdersLeft(string $dir): array
+    {
+        $found = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (!$file->isFile() || !in_array(strtolower($file->getExtension()), ['html', 'xml', 'json', 'txt', 'webmanifest'], true)) {
+                continue;
+            }
+            $page = str_replace('\\', '/', substr($file->getPathname(), strlen($dir) + 1));
+            $text = (string) file_get_contents($file->getPathname());
+            if (preg_match_all('/\{(business|phone|whatsapp|email|address|city|tagline|year|my_name|my_phone|price|demo_link)\}|Your Business Name|Your City|Your Tagline|Doctor name \d|Customer name|Service (?:one|two|three)/i', $text, $m)) {
+                foreach (array_unique($m[0]) as $hit) {
+                    $found[] = "{$page}: placeholder “{$hit}”";
+                }
+            }
+        }
+        return $found;
     }
 
     /** @return array<int, array{0: string, 1: string}> [where, number] */
@@ -291,6 +333,19 @@ final class Showcase
         rsort($all);
         array_map('unlink', array_slice($all, 3));
         return ['file' => 'exports/_showcase/showcase-' . $stamp . '.zip', 'bytes' => (int) filesize($file), 'sites' => count($slugs)];
+    }
+
+    /** Batch folders left by an export that was not zipped (a site had a problem): gone after 10 minutes. */
+    public static function removeStaleBatches(): int
+    {
+        $n = 0;
+        foreach (glob(APP_ROOT . '/exports/_showcase/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            if (preg_match('/^\d{8}-\d{6}$/', basename($dir)) && filemtime($dir) < time() - 600) {
+                self::removeDir($dir);
+                $n++;
+            }
+        }
+        return $n;
     }
 
     private static function removeDir(string $dir): void

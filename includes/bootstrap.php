@@ -67,6 +67,7 @@ require __DIR__ . '/Places.php';
 require __DIR__ . '/ProspectGoogle.php';
 require __DIR__ . '/WebsiteCheck.php';
 require __DIR__ . '/Showcase.php';
+require __DIR__ . '/SiteDocuments.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

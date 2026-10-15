@@ -22,6 +22,8 @@ final class SchemaForm
     /** @param string $assetBase base URL used to show thumbnails of local image paths */
     /** @var array<string,string> "media:ID" => thumbnail URL (set by pages that show image fields) */
     private array $mediaThumbs = [];
+    /** @var array<string, string> */
+    private array $documents = [];
 
     public function __construct(private readonly string $assetBase = '')
     {
@@ -41,6 +43,19 @@ final class SchemaForm
     }
 
     /** Thumbnails for media library references in image/gallery fields. */
+    /** PDF documents of the site for "document" fields: id => label (SiteDocuments::options). */
+    public function withDocuments(array $options): self
+    {
+        $this->documents = $options;
+        return $this;
+    }
+
+    /** A date value: "2026-10-01" as it is; "-3d" / "+7d" (blueprint sample dates) → that many days from today. */
+    public static function date(string $value): string
+    {
+        return preg_match('/^([+-]\d{1,3})d$/', trim($value), $m) ? date('Y-m-d', (int) strtotime($m[1] . ' days')) : $value;
+    }
+
     public function withMediaThumbs(array $thumbs): self
     {
         $this->mediaThumbs = $thumbs;
@@ -201,6 +216,17 @@ final class SchemaForm
             case 'toggle':
                 return in_array($raw, ['1', 'on', 'true', 1, true], true);
 
+            case 'document': // the id of one of the site's PDF documents
+                $value = is_string($raw) ? trim($raw) : '';
+                if ($value !== '' && !preg_match('/^[a-f0-9]{16}$/', $value)) {
+                    $errors[$path] = "{$label}: choose one of the site’s documents.";
+                    return '';
+                }
+                if ($required && $value === '') {
+                    $errors[$path] = "{$label} is required.";
+                }
+                return $value;
+
             case 'color':
                 $value = is_string($raw) ? trim($raw) : '';
                 if ($value === '') {
@@ -223,6 +249,9 @@ final class SchemaForm
                         $errors[$path] = "{$label} is required.";
                     }
                     return '';
+                }
+                if (preg_match('/^[+-]\d{1,3}d$/', $value)) {
+                    return $value; // relative (blueprints): days from the day it is used — see self::date()
                 }
                 if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
                     $errors[$path] = "{$label}: use a date like 2026-10-01.";
@@ -405,6 +434,8 @@ final class SchemaForm
                 . '<button class="btn btn-outline-secondary" type="button" data-color-clear title="Use theme default"><i class="bi bi-x-lg"></i></button>'
                 . '</div>',
             'date'     => '<input type="date" class="form-control' . $invalid . '"' . $attrs . ' value="' . self::h($value) . '">',
+            'document' => '<select class="form-select' . $invalid . '"' . $attrs . '>' . $this->options(['' => '— none —'] + $this->documents + ($value !== '' && !isset($this->documents[$value]) ? [(string) $value => '(deleted document)'] : []), (string) $value) . '</select>'
+                . '<div class="form-text">PDF files are added on the site’s <strong>Documents</strong> tab.</div>',
             'cta'      => $this->ctaControl($id, $name, $path, $value, $errors),
             'items'    => $this->itemsControl($f, $id, $name, $path, $value, $errors),
             'html'     => '<textarea class="form-control font-monospace small' . $invalid . '"' . $attrs . ' rows="' . (int) ($f['rows'] ?? 12) . '" spellcheck="false">' . self::h($value) . '</textarea>'

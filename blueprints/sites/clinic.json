@@ -367,7 +367,7 @@
                         },
                         "items": [
                             {
-                                "name": "Doctor name 1",
+                                "name": "Dr. R. Sharma (Sample)",
                                 "role": "General Physician",
                                 "qualification": "MBBS, MD (Medicine)",
                                 "experience": "15 years",
@@ -375,7 +375,7 @@
                                 "photo": ""
                             },
                             {
-                                "name": "Doctor name 2",
+                                "name": "Dr. P. Mohanty (Sample)",
                                 "role": "Paediatrician",
                                 "qualification": "MBBS, DCH",
                                 "experience": "10 years",
@@ -383,7 +383,7 @@
                                 "photo": ""
                             },
                             {
-                                "name": "Doctor name 3",
+                                "name": "Dr. S. Rath (Sample)",
                                 "role": "Gynaecologist",
                                 "qualification": "MBBS, MS (O&G)",
                                 "experience": "12 years",
@@ -587,27 +587,27 @@
                         },
                         "items": [
                             {
-                                "name": "Customer name 1",
-                                "text": "The doctor listened patiently and explained the medicines clearly. No long wait.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: The doctor listened patiently and explained the medicines clearly. No long wait.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             },
                             {
-                                "name": "Customer name 2",
-                                "text": "Got my reports on WhatsApp the same evening. Very clean clinic.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: Got my reports on WhatsApp the same evening. Very clean clinic.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             },
                             {
-                                "name": "Customer name 3",
-                                "text": "Very good with children. My son was not scared at all.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: Very good with children. My son was not scared at all.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             }
                         ],

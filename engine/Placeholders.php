@@ -11,7 +11,7 @@ namespace Engine;
  */
 final class Placeholders
 {
-    public const KEYS = ['business', 'phone', 'whatsapp', 'email', 'address', 'city', 'tagline'];
+    public const KEYS = ['business', 'phone', 'whatsapp', 'email', 'address', 'city', 'tagline', 'year'];
 
     /** @var array<string,string> "{key}" => value */
     private array $map = [];

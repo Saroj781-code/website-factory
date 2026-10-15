@@ -1,0 +1,940 @@
+{
+    "format": 1,
+    "name": "Play School",
+    "business_type": "playschool",
+    "website_type": "single",
+    "region": "IN",
+    "stock_folder": "playschool",
+    "theme": {
+        "preset": "creative",
+        "choices": [],
+        "colors": [],
+        "overrides": [],
+        "custom_css": ""
+    },
+    "preset_layer": null,
+    "settings": {
+        "header": {
+            "variant": "",
+            "settings": {
+                "sticky": true,
+                "shrink": true,
+                "mobile_menu": "slide",
+                "logo_height": 42,
+                "cta": {
+                    "label": "Enquire now",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "topbar_phone": true,
+                "topbar_email": false,
+                "topbar_hours": "",
+                "topbar_offer": ""
+            }
+        },
+        "footer": {
+            "variant": "",
+            "settings": {
+                "about": "{tagline}",
+                "show_columns": true,
+                "show_hours": true,
+                "show_social": true,
+                "banner_heading": "Questions about admission at {business}?",
+                "banner_text": "Message us on WhatsApp — we reply during school hours.",
+                "banner_cta": {
+                    "label": "Ask on WhatsApp",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "copyright": "© {year} {business}. All rights reserved.",
+                "credit": true,
+                "credit_url": ""
+            }
+        },
+        "elements": {
+            "variant": "",
+            "settings": {
+                "floating": "whatsapp",
+                "floating_side": "right",
+                "whatsapp_message": "Hello {business}, I would like to know about admission.",
+                "bottom_bar": true,
+                "bottom_bar_items": [
+                    {
+                        "action": "call",
+                        "label": "Call"
+                    },
+                    {
+                        "action": "whatsapp",
+                        "label": "Enquiry"
+                    },
+                    {
+                        "action": "direction",
+                        "label": "Directions"
+                    }
+                ],
+                "announce": false,
+                "announce_text": "",
+                "announce_link": "",
+                "announce_bg": "",
+                "announce_color": "",
+                "announce_start": "",
+                "announce_end": "",
+                "back_to_top": true,
+                "dark_toggle": true
+            }
+        },
+        "seo": {
+            "title_pattern": "{page} | {site}, {city}",
+            "home_title": "{site} — Play School in {city}",
+            "delay_tracking": true
+        },
+        "region": "IN"
+    },
+    "pages": [
+        {
+            "title": "Home",
+            "slug": "home",
+            "type": "normal",
+            "in_menu": 1,
+            "sections": [
+                {
+                    "type": "hero",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Admissions open {year}",
+                        "heading": "{business}",
+                        "text": "<p>A safe, happy place to play, learn and grow — Playgroup to UKG, and day care, in {city}.</p>",
+                        "image": "stock/playschool/classroom.jpg",
+                        "image_alt": "A classroom at {business}",
+                        "overlay": 55,
+                        "primary_cta": {
+                            "label": "Enquire on WhatsApp",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "Call us",
+                            "type": "call",
+                            "value": ""
+                        },
+                        "images": [],
+                        "slides": [],
+                        "badges": [],
+                        "offer_badge": "Flat 20% off",
+                        "offer_note": "On your first order",
+                        "highlights": "",
+                        "show_status": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "services",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Programmes",
+                        "heading": "Programmes for every age",
+                        "intro": "Ages and timings below are samples — the school sets its own.",
+                        "columns": "3",
+                        "source": "library",
+                        "library": {
+                            "source": "category",
+                            "category": "Programmes",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "group": false,
+                        "items": [
+                            {
+                                "icon": "star",
+                                "title": "Service one",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            },
+                            {
+                                "icon": "award",
+                                "title": "Service two",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            },
+                            {
+                                "icon": "clock",
+                                "title": "Service three",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            }
+                        ],
+                        "cta": {
+                            "label": "Ask about a service",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Why parents choose us",
+                        "heading": "Safe, caring and full of play",
+                        "intro": "",
+                        "image": "",
+                        "image_alt": "",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "camera-video",
+                                "title": "CCTV in every room",
+                                "text": "Classrooms, play area and the entrance are watched all day."
+                            },
+                            {
+                                "icon": "people",
+                                "title": "Trained women staff",
+                                "text": "Teachers and helpers trained in early-years care and first aid."
+                            },
+                            {
+                                "icon": "bus-front",
+                                "title": "Safe transport",
+                                "text": "School van with a woman attendant on every trip."
+                            },
+                            {
+                                "icon": "cup-hot",
+                                "title": "Healthy snacks",
+                                "text": "Fresh, home-style snacks — tell us about any allergy."
+                            },
+                            {
+                                "icon": "emoji-smile",
+                                "title": "Small classes",
+                                "text": "A few children per teacher, so every child is noticed."
+                            },
+                            {
+                                "icon": "palette",
+                                "title": "Learning through play",
+                                "text": "Art, music, stories and outdoor play every day."
+                            }
+                        ],
+                        "cta": {
+                            "label": "",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Why us",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "A day at school",
+                        "heading": "What a day looks like",
+                        "intro": "A sample day — the routine changes with age and season.",
+                        "image": "stock/playschool/art-room.jpg",
+                        "image_alt": "Activity room at {business}",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "clock",
+                                "title": "9:30 — Circle time",
+                                "text": "Songs, greetings and the day’s theme."
+                            },
+                            {
+                                "icon": "lightbulb",
+                                "title": "10:00 — Learn through play",
+                                "text": "Letters, numbers, shapes and colours."
+                            },
+                            {
+                                "icon": "cup-hot",
+                                "title": "10:45 — Snack time",
+                                "text": "Washing hands, eating together."
+                            },
+                            {
+                                "icon": "music-note-beamed",
+                                "title": "11:00 — Art and music",
+                                "text": "Drawing, clay, rhymes and dance."
+                            },
+                            {
+                                "icon": "house-door",
+                                "title": "11:45 — Outdoor play",
+                                "text": "Slides, swings and sand play."
+                            },
+                            {
+                                "icon": "book",
+                                "title": "12:15 — Story time",
+                                "text": "A story, then home time."
+                            }
+                        ],
+                        "cta": {
+                            "label": "",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "A day at school",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gallery",
+                        "heading": "Inside {business}",
+                        "intro": "",
+                        "images": [
+                            "stock/playschool/bright-room.jpg",
+                            "stock/playschool/wall-art.jpg",
+                            "stock/playschool/crayons.jpg",
+                            "stock/playschool/playground-slides.jpg",
+                            "stock/playschool/swings.jpg",
+                            "stock/playschool/classroom.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "pricing",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Fees",
+                        "heading": "Fees from",
+                        "intro": "Sample fees — the school sets its own. Admission fee and transport are separate.",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 3,
+                            "sort": "manual"
+                        },
+                        "popular_label": "Most chosen",
+                        "note": "Ask us about sibling concession.",
+                        "cta": {
+                            "label": "Ask about fees",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Fees",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "testimonials",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Parents say",
+                        "heading": "What parents tell us",
+                        "intro": "Sample feedback — to be replaced with real feedback given with consent.",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Parent (Sample)",
+                                "text": "Sample: The teachers send a photo update every day, so we always know how the day went.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "other",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Parent (Sample)",
+                                "text": "Sample: Clean rooms, caring staff and the van attendant is very careful at pickup.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "other",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Parent (Sample)",
+                                "text": "Sample: Our child looks forward to going every morning.",
+                                "rating": "4",
+                                "location": "",
+                                "review_source": "other",
+                                "photo": ""
+                            }
+                        ],
+                        "show_summary": false,
+                        "reviews_link": ""
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "faq",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "FAQ",
+                        "heading": "Parents often ask",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "question": "From what age can my child join?",
+                                "answer": "Playgroup starts at about 1.5 years. See the programmes above for each age group."
+                            },
+                            {
+                                "question": "What are the timings?",
+                                "answer": "Classes run in the morning; day care continues into the afternoon. See the Timings section."
+                            },
+                            {
+                                "question": "Who can pick up my child?",
+                                "answer": "Only the parents or persons you register with us, carrying the school’s pickup card. We call you before handing a child to anyone else."
+                            },
+                            {
+                                "question": "Do you provide transport?",
+                                "answer": "Yes, a school van with a woman attendant covers nearby areas. Ask us about your route."
+                            },
+                            {
+                                "question": "What should my child bring?",
+                                "answer": "A water bottle, a spare set of clothes and a small towel. Snacks are provided."
+                            },
+                            {
+                                "question": "How do I take admission?",
+                                "answer": "Message us on WhatsApp or visit the school with your child. Bring the birth certificate and two photographs."
+                            }
+                        ],
+                        "open_first": true,
+                        "help_title": "Still have a question?",
+                        "help_text": "Message us on WhatsApp — we reply during school hours.",
+                        "cta": {
+                            "label": "Ask on WhatsApp",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "schema": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "timings",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Timings",
+                        "heading": "School and day-care hours",
+                        "intro": "",
+                        "show_status": true,
+                        "show_contact": true,
+                        "note": "Day care till 6 pm on weekdays (sample)."
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Timings",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "map",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Find us",
+                        "heading": "How to reach {business}",
+                        "intro": "",
+                        "landmark": "",
+                        "height": "md",
+                        "show_hours": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Location",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "contact",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Contact",
+                        "heading": "Book a visit",
+                        "intro": "Tell us your child’s name and age, and a time that suits you to visit.",
+                        "show_form": true,
+                        "form_title": "Admission enquiry",
+                        "button_label": "Send on WhatsApp",
+                        "show_map": false,
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Contact",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                }
+            ]
+        }
+    ],
+    "categories": [
+        {
+            "type": "service",
+            "name": "Programmes",
+            "image": ""
+        }
+    ],
+    "items": [
+        {
+            "type": "service",
+            "category": "Programmes",
+            "name": "Playgroup",
+            "short": "Age 1.5 – 2.5 years",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Enquire on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "emoji-smile",
+                "duration": "9:30 am – 12:00 noon"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Programmes",
+            "name": "Nursery",
+            "short": "Age 2.5 – 3.5 years",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Enquire on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "palette",
+                "duration": "9:30 am – 12:30 pm"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Programmes",
+            "name": "LKG",
+            "short": "Age 3.5 – 4.5 years",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Enquire on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "book",
+                "duration": "9:00 am – 1:00 pm"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Programmes",
+            "name": "UKG",
+            "short": "Age 4.5 – 5.5 years",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Enquire on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "backpack",
+                "duration": "9:00 am – 1:00 pm"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Programmes",
+            "name": "Day care",
+            "short": "Age 1.5 – 6 years",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Enquire on WhatsApp",
+                "value": ""
+            },
+            "extra": {
+                "icon": "house-door",
+                "duration": "till 6:00 pm"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Playgroup (Sample)",
+            "short": "Monthly fee",
+            "long": "<ul><li>Morning programme</li><li>Snacks</li><li>Activity kit</li></ul>",
+            "price": 1500,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "per month",
+                "ott": "",
+                "data": "",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Nursery – UKG (Sample)",
+            "short": "Monthly fee",
+            "long": "<ul><li>Morning programme</li><li>Snacks</li><li>Books and activity kit</li></ul>",
+            "price": 2000,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "per month",
+                "ott": "",
+                "data": "",
+                "highlighted": true
+            },
+            "featured": 1,
+            "status": "active"
+        },
+        {
+            "type": "plan",
+            "category": "",
+            "name": "Day care (Sample)",
+            "short": "Monthly fee",
+            "long": "<ul><li>Till 6 pm on weekdays</li><li>Lunch and snacks</li><li>Rest time</li></ul>",
+            "price": 2500,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "speed": "",
+                "validity": "per month",
+                "ott": "",
+                "data": "",
+                "highlighted": false
+            },
+            "featured": 0,
+            "status": "active"
+        }
+    ],
+    "form": null,
+    "created": "2026-10-15T00:00:00+05:30"
+}

@@ -572,27 +572,27 @@
                         },
                         "items": [
                             {
-                                "name": "Customer name 1",
-                                "text": "Connection was installed the next day and the speed is what they promised.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: Connection was installed the next day and the speed is what they promised.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             },
                             {
-                                "name": "Customer name 2",
-                                "text": "When the line was cut during road work, they fixed it in three hours.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: When the line was cut during road work, they fixed it in three hours.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             },
                             {
-                                "name": "Customer name 3",
-                                "text": "Using it for my shop’s CCTV and billing. No downtime in months.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: Using it for my shop’s CCTV and billing. No downtime in months.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             }
                         ],

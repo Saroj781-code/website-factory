@@ -67,6 +67,13 @@ if (is_post()) {
             flash('success', 'Publish settings saved.');
             redirect($self);
 
+        case 'children_consent': // schools and play schools: the parents agreed to the children's photos and names
+            $settings = SiteRepository::settings($site);
+            $settings['children_consent'] = input('consent') === '1';
+            SiteRepository::saveSettings($siteId, $settings);
+            flash('success', $settings['children_consent'] ? 'Saved: the parents’ permission is noted for this site.' : 'Saved: no permission noted.');
+            redirect($self . '#children-consent');
+
         case 'checklist':
             json_response(['ok' => true, 'checklist' => PublishChecklist::run($site)]);
 
@@ -149,6 +156,22 @@ require __DIR__ . '/partials/site_tabs.php';
             </div>
             <div class="card-body small" data-checklist-body><span class="spinner-border spinner-border-sm"></span> Checking the site…</div>
         </div>
+
+        <?php if (in_array($site['business_type'], PublishChecklist::CHILDREN_TYPES, true)): $consent = !empty(SiteRepository::settings($site)['children_consent']); ?>
+        <form class="card shadow-sm mb-3" id="children-consent" method="post" action="<?= e($self) ?>">
+            <?= csrf_field() ?><input type="hidden" name="action" value="children_consent">
+            <div class="card-header bg-body fw-semibold"><i class="bi bi-people"></i> Children on the site</div>
+            <div class="card-body small">
+                <div class="form-check mb-2">
+                    <input type="hidden" name="consent" value="0">
+                    <input class="form-check-input" type="checkbox" id="consent" name="consent" value="1"<?= $consent ? ' checked' : '' ?>>
+                    <label class="form-check-label" for="consent">Parents’ permission taken for every photo and name of a child on this website</label>
+                </div>
+                <p class="text-secondary mb-2">Until this is ticked, the checklist warns when the client’s own photos (gallery, achievements, reviews) or achievement texts with names are on the site. Prefer photos from behind, groups from a distance, or no children at all.</p>
+                <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+            </div>
+        </form>
+        <?php endif; ?>
 
         <!-- Export now -->
         <div class="card shadow-sm mb-3">

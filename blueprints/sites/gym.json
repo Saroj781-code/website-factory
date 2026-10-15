@@ -490,27 +490,27 @@
                         },
                         "items": [
                             {
-                                "name": "Customer name 1",
-                                "text": "Lost 9 kg in four months. The trainers actually correct your form.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: Lost 9 kg in four months. The trainers actually correct your form.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             },
                             {
-                                "name": "Customer name 2",
-                                "text": "Clean, never too crowded in the morning batch, and good music.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: Clean, never too crowded in the morning batch, and good music.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             },
                             {
-                                "name": "Customer name 3",
-                                "text": "I was a complete beginner and never felt out of place.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: I was a complete beginner and never felt out of place.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             }
                         ],

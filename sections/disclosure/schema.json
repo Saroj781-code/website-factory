@@ -1,0 +1,22 @@
+{
+    "label": "Public disclosure (documents)",
+    "description": "A list of PDF documents — e.g. a CBSE school’s Mandatory Public Disclosure. Hidden on the site until at least one entry has a document. Add the PDFs on the site’s Documents tab.",
+    "variants": {
+        "v1": "Document list"
+    },
+    "hide_if_empty": ["items.document"],
+    "fields": [
+        { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Disclosure" },
+        { "name": "heading", "type": "text", "label": "Heading", "required": true, "max": 120, "default": "Mandatory Public Disclosure" },
+        { "name": "intro", "type": "textarea", "label": "Intro", "max": 400 },
+        {
+            "name": "items", "type": "repeater", "label": "Documents", "item_label": "document", "max_items": 40,
+            "fields": [
+                { "name": "title", "type": "text", "label": "Title", "required": true, "max": 140, "placeholder": "Affiliation letter" },
+                { "name": "document", "type": "document", "label": "PDF" },
+                { "name": "note", "type": "text", "label": "Note", "max": 160 }
+            ],
+            "default": []
+        }
+    ]
+}

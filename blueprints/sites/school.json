@@ -1,0 +1,1050 @@
+{
+    "format": 1,
+    "name": "School",
+    "business_type": "school",
+    "website_type": "single",
+    "region": "IN",
+    "stock_folder": "school",
+    "theme": {
+        "preset": "minimal",
+        "choices": [],
+        "colors": [],
+        "overrides": [],
+        "custom_css": ""
+    },
+    "preset_layer": null,
+    "settings": {
+        "header": {
+            "variant": "",
+            "settings": {
+                "sticky": true,
+                "shrink": true,
+                "mobile_menu": "slide",
+                "logo_height": 42,
+                "cta": {
+                    "label": "Enquire now",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "topbar_phone": true,
+                "topbar_email": false,
+                "topbar_hours": "",
+                "topbar_offer": ""
+            }
+        },
+        "footer": {
+            "variant": "",
+            "settings": {
+                "about": "{tagline}",
+                "show_columns": true,
+                "show_hours": true,
+                "show_social": true,
+                "banner_heading": "Questions about admission at {business}?",
+                "banner_text": "Message us on WhatsApp — we reply during school hours.",
+                "banner_cta": {
+                    "label": "Ask on WhatsApp",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "copyright": "© {year} {business}. All rights reserved.",
+                "credit": true,
+                "credit_url": ""
+            }
+        },
+        "elements": {
+            "variant": "",
+            "settings": {
+                "floating": "whatsapp",
+                "floating_side": "right",
+                "whatsapp_message": "Hello {business}, I would like to know about admission.",
+                "bottom_bar": true,
+                "bottom_bar_items": [
+                    {
+                        "action": "call",
+                        "label": "Call"
+                    },
+                    {
+                        "action": "whatsapp",
+                        "label": "Enquiry"
+                    },
+                    {
+                        "action": "direction",
+                        "label": "Directions"
+                    }
+                ],
+                "announce": true,
+                "announce_text": "Admissions open for {year} — enquire on WhatsApp",
+                "announce_link": "#contact",
+                "announce_bg": "",
+                "announce_color": "",
+                "announce_start": "",
+                "announce_end": "",
+                "back_to_top": true,
+                "dark_toggle": true
+            }
+        },
+        "seo": {
+            "title_pattern": "{page} | {site}, {city}",
+            "home_title": "{site} — School in {city}",
+            "delay_tracking": true
+        },
+        "region": "IN"
+    },
+    "pages": [
+        {
+            "title": "Home",
+            "slug": "home",
+            "type": "normal",
+            "in_menu": 1,
+            "sections": [
+                {
+                    "type": "hero",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Admissions open {year}",
+                        "heading": "{business}",
+                        "text": "<p>A school in {city} from Nursery to Class XII — classes, labs, library, sports and transport.</p>",
+                        "image": "stock/school/classroom.jpg",
+                        "image_alt": "A classroom at {business}",
+                        "overlay": 60,
+                        "primary_cta": {
+                            "label": "Admission enquiry",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "Call the office",
+                            "type": "call",
+                            "value": ""
+                        },
+                        "images": [],
+                        "slides": [],
+                        "badges": [],
+                        "offer_badge": "Flat 20% off",
+                        "offer_note": "On your first order",
+                        "highlights": "",
+                        "show_status": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "about",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Principal’s message",
+                        "heading": "Welcome to {business}",
+                        "text": "<p>Sample message: Every child is different, and our teachers work to know each one — their interests, their strengths and what they find difficult. We want our students to leave school curious, kind and ready for what comes next.</p><p>— Principal (Sample)</p>",
+                        "image": "",
+                        "image_alt": "",
+                        "stats": [],
+                        "cta": {
+                            "label": "Talk to the office",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "brands",
+                    "variant": "v3",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Affiliation",
+                        "heading": "Boards and affiliation",
+                        "chips_kind": "affiliation",
+                        "intro": "Sample list — the school confirms its own board and affiliation number.",
+                        "logos": [],
+                        "grayscale": true,
+                        "speed": "normal",
+                        "chips": [
+                            {
+                                "text": "CBSE"
+                            },
+                            {
+                                "text": "ICSE"
+                            },
+                            {
+                                "text": "State Board"
+                            },
+                            {
+                                "text": "Odisha Board (BSE / CHSE)"
+                            }
+                        ],
+                        "note": "Affiliation number: (sample)",
+                        "confirmed": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "services",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Academics",
+                        "heading": "Classes we teach",
+                        "intro": "Streams and subjects are samples — the school lists its own.",
+                        "columns": "3",
+                        "source": "library",
+                        "library": {
+                            "source": "category",
+                            "category": "Academics",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "group": false,
+                        "items": [
+                            {
+                                "icon": "star",
+                                "title": "Service one",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            },
+                            {
+                                "icon": "award",
+                                "title": "Service two",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            },
+                            {
+                                "icon": "clock",
+                                "title": "Service three",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            }
+                        ],
+                        "cta": {
+                            "label": "Ask about a service",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Facilities",
+                        "heading": "Facilities at {business}",
+                        "intro": "",
+                        "image": "",
+                        "image_alt": "",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "easel",
+                                "title": "Smart classes",
+                                "text": "Classrooms with projectors and digital boards."
+                            },
+                            {
+                                "icon": "lightbulb",
+                                "title": "Science labs",
+                                "text": "Physics, chemistry and biology labs."
+                            },
+                            {
+                                "icon": "pc-display",
+                                "title": "Computer lab",
+                                "text": "A computer for every student in the lab period."
+                            },
+                            {
+                                "icon": "book",
+                                "title": "Library",
+                                "text": "Books, magazines and a quiet reading room."
+                            },
+                            {
+                                "icon": "trophy",
+                                "title": "Sports",
+                                "text": "Playground, indoor games and coaching."
+                            },
+                            {
+                                "icon": "bus-front",
+                                "title": "Transport",
+                                "text": "School buses on routes across the city."
+                            },
+                            {
+                                "icon": "house-door",
+                                "title": "Hostel",
+                                "text": "Separate hostels with wardens (where available)."
+                            }
+                        ],
+                        "cta": {
+                            "label": "",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Facilities",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "notices",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Notice board",
+                        "heading": "Latest announcements",
+                        "intro": "",
+                        "limit": 6,
+                        "items": [
+                            {
+                                "date": "-3d",
+                                "title": "Admissions open for the new session (Sample)",
+                                "text": "Forms are available at the school office and on WhatsApp.",
+                                "link": "#contact",
+                                "document": ""
+                            },
+                            {
+                                "date": "+7d",
+                                "title": "Parent–teacher meeting (Sample)",
+                                "text": "Upcoming: 10 am to 1 pm, in the classrooms.",
+                                "link": "",
+                                "document": ""
+                            },
+                            {
+                                "date": "-10d",
+                                "title": "Science exhibition — thank you, parents (Sample)",
+                                "text": "Photos are on the school notice board.",
+                                "link": "",
+                                "document": ""
+                            },
+                            {
+                                "date": "-20d",
+                                "title": "Holiday list for the year (Sample)",
+                                "text": "Ask the office for a printed copy.",
+                                "link": "",
+                                "document": ""
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Notices",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "stats",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Achievements",
+                        "heading": "{business} in numbers",
+                        "items": [
+                            {
+                                "value": "25",
+                                "prefix": "",
+                                "suffix": "+",
+                                "label": "Years of teaching (sample figure)"
+                            },
+                            {
+                                "value": "1200",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Students (sample figure)"
+                            },
+                            {
+                                "value": "60",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Teachers (sample figure)"
+                            },
+                            {
+                                "value": "30",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Clubs and activities (sample figure)"
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gallery",
+                        "heading": "Around the school",
+                        "intro": "",
+                        "images": [
+                            "stock/school/classroom-sunlit.jpg",
+                            "stock/school/science-lab.jpg",
+                            "stock/school/library-books.jpg",
+                            "stock/school/test-tubes.jpg",
+                            "stock/school/sports-courts.jpg",
+                            "stock/school/classroom.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Admission",
+                        "heading": "How admission works",
+                        "intro": "",
+                        "image": "",
+                        "image_alt": "",
+                        "columns": "4",
+                        "items": [
+                            {
+                                "icon": "1-circle",
+                                "title": "Enquiry",
+                                "text": "Message us on WhatsApp or visit the office."
+                            },
+                            {
+                                "icon": "2-circle",
+                                "title": "School visit",
+                                "text": "See the classrooms and meet the teachers."
+                            },
+                            {
+                                "icon": "3-circle",
+                                "title": "Registration",
+                                "text": "Fill in the form with the birth certificate and last report card."
+                            },
+                            {
+                                "icon": "4-circle",
+                                "title": "Interaction",
+                                "text": "A short, friendly interaction, then confirmation of the seat."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Start an enquiry",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Admission",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "disclosure",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Disclosure",
+                        "heading": "Mandatory Public Disclosure",
+                        "intro": "Documents published as required by the board.",
+                        "items": [
+                            {
+                                "title": "Affiliation letter",
+                                "document": "",
+                                "note": ""
+                            },
+                            {
+                                "title": "Society / Trust registration",
+                                "document": "",
+                                "note": ""
+                            },
+                            {
+                                "title": "No-objection certificate (NOC)",
+                                "document": "",
+                                "note": ""
+                            },
+                            {
+                                "title": "Recognition certificate",
+                                "document": "",
+                                "note": ""
+                            },
+                            {
+                                "title": "Building safety and fire certificates",
+                                "document": "",
+                                "note": ""
+                            },
+                            {
+                                "title": "Fee structure",
+                                "document": "",
+                                "note": ""
+                            },
+                            {
+                                "title": "Academic calendar",
+                                "document": "",
+                                "note": ""
+                            },
+                            {
+                                "title": "School Management Committee",
+                                "document": "",
+                                "note": ""
+                            },
+                            {
+                                "title": "Board results of the last three years",
+                                "document": "",
+                                "note": ""
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "faq",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "FAQ",
+                        "heading": "Questions from parents",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "question": "When do admissions open?",
+                                "answer": "The dates are shown at the top of this page and on the notice board."
+                            },
+                            {
+                                "question": "Which documents are needed?",
+                                "answer": "Birth certificate, last report card, transfer certificate (for Class II and above), Aadhaar and photographs."
+                            },
+                            {
+                                "question": "Do you have transport?",
+                                "answer": "Yes, school buses cover routes across the city. Ask the office about your area."
+                            },
+                            {
+                                "question": "What are the school timings?",
+                                "answer": "See the Timings section. Timings can differ in summer and winter."
+                            },
+                            {
+                                "question": "How do parents get updates?",
+                                "answer": "Through the notice board on this website, the school diary and WhatsApp messages from the class teacher."
+                            }
+                        ],
+                        "open_first": true,
+                        "help_title": "Still have a question?",
+                        "help_text": "Message the school office on WhatsApp.",
+                        "cta": {
+                            "label": "Ask on WhatsApp",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "schema": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "timings",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Timings",
+                        "heading": "Office and school hours",
+                        "intro": "",
+                        "show_status": true,
+                        "show_contact": true,
+                        "note": "Office visits: Monday to Saturday (sample)."
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Timings",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "map",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Find us",
+                        "heading": "How to reach {business}",
+                        "intro": "",
+                        "landmark": "",
+                        "height": "md",
+                        "show_hours": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Location",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "contact",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Contact",
+                        "heading": "Admission enquiry",
+                        "intro": "Tell us the student’s name, the class and a time to call you.",
+                        "show_form": true,
+                        "form_title": "Admission enquiry",
+                        "button_label": "Send on WhatsApp",
+                        "show_map": false,
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Contact",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                }
+            ]
+        }
+    ],
+    "categories": [
+        {
+            "type": "service",
+            "name": "Academics",
+            "image": ""
+        }
+    ],
+    "items": [
+        {
+            "type": "service",
+            "category": "Academics",
+            "name": "Pre-primary",
+            "short": "Nursery, LKG and UKG — learning through play.",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "emoji-smile",
+                "duration": "Nursery – UKG"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Academics",
+            "name": "Primary",
+            "short": "Reading, writing, numbers, environment and languages.",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "book",
+                "duration": "Class I – V"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Academics",
+            "name": "Middle",
+            "short": "Science, maths, social science, languages and computers.",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "lightbulb",
+                "duration": "Class VI – VIII"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Academics",
+            "name": "Secondary",
+            "short": "Board classes with regular tests and guidance.",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "journal-bookmark",
+                "duration": "Class IX – X"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Academics",
+            "name": "Higher Secondary",
+            "short": "Science, Commerce and Arts streams (sample).",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "mortarboard",
+                "duration": "Class XI – XII"
+            },
+            "featured": 0,
+            "status": "active"
+        }
+    ],
+    "form": null,
+    "created": "2026-10-15T00:00:00+05:30"
+}

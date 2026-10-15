@@ -9,7 +9,7 @@
  */
 $pitchGroup = $pitchGroup ?? 'pitch';
 $pitchStyles = ['pitch' => Pitch::stylesFor($p), 'followup' => Pitch::FOLLOWUPS, 'welcome' => Pitch::WELCOME][$pitchGroup] ?? Pitch::STYLES;
-$pitchFormal = $pitchGroup !== 'welcome' && Pitch::isFormal($p);
+$pitchFormal = $pitchGroup !== 'welcome' ? Pitch::formalSet($p) : null;
 $pitchStyle = $pitchGroup === 'followup' ? ProspectFollowups::kindFor($p) : array_key_first($pitchStyles);
 $pitchBlock = Pitch::blocker($p, $pitchStyle);
 $pitchLang = Pitch::languageFor($p, $pitchSettings); // English for the Gulf countries
@@ -41,7 +41,7 @@ $boxId = 'pitch-' . $pitchGroup . '-' . (int) $p['id'];
             <span class="small text-secondary"><?= (int) $p['sent_count'] ? 'Sent ' . (int) $p['sent_count'] . '× · first on ' . e(format_date($p['sent_at'], 'd M, H:i')) : 'Not sent yet' ?></span>
         <?php endif; ?>
     </div>
-    <?php if ($pitchFormal): ?><div class="form-text"><i class="bi bi-hospital"></i> Hospital: the formal templates are used (English and Odia; Hindi shows the English text; no “offer”).</div><?php endif; ?>
+    <?php if ($pitchFormal): ?><div class="form-text"><i class="bi bi-<?= $pitchFormal === 'hospital' ? 'hospital' : 'mortarboard' ?>"></i> <?= e(Pitch::FORMAL_SETS[$pitchFormal]) ?>: their own templates are used (English and Odia; Hindi shows the English text; no “offer”).</div><?php endif; ?>
     <div class="form-text"><?= $pitchGroup === 'pitch'
         ? 'You send it yourself in WhatsApp. Opening or copying marks the prospect as “Sent” and writes the message into its timeline.'
         : ($pitchGroup === 'followup'

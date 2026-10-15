@@ -29,30 +29,66 @@ final class Pitch
     private const FLAGS = ['if_seen', 'if_unseen'];
 
     /**
-     * The formal templates for hospitals (a prospect whose blueprint is of business type "hospital"):
-     * English and Odia; no "offer". Hindi shows the English text.
+     * Formal template sets, chosen by the business type of a prospect's blueprint (see SETS):
+     *   hospital    hospitals — formal
+     *   education   schools and colleges — formal, with the line about fee / attendance / admission software
+     *   playschool  play schools — friendly and respectful
+     * English and Odia; a prospect set to Hindi gets the English text. No "offer" message.
      */
     public const FORMAL_KINDS = ['short' => 'Short', 'detailed' => 'Detailed', 'day3' => 'Day 3 follow-up', 'day7' => 'Day 7 follow-up'];
     public const FORMAL_LANGUAGES = ['en', 'or'];
+    public const FORMAL_SETS = ['hospital' => 'Hospitals', 'education' => 'Schools and colleges', 'playschool' => 'Play schools'];
+    /** business type of the blueprint => template set */
+    public const SET_FOR_TYPE = ['hospital' => 'hospital', 'school' => 'education', 'college' => 'education', 'playschool' => 'playschool'];
 
+    /** @return array<string, array<string, array<string, string>>> set => language => kind => text */
     public static function formalDefaults(): array
     {
         return [
-            'en' => [
-                'short' => "Good day. My name is {my_name}; I build websites for hospitals and clinics. I have prepared a sample website for {business}[[, {city}]] — with emergency numbers, departments, doctors’ OPD timings and directions:\n{demo_link}\n\nIf it is of interest, I would be glad to show it to your administration.[[ Starting from {price}.]]\n— {my_name}[[, {my_phone}]]",
-                'detailed' => "Good day. My name is {my_name}; I build websites for hospitals and clinics.\n\nI have prepared a sample website for {business}[[, {city}]]:\n{demo_link}\n\nIt shows:\n• Emergency and ambulance numbers at the top, one tap to call\n• Departments and consultants with their OPD days and timings\n• Appointment requests on WhatsApp\n• Facilities, visiting hours and directions on Google Maps\n\nThe names, numbers and photographs in it are samples; everything is replaced with the hospital’s own, approved by you before it goes online.[[ Starting from {price}.]]\n\nMay I show it to the person who looks after this at {business}?\n— {my_name}[[, {my_phone}]]",
-                'day3' => "Good day. This is {my_name}, writing again about the sample website for {business}. [[{if_seen}Thank you for taking a look at it.]][[{if_unseen}Perhaps you have not had the time to open it yet:]]\n{demo_link}\n\nIf you would like departments, doctors or timings changed in it, please tell me — I can show it with the hospital’s own details.\n— {my_name}[[, {my_phone}]]",
-                'day7' => "Good day. This is {my_name}. I am writing one last time about the sample website for {business}:\n{demo_link}\n\nThe sample remains online for a few more days.[[ Starting from {price}.]] If the hospital would like to go ahead, please reply and I will call at a time that suits you.\n— {my_name}[[, {my_phone}]]",
+            'hospital' => [
+                'en' => [
+                    'short' => "Good day. My name is {my_name}; I build websites for hospitals and clinics. I have prepared a sample website for {business}[[, {city}]] — with emergency numbers, departments, doctors’ OPD timings and directions:\n{demo_link}\n\nIf it is of interest, I would be glad to show it to your administration.[[ Starting from {price}.]]\n— {my_name}[[, {my_phone}]]",
+                    'detailed' => "Good day. My name is {my_name}; I build websites for hospitals and clinics.\n\nI have prepared a sample website for {business}[[, {city}]]:\n{demo_link}\n\nIt shows:\n• Emergency and ambulance numbers at the top, one tap to call\n• Departments and consultants with their OPD days and timings\n• Appointment requests on WhatsApp\n• Facilities, visiting hours and directions on Google Maps\n\nThe names, numbers and photographs in it are samples; everything is replaced with the hospital’s own, approved by you before it goes online.[[ Starting from {price}.]]\n\nMay I show it to the person who looks after this at {business}?\n— {my_name}[[, {my_phone}]]",
+                    'day3' => "Good day. This is {my_name}, writing again about the sample website for {business}. [[{if_seen}Thank you for taking a look at it.]][[{if_unseen}Perhaps you have not had the time to open it yet:]]\n{demo_link}\n\nIf you would like departments, doctors or timings changed in it, please tell me — I can show it with the hospital’s own details.\n— {my_name}[[, {my_phone}]]",
+                    'day7' => "Good day. This is {my_name}. I am writing one last time about the sample website for {business}:\n{demo_link}\n\nThe sample remains online for a few more days.[[ Starting from {price}.]] If the hospital would like to go ahead, please reply and I will call at a time that suits you.\n— {my_name}[[, {my_phone}]]",
+                ],
+                'or' => [
+                    'short' => "ନମସ୍କାର। ମୋ ନାମ {my_name}; ମୁଁ ହସ୍ପିଟାଲ୍ ଓ କ୍ଲିନିକ୍ ପାଇଁ ୱେବସାଇଟ୍ ତିଆରି କରେ। {business}[[, {city}]] ପାଇଁ ଏକ ନମୁନା ୱେବସାଇଟ୍ ପ୍ରସ୍ତୁତ କରିଛି — ଜରୁରୀକାଳୀନ ନମ୍ବର, ବିଭାଗ, ଡାକ୍ତରଙ୍କ OPD ସମୟ ଓ ରାସ୍ତା ସହ:\n{demo_link}\n\nଆଗ୍ରହ ଥିଲେ ମୁଁ ଏହାକୁ ଆପଣଙ୍କ ପ୍ରଶାସନକୁ ଦେଖାଇବାକୁ ପ୍ରସ୍ତୁତ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]]\n— {my_name}[[, {my_phone}]]",
+                    'detailed' => "ନମସ୍କାର। ମୋ ନାମ {my_name}; ମୁଁ ହସ୍ପିଟାଲ୍ ଓ କ୍ଲିନିକ୍ ପାଇଁ ୱେବସାଇଟ୍ ତିଆରି କରେ।\n\n{business}[[, {city}]] ପାଇଁ ଏକ ନମୁନା ୱେବସାଇଟ୍ ପ୍ରସ୍ତୁତ କରିଛି:\n{demo_link}\n\nଏଥିରେ ଅଛି:\n• ଉପରେ ଜରୁରୀକାଳୀନ ଓ ଆମ୍ବୁଲାନ୍ସ ନମ୍ବର, ଗୋଟିଏ ଟ୍ୟାପ୍‌ରେ କଲ୍\n• ବିଭାଗ ଓ ଡାକ୍ତରଙ୍କ OPD ଦିନ ଓ ସମୟ\n• WhatsApp ରେ ଆପଏଣ୍ଟମେଣ୍ଟ ଅନୁରୋଧ\n• ସୁବିଧା, ସାକ୍ଷାତ ସମୟ ଓ Google Maps ରେ ରାସ୍ତା\n\nଏଥିରେ ଥିବା ନାମ, ନମ୍ବର ଓ ଫଟୋ ନମୁନା ମାତ୍ର; ଅନଲାଇନ୍ ହେବା ପୂର୍ବରୁ ସବୁକିଛି ହସ୍ପିଟାଲ୍‌ର ନିଜ ତଥ୍ୟରେ ବଦଳାଯିବ ଓ ଆପଣଙ୍କ ଅନୁମୋଦନ ନିଆଯିବ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]]\n\n{business} ରେ ଏହି ବିଷୟ ଦେଖୁଥିବା ବ୍ୟକ୍ତିଙ୍କୁ ମୁଁ ଏହା ଦେଖାଇପାରିବି କି?\n— {my_name}[[, {my_phone}]]",
+                    'day3' => "ନମସ୍କାର। ମୁଁ {my_name}, {business} ର ନମୁନା ୱେବସାଇଟ୍ ବିଷୟରେ ପୁଣି ଥରେ ଲେଖୁଛି। [[{if_seen}ଏହାକୁ ଦେଖିଥିବାରୁ ଧନ୍ୟବାଦ।]][[{if_unseen}ହୁଏତ ଏହାକୁ ଖୋଲିବାକୁ ସମୟ ମିଳିନାହିଁ:]]\n{demo_link}\n\nଏଥିରେ ବିଭାଗ, ଡାକ୍ତର କିମ୍ବା ସମୟ ବଦଳାଇବାକୁ ଚାହିଁଲେ ଦୟାକରି କହନ୍ତୁ — ମୁଁ ଏହାକୁ ହସ୍ପିଟାଲ୍‌ର ନିଜ ତଥ୍ୟ ସହ ଦେଖାଇପାରିବି।\n— {my_name}[[, {my_phone}]]",
+                    'day7' => "ନମସ୍କାର। ମୁଁ {my_name}। {business} ର ନମୁନା ୱେବସାଇଟ୍ ବିଷୟରେ ଶେଷ ଥର ଲେଖୁଛି:\n{demo_link}\n\nଏହି ନମୁନା ଆଉ କିଛି ଦିନ ଅନଲାଇନ୍ ରହିବ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]] ହସ୍ପିଟାଲ୍ ଆଗକୁ ବଢ଼ିବାକୁ ଚାହିଁଲେ ଦୟାକରି ଉତ୍ତର ଦିଅନ୍ତୁ, ଆପଣଙ୍କ ସୁବିଧା ଅନୁସାରେ ମୁଁ କଲ୍ କରିବି।\n— {my_name}[[, {my_phone}]]",
+                ],
             ],
-            'or' => [
-                'short' => "ନମସ୍କାର। ମୋ ନାମ {my_name}; ମୁଁ ହସ୍ପିଟାଲ୍ ଓ କ୍ଲିନିକ୍ ପାଇଁ ୱେବସାଇଟ୍ ତିଆରି କରେ। {business}[[, {city}]] ପାଇଁ ଏକ ନମୁନା ୱେବସାଇଟ୍ ପ୍ରସ୍ତୁତ କରିଛି — ଜରୁରୀକାଳୀନ ନମ୍ବର, ବିଭାଗ, ଡାକ୍ତରଙ୍କ OPD ସମୟ ଓ ରାସ୍ତା ସହ:\n{demo_link}\n\nଆଗ୍ରହ ଥିଲେ ମୁଁ ଏହାକୁ ଆପଣଙ୍କ ପ୍ରଶାସନକୁ ଦେଖାଇବାକୁ ପ୍ରସ୍ତୁତ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]]\n— {my_name}[[, {my_phone}]]",
-                'detailed' => "ନମସ୍କାର। ମୋ ନାମ {my_name}; ମୁଁ ହସ୍ପିଟାଲ୍ ଓ କ୍ଲିନିକ୍ ପାଇଁ ୱେବସାଇଟ୍ ତିଆରି କରେ।\n\n{business}[[, {city}]] ପାଇଁ ଏକ ନମୁନା ୱେବସାଇଟ୍ ପ୍ରସ୍ତୁତ କରିଛି:\n{demo_link}\n\nଏଥିରେ ଅଛି:\n• ଉପରେ ଜରୁରୀକାଳୀନ ଓ ଆମ୍ବୁଲାନ୍ସ ନମ୍ବର, ଗୋଟିଏ ଟ୍ୟାପ୍‌ରେ କଲ୍\n• ବିଭାଗ ଓ ଡାକ୍ତରଙ୍କ OPD ଦିନ ଓ ସମୟ\n• WhatsApp ରେ ଆପଏଣ୍ଟମେଣ୍ଟ ଅନୁରୋଧ\n• ସୁବିଧା, ସାକ୍ଷାତ ସମୟ ଓ Google Maps ରେ ରାସ୍ତା\n\nଏଥିରେ ଥିବା ନାମ, ନମ୍ବର ଓ ଫଟୋ ନମୁନା ମାତ୍ର; ଅନଲାଇନ୍ ହେବା ପୂର୍ବରୁ ସବୁକିଛି ହସ୍ପିଟାଲ୍‌ର ନିଜ ତଥ୍ୟରେ ବଦଳାଯିବ ଓ ଆପଣଙ୍କ ଅନୁମୋଦନ ନିଆଯିବ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]]\n\n{business} ରେ ଏହି ବିଷୟ ଦେଖୁଥିବା ବ୍ୟକ୍ତିଙ୍କୁ ମୁଁ ଏହା ଦେଖାଇପାରିବି କି?\n— {my_name}[[, {my_phone}]]",
-                'day3' => "ନମସ୍କାର। ମୁଁ {my_name}, {business} ର ନମୁନା ୱେବସାଇଟ୍ ବିଷୟରେ ପୁଣି ଥରେ ଲେଖୁଛି। [[{if_seen}ଏହାକୁ ଦେଖିଥିବାରୁ ଧନ୍ୟବାଦ।]][[{if_unseen}ହୁଏତ ଏହାକୁ ଖୋଲିବାକୁ ସମୟ ମିଳିନାହିଁ:]]\n{demo_link}\n\nଏଥିରେ ବିଭାଗ, ଡାକ୍ତର କିମ୍ବା ସମୟ ବଦଳାଇବାକୁ ଚାହିଁଲେ ଦୟାକରି କହନ୍ତୁ — ମୁଁ ଏହାକୁ ହସ୍ପିଟାଲ୍‌ର ନିଜ ତଥ୍ୟ ସହ ଦେଖାଇପାରିବି।\n— {my_name}[[, {my_phone}]]",
-                'day7' => "ନମସ୍କାର। ମୁଁ {my_name}। {business} ର ନମୁନା ୱେବସାଇଟ୍ ବିଷୟରେ ଶେଷ ଥର ଲେଖୁଛି:\n{demo_link}\n\nଏହି ନମୁନା ଆଉ କିଛି ଦିନ ଅନଲାଇନ୍ ରହିବ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]] ହସ୍ପିଟାଲ୍ ଆଗକୁ ବଢ଼ିବାକୁ ଚାହିଁଲେ ଦୟାକରି ଉତ୍ତର ଦିଅନ୍ତୁ, ଆପଣଙ୍କ ସୁବିଧା ଅନୁସାରେ ମୁଁ କଲ୍ କରିବି।\n— {my_name}[[, {my_phone}]]",
+            'education' => [
+                'en' => [
+                    'short' => "Good day. My name is {my_name}; I build websites for schools and colleges. I have prepared a sample website for {business}[[, {city}]] — with admissions, classes or courses, facilities, a notice board and directions:\n{demo_link}\n\nFee, attendance and admission software is also available.[[ Starting from {price}.]]\nIf it is of interest, I would be glad to show it to your management.\n— {my_name}[[, {my_phone}]]",
+                    'detailed' => "Good day. My name is {my_name}; I build websites for schools and colleges.\n\nI have prepared a sample website for {business}[[, {city}]]:\n{demo_link}\n\nIt shows:\n• Admissions open, with an enquiry button on WhatsApp\n• Classes or courses, facilities and the admission process\n• A notice board for announcements and documents\n• Timings and directions on Google Maps\n\nFee, attendance and admission software is also available.\n\nThe names, figures and photographs in it are samples; everything is replaced with the institution’s own, approved by you before it goes online.[[ Starting from {price}.]]\n\nMay I show it to the person who looks after this at {business}?\n— {my_name}[[, {my_phone}]]",
+                    'day3' => "Good day. This is {my_name}, writing again about the sample website for {business}. [[{if_seen}Thank you for taking a look at it.]][[{if_unseen}Perhaps you have not had the time to open it yet:]]\n{demo_link}\n\nIf you would like classes, courses or the notice board changed in it, please tell me — I can show it with your own details. Fee, attendance and admission software is also available.\n— {my_name}[[, {my_phone}]]",
+                    'day7' => "Good day. This is {my_name}. I am writing one last time about the sample website for {business}:\n{demo_link}\n\nThe sample remains online for a few more days.[[ Starting from {price}.]] If you would like to go ahead, please reply and I will call at a time that suits you.\n— {my_name}[[, {my_phone}]]",
+                ],
+                'or' => [
+                    'short' => "ନମସ୍କାର। ମୋ ନାମ {my_name}; ମୁଁ ସ୍କୁଲ ଓ କଲେଜ ପାଇଁ ୱେବସାଇଟ୍ ତିଆରି କରେ। {business}[[, {city}]] ପାଇଁ ଏକ ନମୁନା ୱେବସାଇଟ୍ ପ୍ରସ୍ତୁତ କରିଛି — ଆଡମିସନ, ଶ୍ରେଣୀ ବା ପାଠ୍ୟକ୍ରମ, ସୁବିଧା, ନୋଟିସ ବୋର୍ଡ ଓ ରାସ୍ତା ସହ:\n{demo_link}\n\nଫି, ଉପସ୍ଥାନ ଓ ଆଡମିସନ ସଫ୍ଟୱେର୍ ମଧ୍ୟ ଉପଲବ୍ଧ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]]\nଆଗ୍ରହ ଥିଲେ ମୁଁ ଏହାକୁ ଆପଣଙ୍କ ପରିଚାଳନା କମିଟିକୁ ଦେଖାଇବାକୁ ପ୍ରସ୍ତୁତ।\n— {my_name}[[, {my_phone}]]",
+                    'detailed' => "ନମସ୍କାର। ମୋ ନାମ {my_name}; ମୁଁ ସ୍କୁଲ ଓ କଲେଜ ପାଇଁ ୱେବସାଇଟ୍ ତିଆରି କରେ।\n\n{business}[[, {city}]] ପାଇଁ ଏକ ନମୁନା ୱେବସାଇଟ୍ ପ୍ରସ୍ତୁତ କରିଛି:\n{demo_link}\n\nଏଥିରେ ଅଛି:\n• ଆଡମିସନ ଖୋଲା, WhatsApp ରେ ପଚରାଉଚରା ବଟନ୍ ସହ\n• ଶ୍ରେଣୀ ବା ପାଠ୍ୟକ୍ରମ, ସୁବିଧା ଓ ଆଡମିସନ ପ୍ରକ୍ରିୟା\n• ଘୋଷଣା ଓ ଦଲିଲ ପାଇଁ ନୋଟିସ ବୋର୍ଡ\n• ସମୟ ଓ Google Maps ରେ ରାସ୍ତା\n\nଫି, ଉପସ୍ଥାନ ଓ ଆଡମିସନ ସଫ୍ଟୱେର୍ ମଧ୍ୟ ଉପଲବ୍ଧ।\n\nଏଥିରେ ଥିବା ନାମ, ସଂଖ୍ୟା ଓ ଫଟୋ ନମୁନା ମାତ୍ର; ଅନଲାଇନ୍ ହେବା ପୂର୍ବରୁ ସବୁକିଛି ଆପଣଙ୍କ ପ୍ରତିଷ୍ଠାନର ନିଜ ତଥ୍ୟରେ ବଦଳାଯିବ ଓ ଆପଣଙ୍କ ଅନୁମୋଦନ ନିଆଯିବ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]]\n\n{business} ରେ ଏହି ବିଷୟ ଦେଖୁଥିବା ବ୍ୟକ୍ତିଙ୍କୁ ମୁଁ ଏହା ଦେଖାଇପାରିବି କି?\n— {my_name}[[, {my_phone}]]",
+                    'day3' => "ନମସ୍କାର। ମୁଁ {my_name}, {business} ର ନମୁନା ୱେବସାଇଟ୍ ବିଷୟରେ ପୁଣି ଥରେ ଲେଖୁଛି। [[{if_seen}ଏହାକୁ ଦେଖିଥିବାରୁ ଧନ୍ୟବାଦ।]][[{if_unseen}ହୁଏତ ଏହାକୁ ଖୋଲିବାକୁ ସମୟ ମିଳିନାହିଁ:]]\n{demo_link}\n\nଏଥିରେ ଶ୍ରେଣୀ, ପାଠ୍ୟକ୍ରମ କିମ୍ବା ନୋଟିସ ବୋର୍ଡ ବଦଳାଇବାକୁ ଚାହିଁଲେ ଦୟାକରି କହନ୍ତୁ — ମୁଁ ଏହାକୁ ଆପଣଙ୍କ ନିଜ ତଥ୍ୟ ସହ ଦେଖାଇପାରିବି। ଫି, ଉପସ୍ଥାନ ଓ ଆଡମିସନ ସଫ୍ଟୱେର୍ ମଧ୍ୟ ଉପଲବ୍ଧ।\n— {my_name}[[, {my_phone}]]",
+                    'day7' => "ନମସ୍କାର। ମୁଁ {my_name}। {business} ର ନମୁନା ୱେବସାଇଟ୍ ବିଷୟରେ ଶେଷ ଥର ଲେଖୁଛି:\n{demo_link}\n\nଏହି ନମୁନା ଆଉ କିଛି ଦିନ ଅନଲାଇନ୍ ରହିବ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]] ଆଗକୁ ବଢ଼ିବାକୁ ଚାହିଁଲେ ଦୟାକରି ଉତ୍ତର ଦିଅନ୍ତୁ, ଆପଣଙ୍କ ସୁବିଧା ଅନୁସାରେ ମୁଁ କଲ୍ କରିବି।\n— {my_name}[[, {my_phone}]]",
+                ],
+            ],
+            'playschool' => [
+                'en' => [
+                    'short' => "Namaste! I am {my_name}; I make websites for play schools. I have made a sample website for {business}[[, {city}]] — with your programmes, what keeps the children safe, photos and an admission enquiry button on WhatsApp:\n{demo_link}\n\nDo have a look — I would be happy to make it yours.[[ Starting from {price}.]]\n— {my_name}[[, {my_phone}]]",
+                    'detailed' => "Namaste! I am {my_name}; I make websites for play schools.\n\nHere is a sample website I made for {business}[[, {city}]]:\n{demo_link}\n\nParents can see:\n• Admissions open, with an enquiry button on WhatsApp\n• Playgroup, Nursery, LKG, UKG and Day care — age and timings\n• What keeps the children safe: CCTV, trained staff, transport, healthy snacks\n• A day at school, photos, timings and directions\n\nThe names, fees and photographs in it are samples — with your own details and photos it becomes your school’s website.[[ Starting from {price}.]]\n\nWould you like to see it with your details?\n— {my_name}[[, {my_phone}]]",
+                    'day3' => "Namaste! {my_name} here again, about the sample website for {business}. [[{if_seen}Thank you for having a look!]][[{if_unseen}Whenever you have a minute, here it is:]]\n{demo_link}\n\nIf you would like the programmes, fees or photos changed, just tell me — I will show it with your own details.\n— {my_name}[[, {my_phone}]]",
+                    'day7' => "Namaste! {my_name} here. This is my last message about the website for {business}:\n{demo_link}\n\nThe sample stays online for a few more days.[[ Starting from {price}.]] If you would like it for the coming admissions, just reply and I will call you.\n— {my_name}[[, {my_phone}]]",
+                ],
+                'or' => [
+                    'short' => "ନମସ୍କାର! ମୁଁ {my_name}; ପ୍ଲେ ସ୍କୁଲ ପାଇଁ ୱେବସାଇଟ୍ ତିଆରି କରେ। {business}[[, {city}]] ପାଇଁ ଏକ ନମୁନା ୱେବସାଇଟ୍ ତିଆରି କରିଛି — ଆପଣଙ୍କ କାର୍ଯ୍ୟକ୍ରମ, ପିଲାଙ୍କ ସୁରକ୍ଷା, ଫଟୋ ଓ WhatsApp ରେ ଆଡମିସନ ପଚରାଉଚରା ବଟନ୍ ସହ:\n{demo_link}\n\nଥରେ ଦେଖନ୍ତୁ — ଏହାକୁ ଆପଣଙ୍କ ନିଜ ୱେବସାଇଟ୍ କରିବାକୁ ମୁଁ ଖୁସି ହେବି।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]]\n— {my_name}[[, {my_phone}]]",
+                    'detailed' => "ନମସ୍କାର! ମୁଁ {my_name}; ପ୍ଲେ ସ୍କୁଲ ପାଇଁ ୱେବସାଇଟ୍ ତିଆରି କରେ।\n\n{business}[[, {city}]] ପାଇଁ ତିଆରି ନମୁନା ୱେବସାଇଟ୍:\n{demo_link}\n\nଅଭିଭାବକମାନେ ଦେଖିପାରିବେ:\n• ଆଡମିସନ ଖୋଲା, WhatsApp ରେ ପଚରାଉଚରା ବଟନ୍ ସହ\n• ପ୍ଲେଗ୍ରୁପ୍, ନର୍ସରୀ, LKG, UKG ଓ ଡେ କେୟାର — ବୟସ ଓ ସମୟ\n• ପିଲାଙ୍କ ସୁରକ୍ଷା: CCTV, ତାଲିମପ୍ରାପ୍ତ କର୍ମଚାରୀ, ଯାତାୟାତ, ପୁଷ୍ଟିକର ଜଳଖିଆ\n• ସ୍କୁଲରେ ଗୋଟିଏ ଦିନ, ଫଟୋ, ସମୟ ଓ ରାସ୍ତା\n\nଏଥିରେ ଥିବା ନାମ, ଫି ଓ ଫଟୋ ନମୁନା ମାତ୍ର — ଆପଣଙ୍କ ନିଜ ତଥ୍ୟ ଓ ଫଟୋ ସହ ଏହା ଆପଣଙ୍କ ସ୍କୁଲର ୱେବସାଇଟ୍ ହେବ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]]\n\nଆପଣଙ୍କ ତଥ୍ୟ ସହ ଦେଖିବାକୁ ଚାହିଁବେ କି?\n— {my_name}[[, {my_phone}]]",
+                    'day3' => "ନମସ୍କାର! ମୁଁ {my_name}, {business} ର ନମୁନା ୱେବସାଇଟ୍ ବିଷୟରେ ପୁଣି ଥରେ ଲେଖୁଛି। [[{if_seen}ଦେଖିଥିବାରୁ ଧନ୍ୟବାଦ!]][[{if_unseen}ସମୟ ମିଳିଲେ ଥରେ ଦେଖନ୍ତୁ:]]\n{demo_link}\n\nକାର୍ଯ୍ୟକ୍ରମ, ଫି କିମ୍ବା ଫଟୋ ବଦଳାଇବାକୁ ଚାହିଁଲେ କହନ୍ତୁ — ମୁଁ ଆପଣଙ୍କ ନିଜ ତଥ୍ୟ ସହ ଦେଖାଇବି।\n— {my_name}[[, {my_phone}]]",
+                    'day7' => "ନମସ୍କାର! ମୁଁ {my_name}। {business} ର ୱେବସାଇଟ୍ ବିଷୟରେ ଏହା ମୋର ଶେଷ ମେସେଜ୍:\n{demo_link}\n\nଏହି ନମୁନା ଆଉ କିଛି ଦିନ ଅନଲାଇନ୍ ରହିବ।[[ ଆରମ୍ଭ ମୂଲ୍ୟ {price}।]] ଆସନ୍ତା ଆଡମିସନ ପାଇଁ ଚାହିଁଲେ ଉତ୍ତର ଦିଅନ୍ତୁ, ମୁଁ କଲ୍ କରିବି।\n— {my_name}[[, {my_phone}]]",
+                ],
             ],
         ];
     }
-
     /**
      * A price text → the amount alone: "₹999 se shuru", "starting from ₹999", "₹999 onwards" → "₹999".
      * The words belong to the templates ("Starting from {price}"), in the language of the message.
@@ -65,16 +101,21 @@ final class Pitch
         return (string) preg_replace('/^[\s\-–—:,.;]+|[\s\-–—:,.;\/]+$/u', '', $t); // not trim(): its list is bytes, and ₹ is three of them
     }
 
-    /** Does this prospect get the formal (hospital) templates? Decided by the business type of its blueprint. */
-    public static function isFormal(array $p): bool
+    /** The formal template set of a prospect (hospital / education / playschool), null for the normal templates. Decided by its blueprint's business type. */
+    public static function formalSet(array $p): ?string
     {
         static $types = [];
         $key = (string) ($p['blueprint_key'] ?? '');
         if ($key === '') {
-            return false;
+            return null;
         }
         $types[$key] ??= (string) (BlueprintRepository::find($key)['business_type'] ?? '');
-        return $types[$key] === 'hospital';
+        return self::SET_FOR_TYPE[$types[$key]] ?? null;
+    }
+
+    public static function isFormal(array $p): bool
+    {
+        return self::formalSet($p) !== null;
     }
 
     /** The kinds offered in a pitch box for this prospect (hospitals get no "offer"). */
@@ -129,7 +170,7 @@ final class Pitch
             'price' => ['IN' => '', 'SA' => ''],
             // The amount only ("₹4,999", "SAR 499"): the templates say "Starting from {price}" in their own language.
             // A price for prospects of one blueprint; when set it is used instead of the region's price.
-            'price_blueprint' => ['file:hospital' => '₹4,999'],
+            'price_blueprint' => ['file:hospital' => '₹4,999', 'file:playschool' => '₹2,999', 'file:school' => '₹4,999', 'file:college' => '₹6,999'],
             'daily_limit' => 25,
             'language' => 'en',
             'optout' => [
@@ -165,14 +206,22 @@ final class Pitch
         $s = array_replace($d, array_intersect_key($saved, $d));
         $s['price'] = array_replace($d['price'], is_array($saved['price'] ?? null) ? $saved['price'] : []);
         $s['optout'] = array_replace($d['optout'], is_array($saved['optout'] ?? null) ? $saved['optout'] : []);
-        $s['price_blueprint'] = is_array($saved['price_blueprint'] ?? null) ? array_map('strval', $saved['price_blueprint']) : $d['price_blueprint']; // saved = as saved, also when emptied
+        // As saved (an emptied price stays empty) — plus the default of a blueprint that was added after the last save.
+        $known = is_array($saved['price_blueprint_known'] ?? null) ? $saved['price_blueprint_known'] : (is_array($saved['price_blueprint'] ?? null) ? ['file:hospital'] : []);
+        $s['price_blueprint'] = is_array($saved['price_blueprint'] ?? null) ? array_map('strval', $saved['price_blueprint']) + array_diff_key($d['price_blueprint'], array_flip($known)) : $d['price_blueprint'];
         $s['price'] = array_map([self::class, 'amountOnly'], $s['price']); // an older "₹999 se shuru" is read as "₹999"
         $s['price_blueprint'] = array_filter(array_map([self::class, 'amountOnly'], $s['price_blueprint']), fn ($v) => $v !== '');
         $s['formal'] = self::formalDefaults();
-        foreach ($s['formal'] as $lang => $kinds) {
-            foreach ($kinds as $kind => $text) {
-                $own = $saved['formal'][$lang][$kind] ?? '';
-                $s['formal'][$lang][$kind] = is_string($own) && trim($own) !== '' ? $own : $text;
+        $own = is_array($saved['formal'] ?? null) ? $saved['formal'] : [];
+        if (isset($own['en']) || isset($own['or'])) { // saved before there were sets: those were the hospital texts
+            $own = ['hospital' => $own];
+        }
+        foreach ($s['formal'] as $setKey => $langs) {
+            foreach ($langs as $lang => $kinds) {
+                foreach ($kinds as $kind => $text) {
+                    $mine = $own[$setKey][$lang][$kind] ?? '';
+                    $s['formal'][$setKey][$lang][$kind] = is_string($mine) && trim($mine) !== '' ? $mine : $text;
+                }
             }
         }
         foreach ($d['templates'] as $lang => $styles) {
@@ -237,9 +286,9 @@ final class Pitch
         $s = $settings ?? self::settings();
         $lang = isset(self::LANGUAGES[$lang]) ? $lang : self::languageFor($p, $s);
         $style = isset(self::kinds()[$style]) ? $style : 'short';
-        if ($style !== 'welcome' && self::isFormal($p)) { // a hospital: formal wording, English for Hindi, no offer
+        if ($style !== 'welcome' && ($set = self::formalSet($p)) !== null) { // hospital, school, play school: its own wording, English for Hindi, no offer
             $formalLang = in_array($lang, self::FORMAL_LANGUAGES, true) ? $lang : 'en';
-            $template = (string) $s['formal'][$formalLang][isset(self::FORMAL_KINDS[$style]) ? $style : 'detailed'];
+            $template = (string) $s['formal'][$set][$formalLang][isset(self::FORMAL_KINDS[$style]) ? $style : 'detailed'];
             $lang = $formalLang; // the opt-out line in the same language
         } else {
             $template = (string) $s['templates'][$lang][$style];

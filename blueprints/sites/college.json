@@ -1,0 +1,1027 @@
+{
+    "format": 1,
+    "name": "College / Institute",
+    "business_type": "college",
+    "website_type": "single",
+    "region": "IN",
+    "stock_folder": "college",
+    "theme": {
+        "preset": "corporate",
+        "choices": [],
+        "colors": [],
+        "overrides": [],
+        "custom_css": ""
+    },
+    "preset_layer": null,
+    "settings": {
+        "header": {
+            "variant": "",
+            "settings": {
+                "sticky": true,
+                "shrink": true,
+                "mobile_menu": "slide",
+                "logo_height": 42,
+                "cta": {
+                    "label": "Enquire now",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "topbar_phone": true,
+                "topbar_email": false,
+                "topbar_hours": "",
+                "topbar_offer": ""
+            }
+        },
+        "footer": {
+            "variant": "",
+            "settings": {
+                "about": "{tagline}",
+                "show_columns": true,
+                "show_hours": true,
+                "show_social": true,
+                "banner_heading": "Questions about admission at {business}?",
+                "banner_text": "Message us on WhatsApp — we reply during school hours.",
+                "banner_cta": {
+                    "label": "Ask on WhatsApp",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "copyright": "© {year} {business}. All rights reserved.",
+                "credit": true,
+                "credit_url": ""
+            }
+        },
+        "elements": {
+            "variant": "",
+            "settings": {
+                "floating": "whatsapp",
+                "floating_side": "right",
+                "whatsapp_message": "Hello {business}, I would like to know about admission.",
+                "bottom_bar": true,
+                "bottom_bar_items": [
+                    {
+                        "action": "call",
+                        "label": "Call"
+                    },
+                    {
+                        "action": "whatsapp",
+                        "label": "Enquiry"
+                    },
+                    {
+                        "action": "direction",
+                        "label": "Directions"
+                    }
+                ],
+                "announce": false,
+                "announce_text": "",
+                "announce_link": "",
+                "announce_bg": "",
+                "announce_color": "",
+                "announce_start": "",
+                "announce_end": "",
+                "back_to_top": true,
+                "dark_toggle": true
+            }
+        },
+        "seo": {
+            "title_pattern": "{page} | {site}, {city}",
+            "home_title": "{site} — College / Institute in {city}",
+            "delay_tracking": true
+        },
+        "region": "IN"
+    },
+    "pages": [
+        {
+            "title": "Home",
+            "slug": "home",
+            "type": "normal",
+            "in_menu": 1,
+            "sections": [
+                {
+                    "type": "hero",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Admissions open {year}",
+                        "heading": "{business}",
+                        "text": "<p>Degree and diploma courses in {city} — experienced faculty, labs, library and placement support.</p>",
+                        "image": "stock/college/campus.jpg",
+                        "image_alt": "Campus of {business}",
+                        "overlay": 55,
+                        "primary_cta": {
+                            "label": "Admission enquiry",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "Call the office",
+                            "type": "call",
+                            "value": ""
+                        },
+                        "images": [],
+                        "slides": [],
+                        "badges": [],
+                        "offer_badge": "Flat 20% off",
+                        "offer_note": "On your first order",
+                        "highlights": "",
+                        "show_status": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "services",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Courses",
+                        "heading": "Courses offered",
+                        "intro": "Duration, eligibility and seats are samples — the institute lists its own.",
+                        "columns": "3",
+                        "source": "library",
+                        "library": {
+                            "source": "category",
+                            "category": "Courses",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "group": false,
+                        "items": [
+                            {
+                                "icon": "star",
+                                "title": "Service one",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            },
+                            {
+                                "icon": "award",
+                                "title": "Service two",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            },
+                            {
+                                "icon": "clock",
+                                "title": "Service three",
+                                "description": "Short description of what the customer gets.",
+                                "price": "",
+                                "image": ""
+                            }
+                        ],
+                        "cta": {
+                            "label": "Ask about a service",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Departments",
+                        "heading": "Departments",
+                        "intro": "",
+                        "image": "",
+                        "image_alt": "",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "lightbulb",
+                                "title": "Physics",
+                                "text": "Labs for mechanics, optics and electronics."
+                            },
+                            {
+                                "icon": "droplet",
+                                "title": "Chemistry",
+                                "text": "Organic, inorganic and physical chemistry labs."
+                            },
+                            {
+                                "icon": "journal-bookmark",
+                                "title": "Mathematics",
+                                "text": "Pure and applied mathematics, statistics."
+                            },
+                            {
+                                "icon": "pc-display",
+                                "title": "Computer Science",
+                                "text": "Programming, data and networks."
+                            },
+                            {
+                                "icon": "graph-up-arrow",
+                                "title": "Commerce",
+                                "text": "Accounting, finance and business studies."
+                            },
+                            {
+                                "icon": "book",
+                                "title": "English",
+                                "text": "Literature and communication skills."
+                            }
+                        ],
+                        "cta": {
+                            "label": "",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Departments",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "team",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Faculty",
+                        "heading": "Our faculty",
+                        "intro": "Names and qualifications are samples.",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Prof. A. Mishra (Sample)",
+                                "role": "Head of Department",
+                                "qualification": "M.Sc, Ph.D",
+                                "department": "Physics",
+                                "opd": "",
+                                "experience": "",
+                                "bio": "",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Dr. S. Nayak (Sample)",
+                                "role": "Associate Professor",
+                                "qualification": "M.Sc, Ph.D",
+                                "department": "Chemistry",
+                                "opd": "",
+                                "experience": "",
+                                "bio": "",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Prof. R. Sahu (Sample)",
+                                "role": "Assistant Professor",
+                                "qualification": "M.Tech",
+                                "department": "Computer Science",
+                                "opd": "",
+                                "experience": "",
+                                "bio": "",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Dr. P. Behera (Sample)",
+                                "role": "Associate Professor",
+                                "qualification": "M.Com, Ph.D",
+                                "department": "Commerce",
+                                "opd": "",
+                                "experience": "",
+                                "bio": "",
+                                "photo": ""
+                            }
+                        ],
+                        "book_button": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Faculty",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "brands",
+                    "variant": "v3",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Approvals",
+                        "heading": "Approvals and recognition",
+                        "chips_kind": "approval",
+                        "intro": "Sample list — the institute confirms its own approvals.",
+                        "logos": [],
+                        "grayscale": true,
+                        "speed": "normal",
+                        "chips": [
+                            {
+                                "text": "Affiliated University"
+                            },
+                            {
+                                "text": "AICTE"
+                            },
+                            {
+                                "text": "NAAC"
+                            },
+                            {
+                                "text": "INC"
+                            }
+                        ],
+                        "note": "Approval numbers: (sample)",
+                        "confirmed": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "stats",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Placements and results",
+                        "heading": "Placements and results",
+                        "items": [
+                            {
+                                "value": "120",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Students placed last year (sample figure)"
+                            },
+                            {
+                                "value": "35",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Recruiters (sample figure)"
+                            },
+                            {
+                                "value": "3.2",
+                                "prefix": "₹",
+                                "suffix": " L",
+                                "label": "Average package per year (sample figure)"
+                            },
+                            {
+                                "value": "40",
+                                "prefix": "",
+                                "suffix": "+",
+                                "label": "University ranks (sample figure)"
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Placements",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Campus",
+                        "heading": "Learning on campus",
+                        "intro": "",
+                        "image": "stock/college/lab.jpg",
+                        "image_alt": "A laboratory at {business}",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "book",
+                                "title": "Library",
+                                "text": "Text books, journals and a digital library."
+                            },
+                            {
+                                "icon": "lightbulb",
+                                "title": "Laboratories",
+                                "text": "Department labs for practical classes."
+                            },
+                            {
+                                "icon": "pc-display",
+                                "title": "Computer centre",
+                                "text": "Internet and software for every student."
+                            },
+                            {
+                                "icon": "people",
+                                "title": "Seminar hall",
+                                "text": "Guest lectures, seminars and events."
+                            },
+                            {
+                                "icon": "house-door",
+                                "title": "Hostel",
+                                "text": "Separate hostels with wardens."
+                            },
+                            {
+                                "icon": "bus-front",
+                                "title": "Transport",
+                                "text": "Buses from nearby areas."
+                            }
+                        ],
+                        "cta": {
+                            "label": "",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Campus",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Admission",
+                        "heading": "How admission works",
+                        "intro": "",
+                        "image": "",
+                        "image_alt": "",
+                        "columns": "4",
+                        "items": [
+                            {
+                                "icon": "1-circle",
+                                "title": "Enquiry",
+                                "text": "Ask about the course on WhatsApp or at the office."
+                            },
+                            {
+                                "icon": "2-circle",
+                                "title": "Application",
+                                "text": "Fill in the form with your mark sheets."
+                            },
+                            {
+                                "icon": "3-circle",
+                                "title": "Merit list",
+                                "text": "Seats are given by merit and the rules of the university."
+                            },
+                            {
+                                "icon": "4-circle",
+                                "title": "Admission",
+                                "text": "Pay the fee and collect the student ID."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Start an enquiry",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Admission",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "notices",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Notices",
+                        "heading": "Latest notices",
+                        "intro": "",
+                        "limit": 6,
+                        "items": [
+                            {
+                                "date": "-3d",
+                                "title": "Admission forms available (Sample)",
+                                "text": "At the office and on WhatsApp.",
+                                "link": "#contact",
+                                "document": ""
+                            },
+                            {
+                                "date": "-10d",
+                                "title": "Internal examination schedule (Sample)",
+                                "text": "Departments will share the timetable.",
+                                "link": "",
+                                "document": ""
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gallery",
+                        "heading": "Around the campus",
+                        "intro": "",
+                        "images": [
+                            "stock/college/building.jpg",
+                            "stock/college/lecture-hall.jpg",
+                            "stock/college/library.jpg",
+                            "stock/college/computer-lab.jpg",
+                            "stock/college/lecture-hall-wood.jpg",
+                            "stock/college/graduation-cap.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "faq",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "FAQ",
+                        "heading": "Questions from students",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "question": "What is the eligibility for a course?",
+                                "answer": "Each course lists its eligibility above. The final rules are those of the university."
+                            },
+                            {
+                                "question": "How are seats given?",
+                                "answer": "By merit and the reservation rules of the university and the state."
+                            },
+                            {
+                                "question": "Is there a hostel?",
+                                "answer": "Yes, separate hostels with wardens. Seats are limited — apply early."
+                            },
+                            {
+                                "question": "Do you help with jobs?",
+                                "answer": "The placement cell arranges training and campus interviews. Jobs depend on the student and the companies that visit."
+                            },
+                            {
+                                "question": "Can I pay the fee in instalments?",
+                                "answer": "Ask the office — instalments are possible for some courses."
+                            }
+                        ],
+                        "open_first": true,
+                        "help_title": "Still have a question?",
+                        "help_text": "Message the admission office on WhatsApp.",
+                        "cta": {
+                            "label": "Ask on WhatsApp",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "schema": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "map",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Find us",
+                        "heading": "How to reach {business}",
+                        "intro": "",
+                        "landmark": "",
+                        "height": "md",
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Location",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "contact",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Contact",
+                        "heading": "Admission enquiry",
+                        "intro": "Tell us your name, the course and your marks — we will call you back.",
+                        "show_form": true,
+                        "form_title": "Admission enquiry",
+                        "button_label": "Send on WhatsApp",
+                        "show_map": false,
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Contact",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                }
+            ]
+        }
+    ],
+    "categories": [
+        {
+            "type": "service",
+            "name": "Courses",
+            "image": ""
+        }
+    ],
+    "items": [
+        {
+            "type": "service",
+            "category": "Courses",
+            "name": "B.Sc",
+            "short": "Eligibility: +2 Science · Seats: 64 (sample)",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "lightbulb",
+                "duration": "3 years"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Courses",
+            "name": "B.Com",
+            "short": "Eligibility: +2 any stream · Seats: 128 (sample)",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "journal-bookmark",
+                "duration": "3 years"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Courses",
+            "name": "B.A.",
+            "short": "Eligibility: +2 any stream · Seats: 96 (sample)",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "book",
+                "duration": "3 years"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Courses",
+            "name": "BCA",
+            "short": "Eligibility: +2 with Mathematics · Seats: 60 (sample)",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "pc-display",
+                "duration": "3 years"
+            },
+            "featured": 0,
+            "status": "active"
+        },
+        {
+            "type": "service",
+            "category": "Courses",
+            "name": "M.Sc",
+            "short": "Eligibility: B.Sc in the subject · Seats: 32 (sample)",
+            "long": "",
+            "price": null,
+            "discount_price": null,
+            "images": [],
+            "cta": {
+                "type": "whatsapp",
+                "label": "Ask about admission",
+                "value": ""
+            },
+            "extra": {
+                "icon": "mortarboard",
+                "duration": "2 years"
+            },
+            "featured": 0,
+            "status": "active"
+        }
+    ],
+    "form": null,
+    "created": "2026-10-15T00:00:00+05:30"
+}

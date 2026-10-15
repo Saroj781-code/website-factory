@@ -1,0 +1,8 @@
+.s-disclosure .doc-list { display: grid; gap: .6rem; max-width: 820px; margin: 0 auto; padding: 0; list-style: none; }
+.s-disclosure .doc { display: flex; align-items: center; gap: .9rem; padding: .8rem 1rem; }
+.s-disclosure .doc-icon { flex: none; font-size: 1.5rem; color: var(--error); }
+.s-disclosure .doc-body { display: grid; gap: .1rem; min-width: 0; flex: 1; }
+.s-disclosure .doc-title { font-weight: var(--weight-bold); color: var(--heading); text-decoration: none; overflow-wrap: anywhere; }
+.s-disclosure .doc-title:hover { text-decoration: underline; }
+.s-disclosure .doc-meta { font-size: .85rem; color: var(--muted); }
+.s-disclosure .doc-open { flex: none; }

@@ -397,27 +397,27 @@
                         },
                         "items": [
                             {
-                                "name": "Customer name 1",
-                                "text": "Good quality and they exchanged a size without any fuss.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: Good quality and they exchanged a size without any fuss.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             },
                             {
-                                "name": "Customer name 2",
-                                "text": "Ordered on WhatsApp in the morning, delivered by evening.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: Ordered on WhatsApp in the morning, delivered by evening.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             },
                             {
-                                "name": "Customer name 3",
-                                "text": "Fair prices and the staff actually help you choose.",
+                                "name": "Customer (Sample)",
+                                "text": "Sample: Fair prices and the staff actually help you choose.",
                                 "rating": "5",
                                 "location": "",
-                                "review_source": "google",
+                                "review_source": "other",
                                 "photo": ""
                             }
                         ],

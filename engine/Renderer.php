@@ -37,6 +37,8 @@ final class Renderer
 
     /** @var array<int, array> media rows of the site being rendered */
     private array $media = [];
+    /** @var array<string, array{title: string, bytes: int, url: string}> PDF documents of the site being rendered */
+    private array $documents = [];
 
     private ?ItemPresenter $items = null;
 
@@ -255,6 +257,14 @@ final class Renderer
     private function context(array $site, array $info, ?array $customPreset, array $media, array $items, array $itemCategories): array
     {
         $this->media = $media;
+        $this->documents = [];
+        foreach ((array) ($this->decode($site['settings_json'] ?? null)['documents'] ?? []) as $d) {
+            $id = is_array($d) ? (string) ($d['id'] ?? '') : '';
+            if (preg_match('/^[a-f0-9]{16}$/', $id) && is_file(APP_ROOT . '/uploads/site-' . (int) $site['id'] . '/docs/' . $id . '.pdf')) {
+                $this->documents[$id] = ['title' => (string) ($d['title'] ?? 'Document'), 'bytes' => (int) ($d['bytes'] ?? 0),
+                    'url' => $this->urls->asset('uploads/site-' . (int) $site['id'] . '/docs/' . $id . '.pdf')];
+            }
+        }
         Region::set($region = Region::of($site)); // currency, phone rules, timezone of this site
         $placeholders = $this->placeholders($site, $info);
         $infoView = $this->prepareInfo($site, $info, $placeholders);
@@ -698,6 +708,13 @@ final class Renderer
     private function isEmptyList(array $definition, array $c, array $info): bool
     {
         foreach ($definition['hide_if_empty'] ?? [] as $field) {
+            if (str_contains($field, '.')) { // "items.document": hidden unless an entry has a document
+                [$list, $sub] = explode('.', $field, 2);
+                if (!array_filter((array) ($c[$list] ?? []), fn ($row) => is_array($row) && !empty($row[$sub]))) {
+                    return true;
+                }
+                continue;
+            }
             if (str_contains($field, '|')) { // "logos|chips": lists of different variants — hidden only when all are empty
                 if (!array_filter(explode('|', $field), fn ($f) => !empty($c[$f]))) {
                     return true;
@@ -750,6 +767,7 @@ final class Renderer
             'address'  => (string) ($info['address'] ?? ''),
             'city'     => $this->city($info),
             'tagline'  => (string) ($info['tagline'] ?? ''),
+            'year'     => date('Y'), // "Admissions open {year}"
         ]);
     }
 
@@ -898,6 +916,8 @@ final class Renderer
                 'cta'              => $this->cta($value, $ph, $info),
                 'repeater'         => array_map(fn ($item) => $this->prepare($f['fields'], $item, $ph, $info), $value),
                 'items'            => $this->items?->present($f['item_type'], $value) ?? ['items' => [], 'categories' => []],
+                'document'         => $this->documents[(string) $value] ?? null,
+                'date'             => SchemaForm::date((string) $value),
                 default            => $value,
             };
         }
