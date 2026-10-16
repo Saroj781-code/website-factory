@@ -3,7 +3,9 @@
     "description": "Services or offerings with icon, description and price.",
     "variants": {
         "v1": "Cards grid",
-        "v2": "List with images"
+        "v2": "List with images",
+        "v3": "Numbered list (Editorial)",
+        "v4": "Bento tiles"
     },
     "fields": [
         { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "What we offer" },

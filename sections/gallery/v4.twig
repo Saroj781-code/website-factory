@@ -1,0 +1,11 @@
+{# Bento mosaic: tiles of different sizes, filled without gaps. #}
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not c.images %}{% include '@sections/_shared/empty.twig' with {message: 'Add photos to this gallery.'} %}{% endif %}
+    <div class="bento-gallery">
+        {% include '@sections/gallery/_items.twig' with {sizes: '(min-width: 960px) 40vw, 50vw'} %}
+    </div>
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta], center: true} %}
+</div>

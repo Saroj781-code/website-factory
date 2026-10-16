@@ -3,7 +3,8 @@
     "description": "A bold band or card asking visitors to call, WhatsApp or book.",
     "variants": {
         "v1": "Colour band",
-        "v2": "Card with photo"
+        "v2": "Card with photo",
+        "v3": "Big type"
     },
     "fields": [
         { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60 },

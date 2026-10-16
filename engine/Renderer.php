@@ -500,6 +500,12 @@ final class Renderer
             }
             $css = CssPrune::byVariants($css, $keep);
         }
+        // Design style (Editorial, Bento …): its rules live under body.ds-{key}; kept whole (they are small).
+        $styleKey = (string) ($this->decode($site['settings_json'] ?? null)['design_style'] ?? '');
+        $styleCss = $styleKey !== '' ? DesignStyles::css($styleKey) : '';
+        if ($styleCss !== '') {
+            $css .= "\n/* design style: {$styleKey} */\n" . $styleCss;
+        }
 
         $assets = $this->themeAssets(
             $resolved,
@@ -534,7 +540,7 @@ final class Renderer
             'font_preloads' => $assets['font_preloads'],
             'preset_css'   => new Markup($assets['preset_css'], 'UTF-8'),
             'custom_css'   => new Markup($assets['custom_css'], 'UTF-8'), // sanitized by CssSanitizer
-            'body_classes' => $assets['classes'],
+            'body_classes' => $assets['classes'] . ($styleCss !== '' ? ' ds-' . $styleKey : ''),
             'css'       => new Markup($css, 'UTF-8'),
             'sections_css' => new Markup($sectionsCss, 'UTF-8'), // built from validated values + CssSanitizer
             'year'      => date('Y'),

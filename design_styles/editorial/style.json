@@ -1,0 +1,20 @@
+{
+    "name": "Editorial",
+    "description": "Like a good magazine: big headlines on the left, thin rules between sections, photos with captions, numbered lists and generous white space. Few colours, strong type.",
+    "sort": 1,
+    "fonts": "dm-serif-dm-sans",
+    "header": "v5",
+    "footer": "v1",
+    "sections": {
+        "hero": "v9",
+        "services": "v3",
+        "about": "v3",
+        "stats": "v3",
+        "gallery": "v3",
+        "testimonials": "v3",
+        "cta": "v3",
+        "contact": "v3",
+        "features": "v2",
+        "team": "v2"
+    }
+}

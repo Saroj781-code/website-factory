@@ -1,0 +1,18 @@
+{# Bento: the heading in one tile, each number in its own tile. #}
+<div class="container">
+    <div class="bs-grid">
+        {% if c.eyebrow or c.heading %}
+        <div class="bs-tile bs-head">
+            {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+            {% if c.heading %}<h2>{{ c.heading }}</h2>{% endif %}
+        </div>
+        {% endif %}
+        {% for st in c.items %}
+        <div class="bs-tile bs-stat">
+            <span class="stat-value">{{ st.prefix }}<span data-count="{{ st.value|replace({',': ''}) }}">{{ st.value }}</span>{{ st.suffix }}</span>
+            <span class="stat-label">{{ st.label }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% if not c.items %}{% include '@sections/_shared/empty.twig' with {message: 'Add some numbers.'} %}{% endif %}
+</div>

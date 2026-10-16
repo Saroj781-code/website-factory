@@ -1,0 +1,19 @@
+{# Bento tiles: the first one large (with its photo when it has one); on phones the tiles scroll sideways. #}
+<div class="bento-row">
+    {% for item in rows %}
+    <article class="bento-tile{{ loop.first and rows|length > 2 ? ' bento-tile--big' }}{{ item.out ? ' is-out' }}">
+        {% if loop.first and item.image %}
+            {{ image(item.image, {alt: item.title, class: 'bento-img media-img', sizes: '(min-width: 960px) 45vw, 80vw'}) }}
+        {% elseif item.icon %}
+            <div class="icon-box">{{ icon(item.icon) }}</div>
+        {% endif %}
+        <div class="bento-text">
+            <h3>{% if item.url ?? false %}<a class="item-link" href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
+            {% if item.meta %}<p class="service-meta">{{ icon('clock') }} {{ item.meta }}</p>{% endif %}
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+            {% if item.price %}<p class="service-price">{{ item.price }}</p>{% endif %}
+            {% if item.cta and item.cta.enabled %}<a class="btn btn-sm btn-outline service-cta" {{ cta_attrs(item.cta) }}>{{ icon(item.cta.icon) }} {{ item.cta.label }}</a>{% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>

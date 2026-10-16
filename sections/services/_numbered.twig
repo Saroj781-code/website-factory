@@ -1,0 +1,19 @@
+{# Numbered list (Editorial): 01 — name and description, the time / price on the right, rules between. #}
+<ol class="num-list">
+    {% for item in rows %}
+    <li class="num-row{{ item.out ? ' is-out' }}">
+        <span class="num-no" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+        <div class="num-main">
+            <h3>{% if item.url ?? false %}<a class="item-link" href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        </div>
+        {% if item.meta or item.price or (item.cta and item.cta.enabled) %}
+        <div class="num-side">
+            {% if item.meta %}<span class="num-meta">{{ item.meta }}</span>{% endif %}
+            {% if item.price %}<span class="num-price">{{ item.price }}</span>{% endif %}
+            {% if item.cta and item.cta.enabled %}<a class="num-cta" {{ cta_attrs(item.cta) }}>{{ item.cta.label }} {{ icon('arrow-right') }}</a>{% endif %}
+        </div>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ol>

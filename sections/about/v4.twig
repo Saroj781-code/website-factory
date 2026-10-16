@@ -1,0 +1,12 @@
+{# Bento: the story in one tile, the photo in another, the numbers as small tiles. #}
+<div class="container ba-grid{{ c.image ? '' : ' ba-grid--no-photo' }}">
+    <div class="ba-tile ba-text">
+        {% include '@sections/_shared/head.twig' %}
+        {% if c.text %}<div class="prose">{{ c.text }}</div>{% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+    </div>
+    {% if c.image %}<div class="ba-tile ba-photo">{{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '(min-width: 960px) 40vw, 100vw'}) }}</div>{% endif %}
+    {% for st in c.stats|slice(0, 4) %}
+    <div class="ba-tile ba-stat"><strong>{{ st.value }}</strong><span>{{ st.label }}</span></div>
+    {% endfor %}
+</div>

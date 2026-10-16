@@ -554,6 +554,11 @@
             "heading": "outfit",
             "body": "inter"
         },
+        "outfit-dm-sans": {
+            "label": "Outfit + DM Sans",
+            "heading": "outfit",
+            "body": "dm-sans"
+        },
         "nunito-nunito": {
             "label": "Nunito + Nunito",
             "heading": "nunito",

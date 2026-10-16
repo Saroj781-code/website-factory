@@ -50,6 +50,7 @@ $pairs = [
     'playfair-lato'          => ['Playfair Display + Lato', 'playfair-display', 'lato'],
     'dm-serif-dm-sans'       => ['DM Serif Display + DM Sans', 'dm-serif-display', 'dm-sans'],
     'outfit-inter'           => ['Outfit + Inter', 'outfit', 'inter'],
+    'outfit-dm-sans'         => ['Outfit + DM Sans', 'outfit', 'dm-sans'],
     'nunito-nunito'          => ['Nunito + Nunito', 'nunito', 'nunito'],
     'oswald-roboto'          => ['Oswald + Roboto', 'oswald', 'roboto'],
     'roboto-slab-roboto'     => ['Roboto Slab + Roboto', 'roboto-slab', 'roboto'],

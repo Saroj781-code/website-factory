@@ -3,7 +3,9 @@
     "description": "Customer reviews with star ratings and a rating summary — typed here or from the Content tab.",
     "variants": {
         "v1": "Review cards",
-        "v2": "Big quote slider"
+        "v2": "Big quote slider",
+        "v3": "Editorial pull quotes",
+        "v4": "Bento masonry"
     },
     "hide_if_empty": ["library", "items"],
     "fields": [

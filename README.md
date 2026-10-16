@@ -386,6 +386,16 @@ Migration `015_places.sql` (`places_searches`, `places_usage`; `google_fetched_a
 - **Export all into one ZIP**: every site is built into its own `{slug}/` folder and searched for phone numbers (`Showcase::leaks`: call and WhatsApp links, structured data, numbers in the text). Any number that is not yours, or a view beacon, marks the site in red and no ZIP is made. The ZIP is `exports/_showcase/showcase-<time>.zip` (the newest three are kept) — extract it once in the web root of the demo domain.
 - **View beacon**: only the export of a site that is a prospect's demo carries it (`ExportRepository::beaconFor`); showcase sites and any other Demo-status site do not.
 
+### Design styles
+
+A design style is a layout family, separate from the theme preset: the preset gives colours, the style gives structure — which variant each section type uses, the header and footer, spacing, type scale, decoration and photo treatment. Content is never changed (every variant reads the same fields).
+
+- `design_styles/{key}/style.json` — `name`, `description`, `sort`, `fonts` (recommended font pair), `header`, `footer`, `sections` (`{"hero": "v9", …}`; a type it does not name keeps its variant). `design_styles/{key}/style.css` — rules under `body.ds-{key}`, added whole to a page whose settings have `design_style` (`Engine\DesignStyles`, hook in `Renderer::assemble`).
+- **Editorial** (DM Serif Display + DM Sans, header v5, footer v1): hero v9, services v3 (numbered), about v3 (long-read, drop cap), stats v3, gallery v3 (captions from the photo description), testimonials v3 (pull quotes), cta v3 (big type), contact v3 (split). Rules instead of boxes, square photos, sections left aligned.
+- **Bento** (Outfit + DM Sans, header v1, footer v2): hero v10, services v4, about v4, stats v4, gallery v4 (mosaic), testimonials v4 (masonry). Rounded tiles on a tight grid, flat, pill buttons. On phones only services and testimonials scroll sideways.
+- **Style Gallery** (`admin/styles.php`, Blueprints → "Style Gallery"): each style on the Restaurant, Hospital or Gym blueprint, desktop and phone frames, rendered in memory with the recommended fonts — nothing is saved.
+- **Applying to a site** (`SiteStyle::apply`): saves a version first, then changes the section variants, header, footer and `design_style`, and the font pair when asked. The Design tab's Style dropdown comes later.
+
 ### Adding a section type
 
 Create a folder in `sections/`. No admin code changes are needed:

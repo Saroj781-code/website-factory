@@ -48,6 +48,29 @@
         </div>
         {% endif %}
     </div>
+    {% elseif s.variant == 'v3' %}
+    {# Editorial: large quotes, the name under a short rule #}
+    <div class="pull-quotes">
+        {% for r in rows %}
+        <figure class="pull-quote">
+            <blockquote><p>{{ r.text }}</p></blockquote>
+            <figcaption>{{ r.name }}{% if r.location %}<span>, {{ r.location }}</span>{% endif %}</figcaption>
+        </figure>
+        {% endfor %}
+    </div>
+    {% elseif s.variant == 'v4' %}
+    {# Bento: review cards of their own height in columns; on phones they scroll sideways #}
+    <div class="review-masonry">
+        {% for r in rows %}
+        <figure class="review-card">
+            <div class="review-top">
+                <span class="stars" role="img" aria-label="{{ r.rating }} out of 5 stars">{% for i in 1..5 %}{{ icon('star-fill', i > r.rating ? 'off' : '') }}{% endfor %}</span>
+            </div>
+            <blockquote><p>{{ r.text }}</p></blockquote>
+            <figcaption>{% include '@sections/testimonials/_person.twig' %}</figcaption>
+        </figure>
+        {% endfor %}
+    </div>
     {% else %}
     <div class="review-grid">
         {% for r in rows %}

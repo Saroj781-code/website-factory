@@ -3,7 +3,9 @@
     "description": "Big numbers that count up when they scroll into view (years, customers, rating…).",
     "variants": {
         "v1": "Colour band",
-        "v2": "Cards"
+        "v2": "Cards",
+        "v3": "Editorial: numbers with rules",
+        "v4": "Bento tiles"
     },
     "hide_if_empty": ["items"],
     "fields": [

@@ -48,3 +48,10 @@
 .s-cta--v2 .cta-card--text { text-align: center; }
 .s-cta--v2 .cta-card--text .btn-group { justify-content: center; }
 @media (min-width: 900px) { .s-cta--v2 .cta-card:not(.cta-card--text) { grid-template-columns: 1fr 1.1fr; } .s-cta--v2 .cta-photo { min-height: 360px; } }
+
+/* v3 — Big type */
+.s-cta--v3 .cta-big { padding-block: clamp(1.5rem, 4vw, 3rem); background: linear-gradient(var(--heading), var(--heading)) top center / calc(100% - 2 * var(--gutter)) 2px no-repeat, linear-gradient(var(--border), var(--border)) bottom center / calc(100% - 2 * var(--gutter)) 1px no-repeat; }
+.s-cta--v3 .cta-big-title { font-size: clamp(2.4rem, 7.5vw, 6rem); line-height: 1; letter-spacing: -0.03em; max-width: 18ch; margin: .25em 0 .5em; }
+.s-cta--v3 .cta-big-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.s-cta--v3 .cta-big-row p { margin: 0; max-width: 46ch; color: var(--muted); font-size: 1.05rem; }
+.s-cta--v3 .btn-group { margin: 0; }

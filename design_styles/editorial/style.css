@@ -1,0 +1,26 @@
+/* Editorial: a magazine page. Big serif headlines, thin rules instead of boxes, square photos
+   with captions, text aligned left, generous space between sections. */
+body.ds-editorial { --radius-card: 0px; --radius-image: 0px; --radius-input: 2px; --radius-button: 2px; --shadow: none; --shadow-lg: none; }
+body.ds-editorial .s { padding-block: calc(var(--space-section) * 1.15); }
+body.ds-editorial h1, body.ds-editorial h2, body.ds-editorial h3 { letter-spacing: -0.015em; text-transform: none; }
+body.ds-editorial h2 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.08; }
+
+/* Section heads: left aligned, the label set small with a short rule before it */
+body.ds-editorial .section-head { text-align: left; margin-left: 0; max-width: 760px; }
+body.ds-editorial .eyebrow { display: inline-flex; align-items: center; gap: .6rem; background: none; padding: 0; color: var(--accent-text, var(--primary)); font-size: .75rem; letter-spacing: .16em; }
+body.ds-editorial .eyebrow::before { content: ""; width: 1.75rem; height: 1px; background: currentColor; }
+body.ds-editorial .btn-group--center { justify-content: flex-start; }
+
+/* Cards become ruled blocks */
+body.ds-editorial .card { background: transparent; border: 0; border-top: 1px solid var(--border); box-shadow: none; }
+body.ds-editorial .btn { letter-spacing: .04em; }
+
+/* Between sections: a hairline, not colour bands */
+body.ds-editorial main > .s + .s::before { content: ""; position: absolute; top: 0; left: 50%; width: min(calc(100% - 2 * var(--gutter)), calc(var(--container) - 2 * var(--gutter))); height: 1px; background: var(--border); transform: translateX(-50%); }
+body.ds-editorial main > .s.has-divider-top::before { display: none; }
+
+/* Photos: clean, square, no frames or shadows from the preset */
+body.ds-editorial .media-img { border: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+
+/* Sections that draw their own heavy top rule get no hairline above them */
+body.ds-editorial main > .s-about--v3::before, body.ds-editorial main > .s-stats--v3::before, body.ds-editorial main > .s-cta--v3::before { display: none; }

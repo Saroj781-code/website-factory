@@ -1,0 +1,26 @@
+/* Bento: content in rounded tiles of different sizes on a tight grid. Flat (borders, no shadows),
+   big radius, pill buttons, sections close together. */
+body.ds-bento { --radius-card: 22px; --radius-image: 18px; --radius-input: 14px; --radius-button: 999px; --shadow: none; }
+body.ds-bento .s { padding-block: calc(var(--space-section) * .8); }
+body.ds-bento h1, body.ds-bento h2 { letter-spacing: -0.025em; }
+body.ds-bento h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.1; }
+
+/* Section heads: left aligned */
+body.ds-bento .section-head { text-align: left; margin-left: 0; margin-bottom: 1.75rem; }
+body.ds-bento .btn-group--center { justify-content: flex-start; }
+
+/* Labels as small pills */
+body.ds-bento .eyebrow { background: var(--tint); color: var(--accent-text, var(--primary)); padding: .3rem .75rem; border-radius: 999px; letter-spacing: .06em; font-size: .72rem; }
+
+/* Cards: flat tiles */
+body.ds-bento .card { border: 1px solid var(--border); box-shadow: none; background: var(--surface); }
+
+/* Photos inside tiles fill the tile: no frames from the preset */
+body.ds-bento [class*="-tile"] .media-img, body.ds-bento .bento-tile .media-img { border: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+
+/* Header: the menu in a soft pill; long menus wrap item by item, never inside a word */
+@media (min-width: 900px) {
+    body.ds-bento .site-header .brand, body.ds-bento .site-header .header-actions .btn { white-space: nowrap; }
+    body.ds-bento .site-header .nav-list { flex-wrap: wrap; justify-content: center; gap: .1rem 1.1rem; background: var(--tint); border-radius: 999px; padding: .2rem 1.2rem; font-size: .92rem; }
+    body.ds-bento .site-header .nav-list a { white-space: nowrap; padding: .35rem 0; }
+}

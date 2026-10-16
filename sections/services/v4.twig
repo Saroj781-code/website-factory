@@ -1,0 +1,7 @@
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% include '@sections/services/_groups.twig' with {c: c, s: s, row_template: '@sections/services/_bento.twig'} only %}
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+</div>

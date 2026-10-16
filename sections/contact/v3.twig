@@ -1,0 +1,53 @@
+{# Split: a big heading and the contact details on the left, the form on the right. #}
+<div class="container ct-split">
+    <div class="ct-side">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+        <div class="contact-info">
+                <ul class="contact-list">
+                    {% for p in info.phones %}
+                    <li>{{ icon('telephone') }}<div><strong>{{ p.label ?: 'Phone' }}</strong><a href="{{ p.href }}">{{ p.display }}</a></div></li>
+                    {% endfor %}
+                    {% if info.whatsapp %}
+                    <li>{{ icon('whatsapp') }}<div><strong>WhatsApp</strong><a href="{{ info.whatsapp.href }}" target="_blank" rel="noopener">{{ info.whatsapp.display }}</a></div></li>
+                    {% endif %}
+                    {% if info.email %}
+                    <li>{{ icon('envelope') }}<div><strong>Email</strong><a href="{{ info.email.href }}">{{ info.email.display }}</a></div></li>
+                    {% endif %}
+                    {% if info.address %}
+                    <li>{{ icon('geo-alt') }}<div><strong>Address</strong><span>{{ info.address|nl2br }}</span>
+                        {% if info.map_link %}<a href="{{ info.map_link }}" target="_blank" rel="noopener">Get directions</a>{% endif %}</div></li>
+                    {% endif %}
+                </ul>
+                {% if c.show_hours and info.hours %}
+                <div class="contact-hours">
+                    <h3>Opening hours</h3>
+                    <dl>
+                        {% for h in info.hours %}<dt>{{ h.day }}</dt><dd>{{ h.text }}</dd>{% endfor %}
+                    </dl>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+        {% if c.show_form %}
+        {# Phase 6 will post to a central endpoint (data-form-endpoint). Until then site.js sends the message on WhatsApp. #}
+        <form class="card contact-form" action="" method="post" data-form-endpoint="" data-wa-form data-wa="{{ info.whatsapp.href ?? '' }}">
+            {% if c.form_title %}<h3>{{ c.form_title }}</h3>{% endif %}
+            <div class="field">
+                <label for="cf-name-{{ s.id }}">Your name</label>
+                <input id="cf-name-{{ s.id }}" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="field">
+                <label for="cf-phone-{{ s.id }}">Phone</label>
+                <input id="cf-phone-{{ s.id }}" name="phone" type="tel" autocomplete="tel" required>
+            </div>
+            <div class="field">
+                <label for="cf-message-{{ s.id }}">Message</label>
+                <textarea id="cf-message-{{ s.id }}" name="message" rows="4"></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">{{ icon('whatsapp') }}<span>{{ c.button_label ?: 'Send message' }}</span></button>
+            {% if info.whatsapp %}<p class="form-note">Opens WhatsApp with your message ready to send.</p>{% endif %}
+        </form>
+        {% endif %}
+</div>

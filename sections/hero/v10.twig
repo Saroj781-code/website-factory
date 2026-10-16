@@ -1,0 +1,17 @@
+{# Bento: the headline, a photo and two small tiles (trust badges, else call and location) in one grid. #}
+{% set tiles = (c.badges ?? [])|filter(b => b.value)|slice(0, 2) %}
+<div class="container bh-grid{{ c.image ? '' : ' bh-grid--no-photo' }}">
+    <div class="bh-tile bh-main">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        <h1>{{ c.heading }}</h1>
+        {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+    </div>
+    {% if c.image %}<div class="bh-tile bh-photo">{{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '(min-width: 960px) 45vw, 100vw', eager: s.first}) }}</div>{% endif %}
+    {% if tiles %}
+        {% for b in tiles %}<div class="bh-tile bh-stat"><strong>{{ b.value }}</strong><span>{{ b.label }}</span></div>{% endfor %}
+    {% else %}
+        {% if info.phone %}<a class="bh-tile bh-link" href="{{ info.phone.href }}">{{ icon('telephone') }}<span>Call us</span><strong>{{ info.phone.display }}</strong></a>{% endif %}
+        {% if info.map_link %}<a class="bh-tile bh-link" href="{{ info.map_link }}" target="_blank" rel="noopener">{{ icon('geo-alt') }}<span>Find us</span><strong>{{ info.city ?: 'Directions' }}</strong></a>{% elseif info.city %}<div class="bh-tile bh-link">{{ icon('geo-alt') }}<span>Find us</span><strong>{{ info.city }}</strong></div>{% endif %}
+    {% endif %}
+</div>

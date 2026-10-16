@@ -67,3 +67,31 @@
 .lb-prev { left: .75rem; }
 .lb-next { right: .75rem; }
 @media (max-width: 640px) { .lb-prev, .lb-next { top: auto; bottom: -3.4rem; transform: none; } }
+
+/* v3 — Editorial: wide first photo, captions */
+.s-gallery--v3 .ed-gallery { display: grid; gap: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 1.5rem); grid-template-columns: 1fr; }
+.s-gallery--v3 .ed-gal-item { margin: 0; }
+.s-gallery--v3 .ed-gal-item[hidden] { display: none; }
+.s-gallery--v3 .gal-item { display: block; }
+.s-gallery--v3 .gal-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; }
+.s-gallery--v3 .ed-gal-item--wide .gal-img { aspect-ratio: 21 / 9; }
+.s-gallery--v3 figcaption { margin-top: .5rem; padding-top: .4rem; border-top: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+@media (min-width: 760px) {
+    .s-gallery--v3 .ed-gallery { grid-template-columns: 1fr 1fr; }
+    .s-gallery--v3 .ed-gal-item--wide { grid-column: 1 / -1; }
+}
+
+/* v4 — Bento mosaic */
+.s-gallery--v4 .bento-gallery { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 150px; grid-auto-flow: dense; }
+.s-gallery--v4 .gal-item { display: block; position: relative; overflow: hidden; border-radius: 22px; }
+.s-gallery--v4 .gal-item[hidden] { display: none; }
+.s-gallery--v4 .gal-img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.s-gallery--v4 .gal-item:nth-child(6n + 1) { grid-column: span 2; grid-row: span 2; }
+.s-gallery--v4 .gal-item:nth-child(6n + 4) { grid-row: span 2; }
+.s-gallery--v4 .gal-more { position: absolute; inset: auto .6rem .6rem auto; background: var(--overlay); color: var(--on-overlay); padding: .2rem .6rem; border-radius: 999px; font-size: .85rem; }
+@media (min-width: 960px) {
+    .s-gallery--v4 .bento-gallery { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 190px; }
+    .s-gallery--v4 .gal-item:nth-child(6n + 5) { grid-column: span 2; }
+}
+@media (prefers-reduced-motion: no-preference) { .s-gallery--v4 .gal-img { transition: transform .5s ease; } .s-gallery--v4 .gal-item:hover .gal-img { transform: scale(1.03); } }
+@media (min-width: 1000px) { .s-gallery--v3 .ed-gallery { grid-template-columns: repeat(3, 1fr); } }

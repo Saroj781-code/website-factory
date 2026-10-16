@@ -9,7 +9,9 @@
         "v5": "Big headline + trust badges (no photo)",
         "v6": "Photo with Open-now card",
         "v7": "Offer banner",
-        "v8": "Arched photo with floating badges"
+        "v8": "Arched photo with floating badges",
+        "v9": "Editorial: big headline + captioned photo",
+        "v10": "Bento: headline, photo and tiles"
     },
     "fields": [
         { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Welcome" },
@@ -32,7 +34,7 @@
             ]
         },
         {
-            "name": "badges", "type": "repeater", "label": "Trust badges", "item_label": "badge", "max_items": 4, "variants": ["v5", "v8"],
+            "name": "badges", "type": "repeater", "label": "Trust badges", "item_label": "badge", "max_items": 4, "variants": ["v5", "v8", "v10"],
             "fields": [
                 { "name": "value", "type": "text", "label": "Big value", "required": true, "max": 12, "placeholder": "4.8★" },
                 { "name": "label", "type": "text", "label": "Label", "max": 40, "placeholder": "Google rating" }

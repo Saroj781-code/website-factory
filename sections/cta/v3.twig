@@ -1,0 +1,9 @@
+{# Big type: the heading as large as the page allows, the buttons beside the text. #}
+<div class="container cta-big">
+    {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+    <h2 class="cta-big-title">{{ c.heading }}</h2>
+    <div class="cta-big-row">
+        {% if c.text %}<p>{{ c.text }}</p>{% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+    </div>
+</div>

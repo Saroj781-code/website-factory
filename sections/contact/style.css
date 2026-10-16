@@ -55,3 +55,9 @@
     .s-contact--v2 .contact-extra { grid-template-columns: 2fr 1fr; }
     .s-contact--v2 .contact-extra--hours-only { grid-template-columns: minmax(0, 480px); justify-content: center; }
 }
+
+/* v3 — Split: big heading + details, form beside */
+.s-contact--v3 .ct-split { display: grid; gap: clamp(1.5rem, 4vw, 3rem); }
+.s-contact--v3 .ct-side h2 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.02em; }
+.s-contact--v3 .contact-info { margin-top: 1.5rem; }
+@media (min-width: 900px) { .s-contact--v3 .ct-split { grid-template-columns: 1fr 1fr; align-items: start; } }

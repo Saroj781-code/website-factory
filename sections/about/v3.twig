@@ -1,0 +1,17 @@
+{# Editorial long-read: heading on the left, text with a drop cap on the right, a captioned photo across. #}
+<div class="container ed-about">
+    <div class="ed-about-head">{% include '@sections/_shared/head.twig' %}</div>
+    <div class="ed-about-body">
+        {% if c.text %}<div class="prose ed-dropcap">{{ c.text }}</div>{% endif %}
+        {% if c.stats %}
+        <dl class="ed-facts">{% for st in c.stats %}<div><dt>{{ st.label }}</dt><dd>{{ st.value }}</dd></div>{% endfor %}</dl>
+        {% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+    </div>
+    {% if c.image %}
+    <figure class="ed-figure ed-about-figure">
+        {{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '100vw'}) }}
+        {% if c.image_alt %}<figcaption>{{ c.image_alt }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+</div>

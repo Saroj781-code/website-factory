@@ -135,7 +135,8 @@ require __DIR__ . '/partials/header.php';
         <div class="card shadow-sm">
             <div class="card-header bg-body d-flex align-items-center">
                 <span class="fw-semibold"><i class="bi bi-bookmarks"></i> Blueprints (<?= count($blueprints) ?>)</span>
-                <a class="btn btn-sm btn-outline-secondary ms-auto" href="<?= e(admin_url('showcase.php')) ?>"><i class="bi bi-megaphone"></i> Showcase demos</a>
+                <a class="btn btn-sm btn-outline-secondary ms-auto" href="<?= e(admin_url('styles.php')) ?>"><i class="bi bi-palette"></i> Style Gallery</a>
+                <a class="btn btn-sm btn-outline-secondary" href="<?= e(admin_url('showcase.php')) ?>"><i class="bi bi-megaphone"></i> Showcase demos</a>
                 <a class="btn btn-sm btn-primary" href="<?= e(admin_url('sites.php', ['action' => 'add'])) ?>"><i class="bi bi-plus-lg"></i> New site</a>
             </div>
             <?php if (!$blueprints): ?>

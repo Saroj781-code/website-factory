@@ -1,0 +1,20 @@
+{# Editorial: the first photo wide, the rest in two columns, each with its caption (the photo's description). #}
+{% set shown = c.limit > 0 ? c.limit : c.images|length %}
+<div class="container">
+    <div class="section-head">
+        {% include '@sections/_shared/head.twig' with {intro: c.intro} %}
+    </div>
+    {% if not c.images %}{% include '@sections/_shared/empty.twig' with {message: 'Add photos to this gallery.'} %}{% endif %}
+    <div class="ed-gallery">
+        {% for img in c.images %}
+        <figure class="ed-gal-item{{ loop.first ? ' ed-gal-item--wide' }}"{% if loop.index > shown %} hidden{% endif %}>
+            <a class="gal-item" href="{{ image_url(img, 1600) }}" data-lightbox="{{ s.id }}"{% if img.alt ?? '' %} data-caption="{{ img.alt }}"{% else %} aria-label="Photo {{ loop.index }}"{% endif %}>
+                {{ image(img, {class: 'gal-img', sizes: loop.first ? '100vw' : '(min-width: 760px) 50vw, 100vw'}) }}
+            </a>
+            {% if img.alt ?? '' %}<figcaption>{{ img.alt }}</figcaption>{% endif %}
+        </figure>
+        {% endfor %}
+    </div>
+    <template data-lb-icons>{{ icon('x-lg') }}{{ icon('chevron-left') }}{{ icon('chevron-right') }}</template>
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+</div>

@@ -1,0 +1,19 @@
+{
+    "name": "Bento",
+    "description": "A grid of tiles in different sizes: the headline, a photo, numbers and a contact tile side by side; services, numbers, photos and reviews as tiles. Tight gaps, equal rounded corners, calm surfaces.",
+    "sort": 2,
+    "fonts": "outfit-dm-sans",
+    "header": "v1",
+    "footer": "v2",
+    "sections": {
+        "hero": "v10",
+        "services": "v4",
+        "about": "v4",
+        "stats": "v4",
+        "gallery": "v4",
+        "testimonials": "v4",
+        "cta": "v2",
+        "contact": "v2",
+        "features": "v1"
+    }
+}

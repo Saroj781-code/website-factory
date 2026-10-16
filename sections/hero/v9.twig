@@ -1,0 +1,19 @@
+{# Editorial: the headline across the page under a rule, then the text and a captioned photo. #}
+<div class="container ed-hero">
+    <header class="ed-hero-head">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        <h1>{{ c.heading }}</h1>
+    </header>
+    <div class="ed-hero-body{{ c.image ? '' : ' ed-hero-body--text' }}">
+        <div class="ed-hero-text">
+            {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+            {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+        </div>
+        {% if c.image %}
+        <figure class="ed-figure">
+            {{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '(min-width: 900px) 58vw, 100vw', eager: s.first}) }}
+            {% if c.image_alt %}<figcaption>{{ c.image_alt }}</figcaption>{% endif %}
+        </figure>
+        {% endif %}
+    </div>
+</div>
