@@ -2,6 +2,7 @@
 <html lang="en" data-tz="{{ region.timezone }}" data-tz-offset="{{ region.utc_offset }}"{% if track_url %} data-track="{{ track_url }}"{% endif %}{% if e.dark_toggle %} data-scheme-key="wf-scheme-{{ site.slug }}"{% endif %}>
 <head>
     <meta charset="utf-8">
+    <script>document.documentElement.className += ' js';</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ page.meta_title }}</title>
     {% if page.meta_description %}<meta name="description" content="{{ page.meta_description }}">

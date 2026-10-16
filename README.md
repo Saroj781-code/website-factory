@@ -87,6 +87,8 @@ site + page + sections + Business info + theme
 - **`sites.settings_json`:** `{header: {variant, settings}, footer: {…}, elements: {settings}}`. An empty variant means the preset's default (`header` / `footer` in the preset's `tokens.json`).
 - **Header & footer tab (`admin/site-elements.php`):** uses a session draft plus a preview reload, like the Design tab.
 - **Menu:** comes from pages with `in_menu`. A single-page site gets a menu of its own sections (`#about`, `#services` …).
+  - Each section shows under its menu label (Section Style tab), else the type's short `menu_title` from `schema.json` (pricing "Plans", testimonials "Reviews" …). Types with `"in_menu": false` (hero, call-to-action, map, branches, custom HTML, legal text) are listed only when they have their own menu label. A title that is already in the menu is not repeated.
+  - **"More" on desktop:** the menu stays on one line, labels never break and the brand keeps its room (a long name takes two lines). `site.js` moves the items that do not fit, in their order, into a "More" dropdown (keyboard: ↓ opens it, ↑/↓ move, Esc closes). It runs again on width change, after fonts load and on `load`. On a split menu (v6) with no room on the right, "More" ends the left half. Phones keep the full menu. Without JS (`html.js` is set in the head) the items wrap instead.
 - **Mobile menu styles:** slide / fullscreen / dropdown.
 - **Site elements:** floating WhatsApp/Call button, mobile bottom bar, announcement bar, back-to-top, and the visitor light/dark toggle.
   - The announcement bar's dates are checked at render time and again in the visitor's browser, because exported sites are static.

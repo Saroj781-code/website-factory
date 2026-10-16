@@ -1,5 +1,6 @@
 {
     "label": "Map",
+    "in_menu": false,
     "description": "Google map of your location. Click-to-load: the map only loads when a visitor taps it, so the page stays fast.",
     "variants": {
         "v1": "Wide map + address card",

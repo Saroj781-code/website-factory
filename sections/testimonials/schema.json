@@ -1,5 +1,6 @@
 {
     "label": "Testimonials",
+    "menu_title": "Reviews",
     "description": "Customer reviews with star ratings and a rating summary — typed here or from the Content tab.",
     "variants": {
         "v1": "Review cards",

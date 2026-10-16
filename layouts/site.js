@@ -62,6 +62,110 @@
     });
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape') setNav(false); });
 
+    // Desktop menu on one line: the items that do not fit move, in order, into the "More" dropdown.
+    var moreBtn = d.querySelector('[data-nav-more]');
+    if (moreBtn) {
+        var moreLi = moreBtn.parentNode, moreHome = moreLi.parentNode, moreList = moreLi.querySelector('.nav-more-list');
+        var lists = [].slice.call(d.querySelectorAll('.site-nav .nav-list'));
+        var items = [];
+        lists.forEach(function (list) {
+            [].slice.call(list.children).forEach(function (li) { if (li !== moreLi) items.push({li: li, home: list}); });
+        });
+        var desktop = window.matchMedia('(min-width: 900px)');
+        // width the items need (a list aligned right overflows to the left, which scrollWidth misses)
+        var over = function (list) {
+            var cs = window.getComputedStyle(list), need = 0, n = 0;
+            [].slice.call(list.children).forEach(function (li) { if (!li.hidden) { need += li.getBoundingClientRect().width; n++; } });
+            need += (parseFloat(cs.columnGap) || 0) * Math.max(n - 1, 0);
+            return need > list.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) + 1;
+        };
+        var setMore = function (open, focus) {
+            moreLi.classList.toggle('is-open', open);
+            moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (focus) moreBtn.focus();
+        };
+        var fit = function () {
+            var wasOpen = moreLi.classList.contains('is-open');
+            setMore(false);
+            moreHome.appendChild(moreLi);
+            items.forEach(function (it) { it.li.hidden = false; it.home.insertBefore(it.li, it.home === moreLi.parentNode ? moreLi : null); });
+            moreLi.hidden = true;
+            moreLi.classList.remove('is-active');
+            if (!desktop.matches) return;
+            if (header && header.classList.contains('site-header--v6')) {
+                var actions = header.querySelector('.header-actions');
+                if (actions) header.style.setProperty('--v6-actions', actions.offsetWidth + 'px');
+            }
+            if (!lists.some(over)) return;
+            moreLi.hidden = false;
+            var moved = [];
+            lists.forEach(function (list) {
+                var mine = items.filter(function (it) { return it.home === list; });
+                while (over(list) && mine.length > 1) { var it = mine.pop(); it.li.hidden = true; moved.push(it); }
+            });
+            // the dropdown itself may still not fit: take one more from its own list
+            var own = items.filter(function (it) { return it.home === moreLi.parentNode && moved.indexOf(it) < 0; });
+            while (over(moreLi.parentNode) && own.length > 0) { var last = own.pop(); last.li.hidden = true; moved.push(last); }
+            // split menu with no room left on the right: the dropdown goes to the end of the left half
+            if (over(moreLi.parentNode) && lists[0] !== moreHome) {
+                lists[0].appendChild(moreLi);
+                var left = items.filter(function (it) { return it.home === lists[0] && moved.indexOf(it) < 0; });
+                while (over(lists[0]) && left.length > 0) { var l = left.pop(); l.li.hidden = true; moved.push(l); }
+            }
+            moved.sort(function (a, b) { return items.indexOf(a) - items.indexOf(b); });
+            moved.forEach(function (it) {
+                it.li.hidden = false;
+                moreList.appendChild(it.li);
+                if (it.li.querySelector('[aria-current]')) moreLi.classList.add('is-active');
+            });
+            if (!moved.length) moreLi.hidden = true;
+            if (wasOpen && !moreLi.hidden) setMore(true); // a late refit (fonts, load) keeps an open dropdown open
+        };
+        // again when the width changes (not on the height-only resizes of a phone's address bar, which would close an open dropdown)
+        var queued = false, lastWidth = window.innerWidth;
+        var refit = function () {
+            if (queued) return;
+            queued = true;
+            window.requestAnimationFrame(function () { queued = false; lastWidth = window.innerWidth; fit(); });
+        };
+        fit();
+        window.addEventListener('resize', function () { if (window.innerWidth !== lastWidth) refit(); });
+        window.addEventListener('load', refit);
+        if (d.fonts && d.fonts.ready) d.fonts.ready.then(refit);
+
+        moreBtn.addEventListener('click', function () { setMore(!moreLi.classList.contains('is-open')); });
+        moreBtn.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setMore(true);
+                var first = moreList.querySelector('a');
+                if (first) first.focus();
+            }
+        });
+        moreList.addEventListener('keydown', function (e) {
+            var links = [].slice.call(moreList.querySelectorAll('a'));
+            var i = links.indexOf(d.activeElement);
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                var next = links[(i + (e.key === 'ArrowDown' ? 1 : links.length - 1)) % links.length];
+                if (next) next.focus();
+            } else if (e.key === 'Escape') {
+                e.stopPropagation();
+                setMore(false, true);
+            }
+        });
+        moreLi.addEventListener('focusout', function () {
+            window.setTimeout(function () { if (!moreLi.contains(d.activeElement)) setMore(false); }, 0);
+        });
+        d.addEventListener('click', function (e) {
+            if (!moreLi.classList.contains('is-open')) return;
+            if (!moreLi.contains(e.target) || e.target.closest('.nav-more-list a')) setMore(false);
+        });
+        d.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && moreLi.classList.contains('is-open')) setMore(false, true);
+        });
+    }
+
     // Forms: until a form endpoint exists (Phase 6), send the filled-in form as a WhatsApp message.
     d.addEventListener('submit', function (e) {
         var form = e.target.closest('[data-wa-form]');

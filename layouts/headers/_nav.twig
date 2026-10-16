@@ -8,9 +8,9 @@
     {% if split is defined and split %}
         {% set half = (menu|length / 2)|round(0, 'ceil') %}
         {% include '@headers/_menu.twig' with {items: menu|slice(0, half), list_class: 'nav-left'} %}
-        {% include '@headers/_menu.twig' with {items: menu|slice(half), list_class: 'nav-right'} %}
+        {% include '@headers/_menu.twig' with {items: menu|slice(half), list_class: 'nav-right', more: menu|length > 3} %}
     {% else %}
-        {% include '@headers/_menu.twig' with {items: menu} %}
+        {% include '@headers/_menu.twig' with {items: menu, more: menu|length > 3} %}
     {% endif %}
     <div class="site-nav-actions">
         {% if info.phone %}<a class="btn btn-primary" href="{{ info.phone.href }}">{{ icon('telephone') }}<span>{{ info.phone.display }}</span></a>{% endif %}

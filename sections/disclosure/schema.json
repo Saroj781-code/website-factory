@@ -1,5 +1,6 @@
 {
     "label": "Public disclosure (documents)",
+    "menu_title": "Disclosure",
     "description": "A list of PDF documents — e.g. a CBSE school’s Mandatory Public Disclosure. Hidden on the site until at least one entry has a document. Add the PDFs on the site’s Documents tab.",
     "variants": {
         "v1": "Document list"

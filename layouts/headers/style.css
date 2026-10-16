@@ -116,7 +116,35 @@
     .site-header--v1 .site-nav, .site-header--v3 .site-nav, .site-header--v4 .site-nav { margin-left: auto; margin-right: 1rem; }
     .site-header--v2 .site-nav { margin-inline: auto; }
     .header-phone { display: inline-flex; }
+
+    /* One line: the brand keeps its room (a long name takes two lines), labels never break, and
+       site.js moves the items that do not fit into "More". Without JS the items wrap. */
+    .brand { flex-shrink: 0; max-width: 16rem; }
+    .nav-list a { white-space: nowrap; }
+    .js .nav-list { flex-wrap: nowrap; }
+    .js .nav-list > li { flex-shrink: 0; }
+    .nav-list { flex-wrap: wrap; }
+    .js .site-header--v1 .site-nav, .js .site-header--v2 .site-nav, .js .site-header--v3 .site-nav, .js .site-header--v4 .site-nav { flex: 1 1 0; min-width: 0; margin-left: 1.5rem; }
+    .js .site-header--v1 .nav-list, .js .site-header--v3 .nav-list, .js .site-header--v4 .nav-list { justify-content: flex-end; }
+    .js .site-header--v2 .nav-list { justify-content: center; }
 }
+
+/* "More" dropdown (desktop only; the mobile menu always lists everything) */
+.nav-more { position: relative; }
+.nav-more-btn { display: inline-flex; align-items: center; gap: .3rem; padding: .5rem 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--text); white-space: nowrap; cursor: pointer; }
+.nav-more-btn .bi { font-size: .75em; transition: transform .2s ease; }
+.nav-more-btn:hover, .nav-more.is-active > .nav-more-btn { color: var(--primary); }
+.nav-more.is-open > .nav-more-btn .bi { transform: rotate(180deg); }
+.nav-more-list { display: none; position: absolute; top: 100%; right: -.75rem; z-index: 60; min-width: 13rem; margin: .35rem 0 0; padding: .4rem; list-style: none; background: var(--bg); border: 1px solid var(--border); border-radius: min(var(--radius-card), 14px); box-shadow: var(--shadow-lg); text-align: left; }
+.nav-more.is-open > .nav-more-list { display: block; }
+.nav-list .nav-more-list a { padding: .55rem .75rem; border-radius: min(var(--radius-input), 8px); color: var(--text); }
+.nav-list .nav-more-list a:hover, .nav-list .nav-more-list a:focus-visible { background: var(--tint); color: var(--primary); }
+.nav-list .nav-more-list a[aria-current="page"] { color: var(--primary); }
+@media (prefers-reduced-motion: no-preference) {
+    .nav-more.is-open > .nav-more-list { animation: nav-more-in .16s ease-out; }
+    @keyframes nav-more-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 899.98px) { .nav-more { display: none; } }
 
 /* v4 — transparent over a hero image, solid after scrolling */
 .site-header--v4 { background: transparent; border-bottom-color: transparent; }
@@ -129,13 +157,16 @@
 @media (min-width: 900px) {
     .site-header--v4.is-over-hero:not(.is-scrolled) .nav-list a { color: var(--on-overlay); }
     .site-header--v4.is-over-hero:not(.is-scrolled) .nav-list a:hover { opacity: .8; }
+    .site-header--v4.is-over-hero:not(.is-scrolled) .nav-more-btn { color: var(--on-overlay); }
+    .site-header--v4.is-over-hero:not(.is-scrolled) .nav-more-list a { color: var(--text); }
+    .site-header--v4.is-over-hero:not(.is-scrolled) .nav-more-list a:hover { opacity: 1; }
 }
 .page { position: relative; }
 
 /* v5 — centered logo, menu on its own row */
 @media (min-width: 900px) {
     .site-header--v5 .header-row { display: grid; grid-template-columns: 1fr auto 1fr; min-height: 88px; }
-    .site-header--v5 .brand { margin: 0; justify-self: center; font-size: 1.6rem; }
+    .site-header--v5 .brand { margin: 0; justify-self: center; font-size: 1.6rem; max-width: none; }
     .site-header--v5 .header-actions { justify-self: end; }
     .site-header--v5 .header-actions--start { justify-self: start; }
     .site-header--v5 .header-nav-row { border-top: 1px solid var(--border); }
@@ -154,6 +185,9 @@
     .site-header--v6 .brand { grid-column: 2; grid-row: 1; margin: 0; }
     .site-header--v6 .nav-right { grid-column: 3; grid-row: 1; justify-self: start; }
     .site-header--v6 .header-actions { grid-column: 3; grid-row: 1; justify-self: end; }
+    .js .site-header--v6 .nav-left, .js .site-header--v6 .nav-right { width: 100%; min-width: 0; }
+    .js .site-header--v6 .nav-left { justify-content: flex-end; }
+    .js .site-header--v6 .nav-right { padding-right: calc(var(--v6-actions, 140px) + 1.5rem); }
 }
 
 /* Light / dark logo: the dark-background version shows on dark themes, on the

@@ -1,5 +1,6 @@
 {
     "label": "Newsletter / offers list",
+    "menu_title": "Newsletter",
     "description": "Invite visitors to get offers and updates. For now it opens WhatsApp with a ready message (email sign-up arrives with leads in Phase 6).",
     "variants": {
         "v1": "Centred band",

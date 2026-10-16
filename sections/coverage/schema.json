@@ -1,5 +1,6 @@
 {
     "label": "Coverage areas",
+    "menu_title": "Coverage",
     "description": "Areas / PIN codes you serve, with a quick “Do you come to my area?” search and a WhatsApp fallback.",
     "variants": {
         "v1": "Area chips + search",

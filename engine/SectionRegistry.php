@@ -213,6 +213,9 @@ final class SectionRegistry
         return [
             'type'        => $type,
             'label'       => (string) ($schema['label'] ?? $type),
+            // single-page menu: a short title, and whether the type is listed there without its own menu label
+            'menu_title'  => is_string($schema['menu_title'] ?? null) && $schema['menu_title'] !== '' ? $schema['menu_title'] : (string) ($schema['label'] ?? $type),
+            'in_menu'     => ($schema['in_menu'] ?? true) !== false,
             'description' => (string) ($schema['description'] ?? ''),
             'variants'    => array_map('strval', $variants),
             'fields'      => $fields,

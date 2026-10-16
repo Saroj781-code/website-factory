@@ -1,5 +1,6 @@
 {
     "label": "Custom HTML",
+    "in_menu": false,
     "description": "Your own HTML block (cleaned on save: no scripts or forms; iframes only from YouTube and Google Maps).",
     "variants": {
         "v1": "Inside the page width",

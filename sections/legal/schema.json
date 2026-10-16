@@ -1,5 +1,6 @@
 {
     "label": "Legal text",
+    "in_menu": false,
     "description": "Privacy policy, terms or refund policy: a title, the date it was last changed, and the text. Pages → Legal pages makes it from a template.",
     "variants": {
         "v1": "Document"

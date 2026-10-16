@@ -1,5 +1,6 @@
 {
     "label": "Call to action",
+    "in_menu": false,
     "description": "A bold band or card asking visitors to call, WhatsApp or book.",
     "variants": {
         "v1": "Colour band",

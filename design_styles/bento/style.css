@@ -18,9 +18,11 @@ body.ds-bento .card { border: 1px solid var(--border); box-shadow: none; backgro
 /* Photos inside tiles fill the tile: no frames from the preset */
 body.ds-bento [class*="-tile"] .media-img, body.ds-bento .bento-tile .media-img { border: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
 
-/* Header: the menu in a soft pill; long menus wrap item by item, never inside a word */
+/* Header: the menu in a soft pill (one line; what does not fit goes into "More") */
 @media (min-width: 900px) {
-    body.ds-bento .site-header .brand, body.ds-bento .site-header .header-actions .btn { white-space: nowrap; }
-    body.ds-bento .site-header .nav-list { flex-wrap: wrap; justify-content: center; gap: .1rem 1.1rem; background: var(--tint); border-radius: 999px; padding: .2rem 1.2rem; font-size: .92rem; }
-    body.ds-bento .site-header .nav-list a { white-space: nowrap; padding: .35rem 0; }
+    body.ds-bento .site-header .header-actions .btn { white-space: nowrap; }
+    body.ds-bento .site-header .site-nav { flex: 0 1 auto; }
+    body.ds-bento .site-header .nav-list { justify-content: center; gap: 1.1rem; background: var(--tint); border-radius: 999px; padding: .2rem 1.2rem; font-size: .92rem; }
+    body.ds-bento .site-header .nav-list a, body.ds-bento .site-header .nav-more-btn { padding: .35rem 0; }
+    body.ds-bento .site-header .nav-more-list { font-size: 1rem; }
 }

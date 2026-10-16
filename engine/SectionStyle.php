@@ -51,7 +51,7 @@ final class SectionStyle
             ['name' => 'accent_color', 'type' => 'color', 'label' => 'Buttons & accents'],
 
             ['name' => 'h_menu', 'type' => 'heading', 'label' => 'Menu', 'help' => 'single-page sites'],
-            ['name' => 'menu_label', 'type' => 'text', 'label' => 'Menu label (empty = section name)', 'max' => 40],
+            ['name' => 'menu_label', 'type' => 'text', 'label' => 'Menu label (empty = short section name; call-to-action, map and branches are left out unless named here)', 'max' => 40],
             ['name' => 'menu_hide', 'type' => 'toggle', 'label' => 'Hide from menu', 'default' => false],
 
             ['name' => 'h_advanced', 'type' => 'heading', 'label' => 'Advanced'],

@@ -1,5 +1,6 @@
 {
     "label": "Notice board",
+    "menu_title": "Notices",
     "description": "Dated announcements, newest first — admissions, holidays, results. A notice can link to a page, a website or one of the site’s PDF documents.",
     "variants": {
         "v1": "Dated list"

@@ -746,15 +746,24 @@ final class Renderer
 
     /** Menu of in-page anchors for single-page sites. */
     /** @param string $prefix '' on the page itself, the home URL from other pages ("../#menu") */
+    /** Types marked "in_menu": false (hero, call-to-action, map, branches …) only with their own menu label; a title already listed is not repeated. */
     private function anchorMenu(array $views, string $prefix): array
     {
         $items = [];
+        $seen = [];
         foreach ($views as $v) {
-            if ($v['missing'] || $v['menu_hide'] || ($v['type'] === 'hero' && $v['menu_label'] === '')) {
+            $def = $this->registry->get($v['type']);
+            if ($v['missing'] || $v['menu_hide'] || ($v['menu_label'] === '' && !$def['in_menu'])) {
                 continue;
             }
+            $title = $v['menu_label'] !== '' ? $v['menu_label'] : $def['menu_title'];
+            $key = mb_strtolower(trim($title));
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
             $items[] = [
-                'title'  => $v['menu_label'] !== '' ? $v['menu_label'] : $this->registry->get($v['type'])['label'],
+                'title'  => $title,
                 'url'    => $prefix . '#' . $v['anchor'],
                 'active' => false,
             ];

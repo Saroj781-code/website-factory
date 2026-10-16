@@ -1,5 +1,6 @@
 {
     "label": "Hero",
+    "in_menu": false,
     "description": "Top banner with headline, intro and call-to-action buttons.",
     "variants": {
         "v1": "Text left, image right",

@@ -1,6 +1,13 @@
-{# Expects `items` (menu entries) and optional `list_class`. #}
+{# Expects `items` (menu entries), optional `list_class` and `more` (this list holds the desktop "More" dropdown;
+   site.js fills it with the items that do not fit on one line). #}
 <ul class="nav-list {{ list_class|default('') }}">
     {% for item in items %}
     <li><a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
     {% endfor %}
+    {% if more|default(false) %}
+    <li class="nav-more" hidden>
+        <button class="nav-more-btn" type="button" aria-expanded="false" aria-controls="nav-more-list" data-nav-more>More {{ icon('chevron-down') }}</button>
+        <ul class="nav-more-list" id="nav-more-list"></ul>
+    </li>
+    {% endif %}
 </ul>

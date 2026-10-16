@@ -1,5 +1,6 @@
 {
     "label": "Pricing / plans",
+    "menu_title": "Plans",
     "description": "Plans from the Content tab (Plans): price cards with a highlighted “Most popular” plan, or a comparison table.",
     "variants": {
         "v1": "Plan cards",

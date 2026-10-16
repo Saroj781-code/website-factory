@@ -1,5 +1,6 @@
 {
     "label": "Branches",
+    "in_menu": false,
     "description": "All your locations from Business info → Branches, each with address, phone, hours, directions and a click-to-load map.",
     "variants": {
         "v1": "Branch cards",
