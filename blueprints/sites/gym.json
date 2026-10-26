@@ -421,7 +421,7 @@
                         },
                         "items": [
                             {
-                                "name": "Trainer name 1",
+                                "name": "Coach A. Das (Sample)",
                                 "role": "Head Coach",
                                 "qualification": "Certified personal trainer",
                                 "experience": "8 years",
@@ -429,7 +429,7 @@
                                 "photo": ""
                             },
                             {
-                                "name": "Trainer name 2",
+                                "name": "Coach R. Nayak (Sample)",
                                 "role": "Group Class Coach",
                                 "qualification": "Certified Zumba instructor",
                                 "experience": "5 years",
@@ -437,7 +437,7 @@
                                 "photo": ""
                             },
                             {
-                                "name": "Trainer name 3",
+                                "name": "Coach S. Patra (Sample)",
                                 "role": "Yoga Instructor",
                                 "qualification": "Yoga teacher training, 200 hours",
                                 "experience": "6 years",

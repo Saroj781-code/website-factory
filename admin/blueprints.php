@@ -83,6 +83,20 @@ if (is_post()) {
             flash('success', "Blueprint “{$bp['name']}” imported." . ($notes ? ' Notes: ' . implode(' ', array_slice($notes, 0, 4)) : ''));
             redirect($self . '#' . str_replace(':', '-', $newKey));
 
+        case 'sample_names': // one-time: "Team member" / "Trainer name 1" … → marked sample names
+            $bp = BlueprintRepository::find($key);
+            if (!$bp || BlueprintRepository::isSystem($key)) {
+                flash('danger', 'Only your own blueprints can be changed here.');
+                redirect($self);
+            }
+            [$fixed, $count] = SamplePeople::fixBlueprint($bp);
+            if ($count > 0) {
+                unset($fixed['name']); // the name lives in its own column
+                BlueprintRepository::saveData($key, $fixed + ['name' => $bp['name']]);
+            }
+            flash('success', $count ? "“{$bp['name']}”: {$count} placeholder name(s) replaced by sample names marked “(Sample)”. Sites already made from it are not changed." : "“{$bp['name']}” has no placeholder names.");
+            redirect($self . '#' . str_replace(':', '-', $key));
+
         case 'rename':
             $name = mb_substr(trim(input('name')), 0, 100);
             if ($name === '' || BlueprintRepository::isSystem($key) || !BlueprintRepository::find($key)) {
@@ -107,6 +121,17 @@ if (is_post()) {
 }
 
 $blueprints = BlueprintRepository::all();
+// Own blueprints that still have placeholder people ("Team member", "Trainer name 1") — offered a one-time fix
+$placeholderPeople = [];
+foreach ($blueprints as $b) {
+    $bp = BlueprintRepository::find($b['key']);
+    if (!$bp) {
+        continue;
+    }
+    if (!$b['system'] && ($n = SamplePeople::fixBlueprint($bp)[1]) > 0) {
+        $placeholderPeople[$b['key']] = ['name' => $b['name'], 'count' => $n];
+    }
+}
 
 $pageTitle = 'Blueprints';
 $activeNav = 'blueprints';
@@ -127,6 +152,22 @@ require __DIR__ . '/partials/header.php';
                 </tbody>
             </table>
         </div>
+    </div>
+<?php endif; ?>
+
+<?php if ($placeholderPeople): ?>
+    <div class="alert alert-warning">
+        <i class="bi bi-person-exclamation"></i> These blueprints still have placeholder names in team or reviews (“Team member”, “Trainer name 1”) — every site made from them starts with those names.
+        <div class="d-flex flex-wrap gap-2 mt-2">
+        <?php foreach ($placeholderPeople as $k => $p): ?>
+            <form method="post" action="<?= e($self) ?>" class="d-inline">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="sample_names"><input type="hidden" name="key" value="<?= e($k) ?>">
+                <button class="btn btn-sm btn-warning" type="submit"><i class="bi bi-magic"></i> <?= e($p['name']) ?>: use sample names (<?= (int) $p['count'] ?>)</button>
+            </form>
+        <?php endforeach; ?>
+        </div>
+        <div class="small mt-2">Names become “A. Das (Sample)”, “R. Nayak (Sample)” … (“Dr. …” for doctors, “Coach …” for trainers). Sites already made are not changed.</div>
     </div>
 <?php endif; ?>
 

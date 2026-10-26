@@ -181,8 +181,8 @@ final class Showcase
                     SectionRepository::saveContent((int) $s['id'], ['items' => $kept] + $c);
                 }
             } elseif (in_array($s['type'], ['team', 'testimonials'], true) && is_array($c['items'] ?? null)) {
-                $marked = array_map(fn ($it) => is_array($it) ? self::samplePerson($it, $s['type']) : $it, $c['items']);
-                if ($marked !== $c['items']) { // "Doctor name 1" / "Customer name 1" never go public
+                $marked = SamplePeople::fixItems($c['items'], $s['type']);
+                if ($marked !== $c['items']) { // "Trainer name 1" / "Customer name" / a bare "Team member" never go public
                     SectionRepository::saveContent((int) $s['id'], ['items' => $marked] + $c);
                 }
             } elseif ($s['type'] === 'cta' && ($c['heading'] ?? '') === self::CTA_HEADING) {
@@ -197,21 +197,6 @@ final class Showcase
                 'secondary_cta' => ['label' => '', 'type' => 'call', 'value' => ''],
             ]);
         }
-    }
-
-    /** A placeholder person of an older blueprint → a clearly marked sample (and never a "Google" review). */
-    public static function samplePerson(array $it, string $type): array
-    {
-        $doctors = ['Doctor name 1' => 'Dr. R. Sharma (Sample)', 'Doctor name 2' => 'Dr. P. Mohanty (Sample)', 'Doctor name 3' => 'Dr. S. Rath (Sample)'];
-        if ($type === 'team' && isset($doctors[$it['name'] ?? ''])) {
-            $it['name'] = $doctors[$it['name']];
-        }
-        if ($type === 'testimonials' && preg_match('/^Customer name(?: \d+)?$/i', trim((string) ($it['name'] ?? '')))) {
-            $it['name'] = 'Customer (Sample)';
-            $it['text'] = str_starts_with((string) ($it['text'] ?? ''), 'Sample:') ? $it['text'] : 'Sample: ' . ($it['text'] ?? '');
-            $it['review_source'] = 'other';
-        }
-        return $it;
     }
 
     // ------------------------------------------------------------------ export

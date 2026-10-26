@@ -77,6 +77,7 @@ final class ProspectDemo
         ]);
         try {
             Blueprint::apply($blueprint, $siteId, (string) $p['blueprint_key']);
+            SamplePeople::fixSite($siteId); // "Trainer name 1", "Customer name" never go to a prospect
 
             Region::set(Region::get($regionCode));
             $site = SiteRepository::find($siteId);
@@ -161,6 +162,12 @@ final class ProspectDemo
               WHERE p.client_id IS NULL
               ORDER BY p.demo_expires_at IS NULL, p.demo_expires_at, p.id'
         );
+    }
+
+    /** Every site that is or was a prospect's demo (a Won prospect's site too). @return int[] */
+    public static function siteIds(): array
+    {
+        return array_map('intval', array_column(DB::all('SELECT DISTINCT site_id FROM prospects WHERE site_id IS NOT NULL ORDER BY site_id'), 'site_id'));
     }
 
     /** The client all demo sites belong to until their prospect is Won. Made on first use. */

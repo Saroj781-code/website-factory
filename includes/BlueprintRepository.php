@@ -73,6 +73,13 @@ final class BlueprintRepository
         return 'db:' . $id;
     }
 
+    /** Replaces the data of one of your own (database) blueprints; the name stays. */
+    public static function saveData(string $key, array $blueprint): bool
+    {
+        return (bool) preg_match('/^db:(\d+)$/', $key, $m)
+            && DB::update('presets', ['data_json' => json_encode($blueprint, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)], ['id' => (int) $m[1]]) >= 0;
+    }
+
     public static function rename(string $key, string $name): bool
     {
         return (bool) preg_match('/^db:(\d+)$/', $key, $m) && DB::update('presets', ['name' => mb_substr($name, 0, 100)], ['id' => (int) $m[1]]) >= 0;

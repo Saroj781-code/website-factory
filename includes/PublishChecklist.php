@@ -175,6 +175,9 @@ stock/") + (str_starts_with($files, 'stock/') ? 1 : 0); // library copies + dire
         if ($samples['items']) {
             $items[] = ['level' => 'warning', 'message' => "{$samples['items']} sample item(s) from the blueprint are still in the Content tab — replace them with the real ones.", 'fix' => $url('items.php')];
         }
+        $people = SamplePeople::inSections($sections);
+        $check(!$people, 'warning', 'Placeholder names in team or reviews (' . count($people) . '): ' . self::list($people)
+            . ' — put in the real names (with the person’s OK), or remove those cards.', $url('pages.php'), 'Real names in team and reviews');
         if (!$samples['texts'] && !$samples['items'] && isset(SiteRepository::settings($site)['blueprint'])) {
             $passed[] = 'Blueprint sample content replaced';
         }

@@ -28,6 +28,18 @@ if (query('action') === 'download') {
     exit;
 }
 
+if (is_post() && input('action') === 'sample_names') { // one-time: placeholder people on demo sites made before demos got sample names
+    csrf_verify();
+    $people = $sites = 0;
+    foreach (ProspectDemo::siteIds() as $sid) {
+        if (SiteRepository::find($sid) && ($n = SamplePeople::fixSite($sid)) > 0) {
+            $people += $n;
+            $sites++;
+        }
+    }
+    flash('success', $people ? "{$people} placeholder name(s) replaced on {$sites} demo site(s) — “Coach A. Das (Sample)”, “Dr. R. Sharma (Sample)”, reviews “Customer (Sample)”. Export the demos again to put them online." : 'No placeholder names on demo sites.');
+    redirect($self);
+}
 if (is_post()) {
     csrf_verify();
     session_write_close(); // a demo can take a while: do not hold the other admin pages
@@ -82,6 +94,26 @@ if ($do === 'create') {
     }
 }
 $expired = array_values(array_filter($demos, fn ($p) => ProspectDemo::expired($p)));
+// Demo sites that still have placeholder people (made before demos got sample names) — a one-time fix
+$namesLeft = [];
+if ($do === '') {
+    foreach (ProspectDemo::siteIds() as $sid) {
+        $site = SiteRepository::find($sid);
+        if (!$site) {
+            continue;
+        }
+        $data = ExportRepository::data($site);
+        $rows = [];
+        foreach ($data['pages'] as $pg) {
+            foreach ($data['sections'][(int) $pg['id']] ?? [] as $s) {
+                $rows[] = $s + ['page_title' => (string) $pg['title']];
+            }
+        }
+        if (SamplePeople::inSections($rows)) {
+            $namesLeft[$sid] = (string) $site['name'];
+        }
+    }
+}
 $blueprintNames = array_column(BlueprintRepository::all(), 'name', 'key');
 
 $pageTitle = $do === 'create' ? 'Create demos' : ($do === 'export' ? 'Export demos' : 'Demos');
@@ -130,6 +162,13 @@ require __DIR__ . '/partials/header.php';
 <script src="<?= e(asset('admin/prospect-demos.js')) ?>"></script>
 
 <?php else: ?>
+<?php if ($namesLeft): ?>
+<form class="alert alert-warning d-flex flex-wrap align-items-center gap-2" method="post" action="<?= e($self) ?>">
+    <?= csrf_field() ?><input type="hidden" name="action" value="sample_names">
+    <span><i class="bi bi-person-exclamation"></i> <?= count($namesLeft) ?> demo site(s) still show placeholder names (“Trainer name 1”, “Customer name”, “Team member”): <?= e(implode(', ', array_slice($namesLeft, 0, 6)) . (count($namesLeft) > 6 ? ' …' : '')) ?></span>
+    <button class="btn btn-sm btn-warning ms-auto" type="submit"><i class="bi bi-magic"></i> Use sample names on demo sites</button>
+</form>
+<?php endif; ?>
 <div class="card shadow-sm mb-3">
     <div class="card-header bg-body fw-semibold d-flex flex-wrap align-items-center gap-2">
         <span><i class="bi bi-window-stack"></i> Demos (<?= count($demos) ?>)</span>
