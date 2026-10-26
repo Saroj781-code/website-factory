@@ -17,6 +17,7 @@ use Engine\UrlRules;
 // (preview.php?draft=1) until "Save design" writes sites.theme_json.
 //
 // POST (JSON): draft | switch_preset | save | logo_colors | font_upload
+// POST (form): apply_style — a design style (layout family) for the whole site, a version saved first
 
 const FONT_MAX_BYTES = 500 * 1024;
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
@@ -66,6 +67,29 @@ $currentDraft = fn () => $_SESSION['theme_draft'][$siteId] ?? $saved;
 if (is_post()) {
     csrf_verify();
     switch (input('action')) {
+        case 'apply_style':
+            $adminId = (int) (current_admin()['id'] ?? 0) ?: null;
+            $key = input('style');
+            $hasDraft = isset($_SESSION['theme_draft'][$siteId]);
+            try {
+                if ($key === '') {
+                    $v = SiteStyle::clear($siteId, $adminId);
+                    flash('success', $v ? 'Design style removed (section layouts, header and footer stay as they are). The site before it is saved as a version.' : 'This site has no design style.');
+                } else {
+                    $fontsToo = input('fonts') === '1';
+                    $r = SiteStyle::apply($siteId, $key, $fontsToo, $adminId);
+                    $st = Engine\DesignStyles::get($key);
+                    if ($fontsToo && $hasDraft) { // unsaved design edits stay; only the font pair follows the style
+                        $_SESSION['theme_draft'][$siteId] = Engine\DesignStyles::themeWithFonts($_SESSION['theme_draft'][$siteId], $st);
+                    }
+                    flash('success', "Style “{$st['name']}” applied: {$r['sections']} section layout(s), header " . $st['header'] . ', footer ' . $st['footer']
+                        . ($r['fonts'] ? ', fonts ' . ($fonts->pairs()[$st['fonts']]['label'] ?? $st['fonts']) : '') . '. The site before it is saved as a version (Publish → Versions).');
+                }
+            } catch (Throwable $e) {
+                flash('danger', 'The style could not be applied: ' . $e->getMessage());
+            }
+            redirect(admin_url('design.php', ['site' => $siteId] + ($hasDraft ? ['draft' => 1] : [])));
+
         case 'draft':
             [$theme, $errors] = $compiler->sanitize((array) ($_POST['theme'] ?? []));
             $_SESSION['theme_draft'][$siteId] = $theme;
@@ -254,6 +278,28 @@ $siteTab = 'design';
 require __DIR__ . '/partials/site_tabs.php';
 ?>
 <style><?= $adminFontCss /* generated @font-face rules for local font files */ ?></style>
+
+<?php $currentStyle = SiteStyle::of($site); $allStyles = Engine\DesignStyles::all(); $suitable = StylePlan::forBlueprint(['business_type' => $site['business_type']]); ?>
+<form class="card shadow-sm mb-3" method="post" action="<?= e($self) ?>">
+    <?= csrf_field() ?><input type="hidden" name="action" value="apply_style">
+    <div class="card-body d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-semibold"><i class="bi bi-grid-1x2"></i> Style</span>
+        <span class="badge <?= $currentStyle ? 'text-bg-primary' : 'text-bg-light border' ?>"><?= e($currentStyle ? $allStyles[$currentStyle]['name'] : 'none') ?></span>
+        <select class="form-select form-select-sm w-auto" name="style" aria-label="Design style">
+            <option value=""<?= $currentStyle === '' ? ' selected' : '' ?>>None (keep the layouts as they are)</option>
+            <?php foreach ($allStyles as $k => $st): ?>
+                <option value="<?= e($k) ?>"<?= $k === $currentStyle ? ' selected' : '' ?>><?= e($st['name']) ?><?= in_array($k, $suitable, true) ? ' ★' : '' ?></option>
+            <?php endforeach; ?>
+        </select>
+        <div class="form-check form-check-inline mb-0 small">
+            <input class="form-check-input" type="checkbox" id="style_fonts" name="fonts" value="1" checked>
+            <label class="form-check-label" for="style_fonts">Recommended fonts bhi lagao</label>
+        </div>
+        <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check2"></i> Apply</button>
+        <a class="small ms-auto" href="<?= e(admin_url('styles.php')) ?>" target="_blank" rel="noopener">Style Gallery</a>
+        <div class="w-100 small text-secondary">A style changes the section layouts, header, footer and spacing — colours and content stay. ★ = suits this business type. A version of the site is saved first.</div>
+    </div>
+</form>
 
 <div class="wf-design" data-design
      data-endpoint="<?= e($self) ?>"

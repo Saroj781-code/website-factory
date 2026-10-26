@@ -403,7 +403,10 @@ A design style is a layout family, separate from the theme preset: the preset gi
 - **Playful** (Nunito, header v1, footer v4): hero v15 (blob photo with sticker badges), services v8 (colourful tiles), testimonials v5 (speech bubbles), gallery v6 (tilted instant photos). Pill buttons, wavy label underline; motion only when the visitor has not asked for less.
 - Font pairs added for the styles: Outfit + DM Sans, Montserrat + Lato, DM Sans + DM Sans (light latin-ext files: the ₹ sign loads the latin-ext file of the body font).
 - **Style Gallery** (`admin/styles.php`, Blueprints → "Style Gallery"): each style on the Restaurant, Hospital, Gym, Play School or Salon blueprint, desktop and phone frames, rendered in memory with the recommended fonts — nothing is saved.
-- **Applying to a site** (`SiteStyle::apply`): saves a version first, then changes the section variants, header, footer and `design_style`, and the font pair when asked. The Design tab's Style dropdown comes later.
+- **Applying to a site** (`SiteStyle::apply`): saves a version first, then changes the section variants, header, footer and `design_style`, and the font pair when asked. **Design tab → Style**: dropdown (★ = suits the business type), "Recommended fonts bhi lagao" (on by default), Apply; "None" removes the style's CSS layer and keeps the layouts. Unsaved Design-tab edits stay (only the font pair follows).
+- **Suitable styles** (`includes/StylePlan.php`): a blueprint's `styles` list (first = default) — in the built-in JSON files; your own blueprints use the list of their business type until "Set styles" (Blueprints page) writes it in. Import/export and "Save as blueprint" carry the list. New site from a blueprint: its default style is pre-chosen (Design style field), with its fonts.
+- **Hero options**: each style has two (`heroes` in `style.json`, e.g. Bento v10 / v3).
+- **Style shuffle** (Prospects → Create demos, on by default): each demo gets a style from its blueprint's list — never the same as the last demo of that city and blueprint, the least used one there — and the hero option not used last / least used. Off: the blueprint's default style. The prospect log names the style and hero.
 
 ### Adding a section type
 

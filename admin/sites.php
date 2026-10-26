@@ -94,6 +94,9 @@ if (is_post()) {
                     try {
                         set_time_limit(600); // stock photos are resized into several widths (2–8 s each)
                         $made = Blueprint::apply($blueprint, $id, $blueprintKey);
+                        if (($style = input('design_style')) !== '' && Engine\DesignStyles::get($style)) {
+                            SiteStyle::apply($id, $style, true, (int) (current_admin()['id'] ?? 0) ?: null, null, false); // a new site: no version needed
+                        }
                         $region = input('region_touched') === '1' ? $region : (string) $blueprint['region'];
                         flash('success', "Site created from “{$blueprint['name']}”: {$made['pages']} page(s), {$made['sections']} sections, {$made['items']} sample items, {$made['photos']} stock photos. Fill in Business info next — the publish checklist lists the sample content that is still there.");
                     } catch (Throwable $e) {
@@ -364,7 +367,7 @@ require __DIR__ . '/partials/header.php';
                         <?php $chosenBlueprint = is_post() ? input('blueprint') : query('blueprint'); foreach ($blueprintOptions as $group => $options): ?>
                             <optgroup label="<?= e($group) ?>">
                                 <?php foreach (BlueprintRepository::all() as $b): if (!isset($options[$b['key']])) continue; ?>
-                                    <option value="<?= e($b['key']) ?>" data-business="<?= e($b['business_type']) ?>" data-website="<?= e($b['website_type']) ?>" data-region="<?= e($b['region']) ?>"<?= $chosenBlueprint === $b['key'] ? ' selected' : '' ?>><?= e($options[$b['key']]) ?> · <?= (int) $b['pages'] ?> page(s), <?= (int) $b['sections'] ?> sections</option>
+                                    <option value="<?= e($b['key']) ?>" data-business="<?= e($b['business_type']) ?>" data-website="<?= e($b['website_type']) ?>" data-region="<?= e($b['region']) ?>" data-style="<?= e(StylePlan::defaultFor(BlueprintRepository::find($b['key']) ?? [])) ?>"<?= $chosenBlueprint === $b['key'] ? ' selected' : '' ?>><?= e($options[$b['key']]) ?> · <?= (int) $b['pages'] ?> page(s), <?= (int) $b['sections'] ?> sections</option>
                                 <?php endforeach; ?>
                             </optgroup>
                         <?php endforeach; ?>
@@ -372,6 +375,14 @@ require __DIR__ . '/partials/header.php';
                     <div class="form-text">A ready site: pages, sections, sample items and design. Business type, website type and region come from the blueprint. <a href="<?= e(admin_url('blueprints.php')) ?>">Manage blueprints</a></div>
                     <?= field_error($errors, 'blueprint') ?>
                     <input type="hidden" name="region_touched" value="0" data-region-touched>
+                </div>
+                <div class="col-md-6" data-style-row hidden>
+                    <label class="form-label" for="design_style">Design style</label>
+                    <select class="form-select" id="design_style" name="design_style" data-style-select>
+                        <option value="">— The blueprint’s own layout —</option>
+                        <?php foreach (Engine\DesignStyles::all() as $k => $st): ?><option value="<?= e($k) ?>"<?= is_post() && input('design_style') === $k ? ' selected' : '' ?>><?= e($st['name']) ?></option><?php endforeach; ?>
+                    </select>
+                    <div class="form-text">The blueprint’s default style is chosen, with its recommended fonts. <a href="<?= e(admin_url('styles.php')) ?>" target="_blank" rel="noopener">Style Gallery</a></div>
                 </div>
                 <?php endif; ?>
                 <div class="col-md-6">
@@ -596,6 +607,9 @@ require __DIR__ . '/partials/header.php';
     var fields = {business: document.getElementById('business_type'), website: document.getElementById('website_type'), region: document.getElementById('region')};
     var preset = document.getElementById('design_preset');
     var touched = document.querySelector('[data-region-touched]');
+    var styleRow = document.querySelector('[data-style-row]'), styleSelect = document.querySelector('[data-style-select]');
+    var styleTouched = styleSelect && styleSelect.value !== '';
+    if (styleSelect) styleSelect.addEventListener('change', function () { styleTouched = true; });
     fields.region.addEventListener('change', function () { touched.value = '1'; });
     function apply() {
         var opt = select.options[select.selectedIndex];
@@ -609,6 +623,10 @@ require __DIR__ . '/partials/header.php';
         });
         if (on && touched.value !== '1') fields.region.value = opt.dataset.region;
         if (preset) { preset.disabled = on; }
+        if (styleRow) {
+            styleRow.hidden = !on;
+            if (on && !styleTouched) styleSelect.value = opt.dataset.style || '';
+        }
     }
     select.addEventListener('change', apply);
     apply();

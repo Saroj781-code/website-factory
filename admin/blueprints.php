@@ -97,6 +97,18 @@ if (is_post()) {
             flash('success', $count ? "“{$bp['name']}”: {$count} placeholder name(s) replaced by sample names marked “(Sample)”. Sites already made from it are not changed." : "“{$bp['name']}” has no placeholder names.");
             redirect($self . '#' . str_replace(':', '-', $key));
 
+        case 'set_styles': // one-time: write the suitable design styles of its business type into one of your own blueprints
+            $bp = BlueprintRepository::find($key);
+            $list = $bp ? (StylePlan::BY_TYPE[$bp['business_type']] ?? []) : [];
+            if (!$bp || BlueprintRepository::isSystem($key) || !$list) {
+                flash('danger', 'Only your own blueprints of a known business type can get a style list here.');
+                redirect($self);
+            }
+            $bp['styles'] = StylePlan::clean($list);
+            BlueprintRepository::saveData($key, $bp);
+            flash('success', "“{$bp['name']}”: styles set — " . implode(', ', $bp['styles']) . ' (the first is the default for new sites and demos).');
+            redirect($self . '#' . str_replace(':', '-', $key));
+
         case 'rename':
             $name = mb_substr(trim(input('name')), 0, 100);
             if ($name === '' || BlueprintRepository::isSystem($key) || !BlueprintRepository::find($key)) {
@@ -123,15 +135,18 @@ if (is_post()) {
 $blueprints = BlueprintRepository::all();
 // Own blueprints that still have placeholder people ("Team member", "Trainer name 1") — offered a one-time fix
 $placeholderPeople = [];
+$bpStyles = []; // key => [styles (first = default), whether the blueprint carries the list itself]
 foreach ($blueprints as $b) {
     $bp = BlueprintRepository::find($b['key']);
     if (!$bp) {
         continue;
     }
+    $bpStyles[$b['key']] = [StylePlan::forBlueprint($bp), StylePlan::hasOwnList($bp)];
     if (!$b['system'] && ($n = SamplePeople::fixBlueprint($bp)[1]) > 0) {
         $placeholderPeople[$b['key']] = ['name' => $b['name'], 'count' => $n];
     }
 }
+$styleNames = array_map(fn ($s) => $s['name'], Engine\DesignStyles::all());
 
 $pageTitle = 'Blueprints';
 $activeNav = 'blueprints';
@@ -202,6 +217,20 @@ require __DIR__ . '/partials/header.php';
                                 <div class="small text-secondary mt-1">
                                     <?= e(Options::label(Options::BUSINESS_TYPES, $b['business_type'])) ?> · <?= e(Options::label(Options::WEBSITE_TYPES, $b['website_type'])) ?> ·
                                     <?= e(Region::options()[$b['region']] ?? $b['region']) ?>
+                                </div>
+                                <?php [$list, $own] = $bpStyles[$b['key']] ?? [[], false]; ?>
+                                <div class="d-flex flex-wrap align-items-center gap-1 mt-1 small">
+                                    <i class="bi bi-palette text-secondary" title="Design styles that suit it — the first is the default"></i>
+                                    <?php foreach ($list as $i => $st): ?>
+                                        <span class="badge <?= $i === 0 ? 'text-bg-primary' : 'text-bg-light border' ?>"<?= $i === 0 ? ' title="Default style"' : '' ?>><?= e($styleNames[$st] ?? $st) ?></span>
+                                    <?php endforeach; ?>
+                                    <?php if (!$list): ?><span class="text-secondary">no styles</span><?php endif; ?>
+                                    <?php if (!$b['system'] && !$own && isset(StylePlan::BY_TYPE[$b['business_type']])): ?>
+                                        <form method="post" action="<?= e($self) ?>" class="d-inline ms-1">
+                                            <?= csrf_field() ?><input type="hidden" name="action" value="set_styles"><input type="hidden" name="key" value="<?= e($b['key']) ?>">
+                                            <button class="btn btn-link btn-sm p-0" type="submit" title="Save this list into the blueprint">Set styles</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                             <td class="small d-none d-md-table-cell"><?= (int) $b['pages'] ?> page(s) · <?= (int) $b['sections'] ?> sections · <?= (int) $b['items'] ?> sample items</td>

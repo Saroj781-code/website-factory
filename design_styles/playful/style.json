@@ -5,6 +5,7 @@
     "fonts": "nunito-nunito",
     "header": "v1",
     "footer": "v4",
+    "heroes": ["v15", "v8"],
     "sections": {
         "hero": "v15",
         "services": "v8",

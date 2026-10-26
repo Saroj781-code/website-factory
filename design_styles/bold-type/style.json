@@ -5,6 +5,7 @@
     "fonts": "oswald-roboto",
     "header": "v2",
     "footer": "v4",
+    "heroes": ["v11", "v5"],
     "sections": {
         "hero": "v11",
         "services": "v5",

@@ -5,6 +5,7 @@
     "website_type": "single",
     "region": "IN",
     "stock_folder": "hospital",
+    "styles": ["split-story", "swiss-minimal", "editorial"],
     "theme": {
         "preset": "corporate",
         "choices": [],

@@ -5,6 +5,7 @@
     "fonts": "dm-sans-dm-sans",
     "header": "v1",
     "footer": "v1",
+    "heroes": ["v14", "v5"],
     "sections": {
         "hero": "v14",
         "services": "v7",

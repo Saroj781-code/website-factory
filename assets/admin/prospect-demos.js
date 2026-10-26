@@ -36,10 +36,12 @@
         row.scrollIntoView({block: 'nearest'});
         var fields = {action: mode, id: row.dataset.id};
         if (mode === 'export') { fields.stamp = box.dataset.stamp; }
+        var shuffle = box.querySelector('[data-run-shuffle]');
+        if (mode === 'create' && shuffle) { fields.shuffle = shuffle.checked ? '1' : '0'; shuffle.disabled = true; }
         post(fields).then(function (res) {
             if (res.ok) {
                 ok++;
-                mark(row, mode === 'create' ? '/' + res.slug + '/ · ' + res.seconds + ' s' : res.pages + ' page(s), ' + res.files + ' files' + (res.errors ? ' · ' + res.errors + ' check error(s)' : ''), res.errors ? 'text-warning-emphasis' : 'text-success');
+                mark(row, mode === 'create' ? '/' + res.slug + '/ · ' + (res.style ? res.style + (res.hero ? ' (hero ' + res.hero + ')' : '') + ' · ' : '') + res.seconds + ' s' : res.pages + ' page(s), ' + res.files + ' files' + (res.errors ? ' · ' + res.errors + ' check error(s)' : ''), res.errors ? 'text-warning-emphasis' : 'text-success');
             } else {
                 failed++;
                 mark(row, res.error || 'failed', 'text-danger');

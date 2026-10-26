@@ -5,6 +5,7 @@
     "fonts": "playfair-lato",
     "header": "v1",
     "footer": "v3",
+    "heroes": ["v12", "v8"],
     "sections": {
         "hero": "v12",
         "about": "v5",

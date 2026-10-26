@@ -59,9 +59,11 @@ final class ProspectDemo
 
     /**
      * Make the demo site of a prospect.
-     * @return array{site_id: int, slug: string, seconds: float}
+     * $shuffle (Style shuffle): a design style from the blueprint's suitable list that differs from the last demo
+     * of the same city and blueprint, with a hero option used least there; off = the blueprint's default style.
+     * @return array{site_id: int, slug: string, seconds: float, style: string, hero: string}
      */
-    public static function create(array $p): array
+    public static function create(array $p, bool $shuffle = true): array
     {
         if (($why = self::blocker($p)) !== '') {
             throw new RuntimeException($why);
@@ -78,6 +80,13 @@ final class ProspectDemo
         try {
             Blueprint::apply($blueprint, $siteId, (string) $p['blueprint_key']);
             SamplePeople::fixSite($siteId); // "Trainer name 1", "Customer name" never go to a prospect
+            $pick = ['style' => '', 'hero' => null];
+            if ($suitable = StylePlan::forBlueprint($blueprint)) {
+                $pick = $shuffle
+                    ? StylePlan::pick($suitable, StylePlan::history(self::withDemo(), (string) $p['city'], (string) $p['blueprint_key'], $siteId))
+                    : ['style' => $suitable[0], 'hero' => null];
+                SiteStyle::apply($siteId, $pick['style'], true, null, $pick['hero'], false);
+            }
 
             Region::set(Region::get($regionCode));
             $site = SiteRepository::find($siteId);
@@ -114,7 +123,8 @@ final class ProspectDemo
                 'site_id' => $siteId, 'demo_code' => $p['demo_code'] ?: self::code(),
                 'demo_expires_at' => date('Y-m-d H:i:s', time() + $settings['days'] * 86400),
             ], ['id' => (int) $p['id']]);
-            ProspectRepository::log((int) $p['id'], 'demo', "Demo site made from “{$blueprint['name']}”: /{$slug}/ (until " . date('d M Y', time() + $settings['days'] * 86400) . ')', ['site' => $siteId]);
+            $styleNote = $pick['style'] !== '' ? ', style ' . (Engine\DesignStyles::get($pick['style'])['name'] ?? $pick['style']) . ($pick['hero'] ? ' (hero ' . $pick['hero'] . ')' : '') : '';
+            ProspectRepository::log((int) $p['id'], 'demo', "Demo site made from “{$blueprint['name']}”{$styleNote}: /{$slug}/ (until " . date('d M Y', time() + $settings['days'] * 86400) . ')', ['site' => $siteId]);
             if ($p['stage'] === 'new') {
                 ProspectRepository::setStage(ProspectRepository::find((int) $p['id']), 'demo_ready');
             }
@@ -122,7 +132,8 @@ final class ProspectDemo
             SiteRepository::delete($siteId); // no half demos
             throw $e;
         }
-        return ['site_id' => $siteId, 'slug' => $slug, 'seconds' => round(microtime(true) - $started, 1)];
+        return ['site_id' => $siteId, 'slug' => $slug, 'seconds' => round(microtime(true) - $started, 1),
+                'style' => $pick['style'] !== '' ? (Engine\DesignStyles::get($pick['style'])['name'] ?? '') : '', 'hero' => (string) ($pick['hero'] ?? '')];
     }
 
     /** The link sent to the business: https://preview…/{slug}/?r=<code>. '' when it has no demo. */

@@ -5,6 +5,7 @@
     "website_type": "single",
     "region": "IN",
     "stock_folder": "gym",
+    "styles": ["bold-type", "bento", "photo-first"],
     "theme": {
         "preset": "bold",
         "choices": [],

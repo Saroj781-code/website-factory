@@ -70,6 +70,7 @@ require __DIR__ . '/Showcase.php';
 require __DIR__ . '/SiteDocuments.php';
 require __DIR__ . '/SiteStyle.php';
 require __DIR__ . '/SamplePeople.php';
+require __DIR__ . '/StylePlan.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

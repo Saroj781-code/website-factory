@@ -5,6 +5,7 @@
     "fonts": "montserrat-lato",
     "header": "v4",
     "footer": "v2",
+    "heroes": ["v13", "v2"],
     "sections": {
         "hero": "v13",
         "gallery": "v5",

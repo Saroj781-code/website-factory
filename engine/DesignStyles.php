@@ -10,7 +10,7 @@ namespace Engine;
  *
  *   design_styles/{key}/style.json
  *     { "name", "description", "fonts": "<font pair id>",
- *       "header": "v5", "footer": "v1",
+ *       "header": "v5", "footer": "v1", "heroes": ["v9", "v1"],
  *       "sections": { "hero": "v9", "services": "v3", … } }
  *   design_styles/{key}/style.css   rules under body.ds-{key} (decorations, rhythm, scale)
  *
@@ -38,6 +38,8 @@ final class DesignStyles
                 'key' => $key, 'name' => (string) ($j['name'] ?? $key), 'description' => (string) ($j['description'] ?? ''),
                 'fonts' => (string) ($j['fonts'] ?? ''), 'header' => (string) ($j['header'] ?? ''), 'footer' => (string) ($j['footer'] ?? ''),
                 'sort' => (int) ($j['sort'] ?? 99),
+                // hero options for variety (Style shuffle); the first is the style's own hero
+                'heroes' => array_values(array_unique(array_filter(array_merge([(string) ($j['sections']['hero'] ?? '')], (array) ($j['heroes'] ?? [])), fn ($v) => is_string($v) && preg_match('/^v\d{1,2}$/', $v)))),
                 'sections' => array_filter((array) ($j['sections'] ?? []), fn ($v, $k) => is_string($k) && is_string($v) && preg_match('/^v\d{1,2}$/', $v), ARRAY_FILTER_USE_BOTH),
             ];
         }
@@ -56,10 +58,10 @@ final class DesignStyles
         return self::get($key) ? (string) @file_get_contents(APP_ROOT . '/design_styles/' . $key . '/style.css') : '';
     }
 
-    /** The variant the style gives a section type, when that variant exists; null = keep the section's own. */
-    public static function variantFor(array $style, string $type): ?string
+    /** The variant the style gives a section type, when that variant exists; null = keep the section's own. $hero: one of the style's hero options instead of its first. */
+    public static function variantFor(array $style, string $type, ?string $hero = null): ?string
     {
-        $v = $style['sections'][$type] ?? null;
+        $v = $type === 'hero' && $hero !== null && in_array($hero, $style['heroes'], true) ? $hero : ($style['sections'][$type] ?? null);
         return $v !== null && SectionRegistry::instance()->hasVariant($type, $v) ? $v : null;
     }
 
@@ -94,7 +96,7 @@ final class DesignStyles
      * Render data (Blueprint::renderData / ExportRepository::data shape) with a style applied in memory —
      * for previews. Nothing is saved.
      */
-    public static function applyToData(array $data, string $key, bool $fonts = true): array
+    public static function applyToData(array $data, string $key, bool $fonts = true, ?string $hero = null): array
     {
         $style = self::get($key);
         if (!$style) {
@@ -110,7 +112,7 @@ final class DesignStyles
         $data['site'] = $site;
         foreach ($data['sections'] as $pageId => $rows) {
             foreach ($rows as $i => $row) {
-                if (($v = self::variantFor($style, (string) $row['type'])) !== null) {
+                if (($v = self::variantFor($style, (string) $row['type'], $hero)) !== null) {
                     $data['sections'][$pageId][$i]['variant'] = $v;
                 }
             }

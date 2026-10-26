@@ -5,6 +5,7 @@
     "website_type": "single",
     "region": "IN",
     "stock_folder": "school",
+    "styles": ["split-story", "editorial", "bento"],
     "theme": {
         "preset": "minimal",
         "choices": [],

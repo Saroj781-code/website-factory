@@ -53,9 +53,9 @@ if (is_post()) {
         }
         $p = ProspectRepository::find(input_int('id')) ?? json_response(['ok' => false, 'error' => 'Prospect not found.'], 404);
         if ($action === 'create') {
-            $made = ProspectDemo::create($p);
+            $made = ProspectDemo::create($p, input('shuffle', '1') === '1');
             $fresh = ProspectRepository::find((int) $p['id']);
-            json_response(['ok' => true, 'slug' => $made['slug'], 'seconds' => $made['seconds'], 'link' => ProspectDemo::link($fresh),
+            json_response(['ok' => true, 'slug' => $made['slug'], 'seconds' => $made['seconds'], 'style' => $made['style'], 'hero' => $made['hero'], 'link' => ProspectDemo::link($fresh),
                            'preview' => admin_url('preview.php', ['site' => $made['site_id']])]);
         }
         if ($action === 'export') {
@@ -135,6 +135,10 @@ require __DIR__ . '/partials/header.php';
     </div>
     <div class="card-body">
         <?php if ($do === 'create'): ?>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="shuffle" data-run-shuffle checked>
+                <label class="form-check-label" for="shuffle"><strong>Style shuffle</strong> — each demo gets a design style that suits its category, never the same as the last demo of that city and category, and the hero changes too. Off: the blueprint’s default style.</label>
+            </div>
             <p class="small text-secondary mb-2">One at a time — keep this page open. Each demo: its blueprint with the business’s name, phone, address and directions, in Demo mode at <code><?= e($settings['domain']) ?>/{slug}/</code>, for <?= (int) $settings['days'] ?> days. The first demo of a blueprint resizes its stock photos (slow on a busy computer); the next ones copy them.</p>
         <?php else: ?>
             <p class="small text-secondary mb-2">Each demo is built into its own <code>{slug}/</code> folder, then all of them go into one ZIP. Extract it once in the <code>public_html</code> of <code><?= e(parse_url($settings['domain'], PHP_URL_HOST) ?: $settings['domain']) ?></code>.</p>
