@@ -1,0 +1,10 @@
+{# Photo First: the photo fills the screen; the words sit low on a soft shade, the photo's description small in the corner. #}
+{% if c.image %}{{ image(c.image, {alt: c.image_alt, class: 'hero-bg', sizes: '100vw', wide: true, eager: s.first}) }}{% endif %}
+<div class="hero-overlay pf-shade" style="--shade: {{ ((c.overlay ?? 55) / 100)|number_format(2, '.', '') }}"></div>
+<div class="container pf-hero-text">
+    {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+    <h1>{{ c.heading }}</h1>
+    {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+    {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+</div>
+{% if c.image and c.image_alt %}<p class="pf-caption">{{ c.image_alt }}</p>{% endif %}

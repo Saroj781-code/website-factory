@@ -73,3 +73,13 @@
     .s-testimonials--v4 .review-card { break-inside: avoid; margin-bottom: 12px; }
 }
 @media (min-width: 1100px) { .s-testimonials--v4 .review-masonry { columns: 3; } }
+
+/* v5 — Playful: speech bubbles */
+.s-testimonials--v5 .bubbles { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.s-testimonials--v5 .bubble-item { margin: 0; display: flex; flex-direction: column; gap: 1.1rem; }
+.s-testimonials--v5 .bubble { position: relative; margin: 0; padding: 1.3rem 1.4rem; border-radius: 24px; background: var(--tint); flex: 1; }
+.s-testimonials--v5 .bubble-item:nth-child(3n + 2) .bubble { background: var(--tint-accent); }
+.s-testimonials--v5 .bubble-item:nth-child(3n) .bubble { background: var(--tint-2); }
+.s-testimonials--v5 .bubble::after { content: ""; position: absolute; left: 2.2rem; bottom: -12px; width: 24px; height: 24px; background: inherit; transform: rotate(45deg); border-radius: 0 0 6px 0; }
+.s-testimonials--v5 .bubble p { margin: .5rem 0 0; }
+.s-testimonials--v5 figcaption { padding-left: 1rem; }

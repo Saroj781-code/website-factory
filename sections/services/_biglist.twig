@@ -1,0 +1,16 @@
+{# Big list (Bold Type): large names in capitals between heavy rules, the price and time on the right. #}
+<ul class="big-list">
+    {% for item in rows %}
+    <li class="big-row{{ item.out ? ' is-out' }}">
+        <div class="big-main">
+            <h3>{% if item.url ?? false %}<a class="item-link" href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        </div>
+        <div class="big-side">
+            {% if item.meta %}<span class="big-meta">{{ item.meta }}</span>{% endif %}
+            {% if item.price %}<span class="big-price">{{ item.price }}</span>{% endif %}
+            {% if item.cta and item.cta.enabled %}<a class="btn btn-sm btn-primary" {{ cta_attrs(item.cta) }}>{{ icon(item.cta.icon) }} {{ item.cta.label }}</a>{% endif %}
+        </div>
+    </li>
+    {% endfor %}
+</ul>

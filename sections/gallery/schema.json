@@ -5,7 +5,9 @@
         "v1": "Even grid",
         "v2": "Masonry (keeps each photo's shape)",
         "v3": "Editorial: captions, first photo wide",
-        "v4": "Bento mosaic"
+        "v4": "Bento mosaic",
+        "v5": "Photo First: large photos",
+        "v6": "Playful: tilted instant photos"
     },
     "hide_if_empty": ["images"],
     "fields": [

@@ -30,3 +30,10 @@
     .s-features--v2 .feature-split { grid-template-columns: 1fr 1.05fr; gap: 4.5rem; }
     .s-features--v2 .feature-split--text { grid-template-columns: minmax(0, 760px); justify-content: center; }
 }
+
+/* v3 — Swiss Minimal: numbered points on a column grid */
+.s-features--v3 .sw-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.s-features--v3 .sw-points li { border-top: 1px solid var(--heading); padding-top: .8rem; }
+.s-features--v3 .sw-no { display: block; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 1.6rem; }
+.s-features--v3 h3 { margin: 0 0 .35rem; font-size: 1.1rem; }
+.s-features--v3 p { margin: 0; color: var(--muted); font-size: .95rem; }

@@ -58,6 +58,19 @@
         </figure>
         {% endfor %}
     </div>
+    {% elseif s.variant == 'v5' %}
+    {# Playful: speech bubbles, the reviewer under each #}
+    <div class="bubbles">
+        {% for r in rows %}
+        <figure class="bubble-item">
+            <blockquote class="bubble">
+                <span class="stars" role="img" aria-label="{{ r.rating }} out of 5 stars">{% for i in 1..5 %}{{ icon('star-fill', i > r.rating ? 'off' : '') }}{% endfor %}</span>
+                <p>{{ r.text }}</p>
+            </blockquote>
+            <figcaption>{% include '@sections/testimonials/_person.twig' %}</figcaption>
+        </figure>
+        {% endfor %}
+    </div>
     {% elseif s.variant == 'v4' %}
     {# Bento: review cards of their own height in columns; on phones they scroll sideways #}
     <div class="review-masonry">

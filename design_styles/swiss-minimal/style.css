@@ -1,0 +1,20 @@
+/* Swiss Minimal: a strict grid, one sans-serif, small capital labels, thin rules, no shadows or rounded corners. */
+body.ds-swiss-minimal { --radius-card: 0px; --radius-image: 0px; --radius-input: 0px; --radius-button: 0px; --shadow: none; --shadow-lg: none; }
+body.ds-swiss-minimal h1, body.ds-swiss-minimal h2, body.ds-swiss-minimal h3 { letter-spacing: -0.025em; text-transform: none; }
+body.ds-swiss-minimal h2 { font-size: clamp(1.8rem, 3.6vw, 2.8rem); line-height: 1.05; }
+
+/* Section heads: label above a thin rule, left aligned */
+body.ds-swiss-minimal .section-head { text-align: left; margin-left: 0; max-width: 760px; }
+body.ds-swiss-minimal .btn-group--center { justify-content: flex-start; }
+body.ds-swiss-minimal .eyebrow { display: block; padding-bottom: .5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--heading); background: none; color: var(--heading); font-size: .72rem; letter-spacing: .1em; font-weight: 500; }
+
+/* Flat surfaces */
+body.ds-swiss-minimal .card { box-shadow: none; border: 1px solid var(--border); background: transparent; }
+body.ds-swiss-minimal .media-img { border: 0; padding: 0; box-shadow: none; }
+body.ds-swiss-minimal .icon-box { background: none; border: 1px solid var(--border); }
+body.ds-swiss-minimal .btn { font-weight: 500; }
+
+/* Between sections: a hairline across the content width */
+body.ds-swiss-minimal main > .s + .s::before { content: ""; position: absolute; top: 0; left: 50%; width: min(calc(100% - 2 * var(--gutter)), calc(var(--container) - 2 * var(--gutter))); height: 1px; background: var(--border); transform: translateX(-50%); }
+body.ds-swiss-minimal main > .s.has-divider-top::before { display: none; }
+

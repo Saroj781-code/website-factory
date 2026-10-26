@@ -1,0 +1,12 @@
+{# Bold Type: the headline as big as the page allows, then the text and buttons in one row, then a wide photo strip. #}
+<div class="container bt-hero">
+    {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+    <h1 class="bt-title">{{ c.heading }}</h1>
+    <div class="bt-row">
+        {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+    </div>
+</div>
+{% if c.image %}
+<div class="container bt-strip">{{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '100vw', wide: true, eager: s.first}) }}</div>
+{% endif %}

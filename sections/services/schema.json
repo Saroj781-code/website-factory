@@ -5,7 +5,11 @@
         "v1": "Cards grid",
         "v2": "List with images",
         "v3": "Numbered list (Editorial)",
-        "v4": "Bento tiles"
+        "v4": "Bento tiles",
+        "v5": "Bold Type: big list",
+        "v6": "Split Story: alternating rows",
+        "v7": "Swiss Minimal: index table",
+        "v8": "Playful: colourful tiles"
     },
     "fields": [
         { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "What we offer" },

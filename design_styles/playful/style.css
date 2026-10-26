@@ -1,0 +1,16 @@
+/* Playful: round corners, pill buttons with a soft offset shadow, bright tints, a wavy underline under labels. */
+body.ds-playful { --radius-card: 26px; --radius-image: 24px; --radius-input: 16px; --radius-button: 999px; }
+body.ds-playful h2 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.1; }
+
+/* Section heads: centred, the label with a wavy underline */
+body.ds-playful .eyebrow { text-decoration: underline wavy var(--accent); text-decoration-thickness: 2px; text-underline-offset: .35em; letter-spacing: .06em; }
+
+/* Buttons: pills with a soft offset shadow */
+body.ds-playful .btn-primary { box-shadow: 0 5px 0 color-mix(in srgb, var(--primary) 55%, #000); }
+body.ds-playful .btn-primary:active { box-shadow: 0 2px 0 color-mix(in srgb, var(--primary) 55%, #000); translate: 0 3px; }
+
+/* Cards: tinted, no hard borders */
+body.ds-playful .card { border: 0; background: var(--tint); box-shadow: none; }
+body.ds-playful .icon-box { border-radius: 50%; }
+body.ds-playful .media-img { border: 0; padding: 0; }
+

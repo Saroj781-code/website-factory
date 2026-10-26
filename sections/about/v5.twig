@@ -1,0 +1,14 @@
+{# Split Story: the words on one half, the photo to the edge on the other; the numbers in a row under the words. #}
+<div class="ss-about{{ c.image ? '' : ' ss-about--text-only' }}">
+    <div class="ss-about-text">
+        <div class="ss-about-inner">
+            {% include '@sections/_shared/head.twig' %}
+            {% if c.text %}<div class="prose">{{ c.text }}</div>{% endif %}
+            {% if c.stats %}
+            <dl class="ss-facts">{% for st in c.stats %}<div><dd>{{ st.value }}</dd><dt>{{ st.label }}</dt></div>{% endfor %}</dl>
+            {% endif %}
+            {% include '@sections/_shared/ctas.twig' with {ctas: [c.cta]} %}
+        </div>
+    </div>
+    {% if c.image %}<div class="ss-about-media">{{ image(c.image, {alt: c.image_alt, class: 'ss-img', sizes: '(min-width: 900px) 50vw, 100vw'}) }}</div>{% endif %}
+</div>

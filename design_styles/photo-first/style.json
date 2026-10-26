@@ -1,0 +1,20 @@
+{
+    "name": "Photo First",
+    "description": "Photos lead: a full-screen photo under a see-through header, a gallery of large photos, services with pictures, little decoration. For places that look good — food, salons, play schools, gyms.",
+    "sort": 5,
+    "fonts": "montserrat-lato",
+    "header": "v4",
+    "footer": "v2",
+    "sections": {
+        "hero": "v13",
+        "gallery": "v5",
+        "services": "v2",
+        "about": "v1",
+        "features": "v2",
+        "testimonials": "v2",
+        "cta": "v2",
+        "team": "v1",
+        "stats": "v1",
+        "contact": "v2"
+    }
+}

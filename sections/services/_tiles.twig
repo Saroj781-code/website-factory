@@ -1,0 +1,14 @@
+{# Colourful tiles (Playful): each tile its own soft colour, a round icon, slightly turned. #}
+<div class="pl-tiles">
+    {% for item in rows %}
+    <article class="pl-tile pl-tile--{{ (loop.index0 % 4) + 1 }}{{ item.out ? ' is-out' }}">
+        {% if item.icon %}<div class="pl-icon">{{ icon(item.icon) }}</div>
+        {% elseif item.image %}{{ image(item.image, {alt: item.title, class: 'pl-thumb', sizes: '96px'}) }}{% endif %}
+        <h3>{% if item.url ?? false %}<a class="item-link" href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
+        {% if item.meta %}<p class="service-meta">{{ icon('clock') }} {{ item.meta }}</p>{% endif %}
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        {% if item.price %}<p class="pl-price">{{ item.price }}</p>{% endif %}
+        {% if item.cta and item.cta.enabled %}<a class="btn btn-sm btn-primary" {{ cta_attrs(item.cta) }}>{{ icon(item.cta.icon) }} {{ item.cta.label }}</a>{% endif %}
+    </article>
+    {% endfor %}
+</div>

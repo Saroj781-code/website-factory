@@ -1,0 +1,14 @@
+{# Swiss Minimal: a row of small labels over a rule, a large headline, then text, buttons and a small photo on a column grid. #}
+<div class="container sw-hero">
+    <div class="sw-meta">
+        <span>{{ c.eyebrow ?: 'Welcome' }}</span>
+        {% if info.city %}<span>{{ info.city }}</span>{% endif %}
+        {% if info.phone %}<a href="{{ info.phone.href }}">{{ info.phone.display }}</a>{% endif %}
+    </div>
+    <h1>{{ c.heading }}</h1>
+    <div class="sw-cols{{ c.image ? '' : ' sw-cols--text-only' }}">
+        {% if c.text %}<div class="lead prose sw-lead">{{ c.text }}</div>{% endif %}
+        <div class="sw-actions">{% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}</div>
+        {% if c.image %}<figure class="sw-fig">{{ image(c.image, {alt: c.image_alt, class: 'media-img', sizes: '(min-width: 900px) 33vw, 100vw', eager: s.first}) }}</figure>{% endif %}
+    </div>
+</div>

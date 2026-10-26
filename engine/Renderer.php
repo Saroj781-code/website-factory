@@ -596,7 +596,7 @@ final class Renderer
         // Header
         $h = $parts['header'];
         $first = $views[0] ?? null;
-        $overHero = $first !== null && !$first['missing'] && $first['type'] === 'hero' && $first['variant'] === 'v2';
+        $overHero = $first !== null && !$first['missing'] && $first['type'] === 'hero' && in_array($first['variant'], ['v2', 'v13'], true); // full-screen photo heroes
         $menuStyle = in_array($h['raw']['mobile_menu'] ?? '', ['slide', 'fullscreen', 'dropdown'], true) ? $h['raw']['mobile_menu'] : 'slide';
         $header = [
             'template' => $h['template'],

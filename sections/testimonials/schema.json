@@ -6,7 +6,8 @@
         "v1": "Review cards",
         "v2": "Big quote slider",
         "v3": "Editorial pull quotes",
-        "v4": "Bento masonry"
+        "v4": "Bento masonry",
+        "v5": "Playful: speech bubbles"
     },
     "hide_if_empty": ["library", "items"],
     "fields": [

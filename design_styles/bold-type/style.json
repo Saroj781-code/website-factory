@@ -1,0 +1,20 @@
+{
+    "name": "Bold Type",
+    "description": "Words do the work: giant capital headlines, heavy rules, a big list of services, numbers on a band of the brand colour. Square corners, strong contrast, few photos but large ones.",
+    "sort": 3,
+    "fonts": "oswald-roboto",
+    "header": "v2",
+    "footer": "v4",
+    "sections": {
+        "hero": "v11",
+        "services": "v5",
+        "stats": "v5",
+        "testimonials": "v2",
+        "cta": "v3",
+        "about": "v2",
+        "gallery": "v1",
+        "features": "v1",
+        "team": "v1",
+        "contact": "v1"
+    }
+}

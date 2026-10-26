@@ -1,0 +1,16 @@
+{# Index table (Swiss Minimal): number, name and description, time, price — one row each, thin rules. #}
+<ol class="idx-list">
+    <li class="idx-row idx-head" aria-hidden="true"><span>No.</span><span>Service</span><span>Time</span><span>Price</span></li>
+    {% for item in rows %}
+    <li class="idx-row{{ item.out ? ' is-out' }}">
+        <span class="idx-no">{{ '%02d'|format(loop.index) }}</span>
+        <div class="idx-main">
+            <h3>{% if item.url ?? false %}<a class="item-link" href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+            {% if item.cta and item.cta.enabled %}<a class="idx-cta" {{ cta_attrs(item.cta) }}>{{ item.cta.label }} {{ icon('arrow-right') }}</a>{% endif %}
+        </div>
+        <span class="idx-meta">{{ item.meta }}</span>
+        <span class="idx-price">{{ item.price }}</span>
+    </li>
+    {% endfor %}
+</ol>

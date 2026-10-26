@@ -1,0 +1,20 @@
+{
+    "name": "Playful",
+    "description": "Round and friendly: the photo in a soft blob with sticker badges, colourful tiles, speech-bubble reviews, tilted instant photos, pill buttons. Bright tints, gentle motion (none when the visitor asks for less).",
+    "sort": 7,
+    "fonts": "nunito-nunito",
+    "header": "v1",
+    "footer": "v4",
+    "sections": {
+        "hero": "v15",
+        "services": "v8",
+        "testimonials": "v5",
+        "gallery": "v6",
+        "features": "v1",
+        "stats": "v2",
+        "about": "v1",
+        "cta": "v1",
+        "team": "v1",
+        "contact": "v1"
+    }
+}

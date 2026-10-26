@@ -1,0 +1,18 @@
+{# Alternating rows (Split Story): photo (or a large icon) and words, sides swapping row by row. #}
+<div class="zz-list">
+    {% for item in rows %}
+    <article class="zz-row{{ item.out ? ' is-out' }}">
+        <div class="zz-media">
+            {% if item.image %}{{ image(item.image, {alt: item.title, class: 'media-img', sizes: '(min-width: 900px) 45vw, 100vw'}) }}
+            {% else %}<div class="zz-icon">{{ icon(item.icon ?: 'stars') }}</div>{% endif %}
+        </div>
+        <div class="zz-text">
+            <h3>{% if item.url ?? false %}<a class="item-link" href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
+            {% if item.meta %}<p class="service-meta">{{ icon('clock') }} {{ item.meta }}</p>{% endif %}
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+            {% if item.price %}<p class="service-price">{{ item.price }}{% if item.mrp %} <s class="price-mrp">{{ item.mrp }}</s>{% endif %}</p>{% endif %}
+            {% if item.cta and item.cta.enabled %}<a class="btn btn-sm btn-outline" {{ cta_attrs(item.cta) }}>{{ icon(item.cta.icon) }} {{ item.cta.label }}</a>{% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>

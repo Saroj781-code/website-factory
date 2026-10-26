@@ -1,0 +1,15 @@
+/* Split Story: halves, soft tinted panels, calm serif headings, small rounded corners. */
+body.ds-split-story { --radius-card: 6px; --radius-image: 4px; --radius-button: 6px; }
+body.ds-split-story h1, body.ds-split-story h2 { letter-spacing: -0.01em; }
+body.ds-split-story h2 { font-size: clamp(1.9rem, 3.8vw, 2.9rem); line-height: 1.12; }
+
+/* Section heads: left aligned, the label in italics after a short rule */
+body.ds-split-story .section-head { text-align: left; margin-left: 0; }
+body.ds-split-story .btn-group--center { justify-content: flex-start; }
+body.ds-split-story .eyebrow { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--font-heading); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 1.05rem; color: var(--accent-text, var(--primary)); }
+body.ds-split-story .eyebrow::before { content: ""; width: 2rem; height: 1px; background: currentColor; }
+
+/* Cards sit on the page, not above it */
+body.ds-split-story .card { box-shadow: none; border: 1px solid var(--border); }
+body.ds-split-story .media-img { border: 0; padding: 0; box-shadow: none; }
+

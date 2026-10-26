@@ -1,0 +1,12 @@
+{# Split Story: the screen in two halves — the photo to the edge on one side, the words on the other. #}
+<div class="ss-hero{{ c.image ? '' : ' ss-hero--text-only' }}">
+    {% if c.image %}<div class="ss-media">{{ image(c.image, {alt: c.image_alt, class: 'ss-img', sizes: '(min-width: 900px) 50vw, 100vw', eager: s.first}) }}</div>{% endif %}
+    <div class="ss-text">
+        <div class="ss-inner">
+            {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+            <h1>{{ c.heading }}</h1>
+            {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+            {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+        </div>
+    </div>
+</div>

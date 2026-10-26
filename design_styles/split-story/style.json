@@ -1,0 +1,20 @@
+{
+    "name": "Split Story",
+    "description": "Every screen in two halves: a photo to the edge on one side, the words on the other. Services as alternating rows, the story beside a large photo. Calm serif headings, soft tinted panels.",
+    "sort": 4,
+    "fonts": "playfair-lato",
+    "header": "v1",
+    "footer": "v3",
+    "sections": {
+        "hero": "v12",
+        "about": "v5",
+        "services": "v6",
+        "features": "v2",
+        "stats": "v2",
+        "testimonials": "v1",
+        "gallery": "v2",
+        "cta": "v2",
+        "contact": "v3",
+        "team": "v1"
+    }
+}

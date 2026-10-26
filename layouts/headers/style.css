@@ -149,8 +149,10 @@
 /* v4 — transparent over a hero image, solid after scrolling */
 .site-header--v4 { background: transparent; border-bottom-color: transparent; }
 .site-header--v4.is-scrolled { background: var(--bg); border-bottom-color: var(--border); }
-.site-header--v4.is-over-hero { position: absolute; top: 0; left: 0; right: 0; }
+/* top: auto = right under the announcement / emergency bars (they come first), over the hero photo */
+.site-header--v4.is-over-hero { position: absolute; top: auto; left: 0; right: 0; }
 .site-header--v4.is-over-hero.is-sticky { position: fixed; }
+.site-header--v4.is-over-hero.is-sticky.is-scrolled { top: 0; }
 .site-header--v4.is-over-hero:not(.is-scrolled) .brand,
 .site-header--v4.is-over-hero:not(.is-scrolled) .nav-toggle,
 .site-header--v4.is-over-hero:not(.is-scrolled) .scheme-toggle { color: var(--on-overlay); border-color: color-mix(in srgb, var(--on-overlay) 35%, transparent); }

@@ -1,0 +1,20 @@
+{
+    "name": "Swiss Minimal",
+    "description": "A strict column grid, one clean sans-serif, small capital labels and numbers, thin rules, no shadows or rounded corners. Services as an index table. Colour only on links and buttons.",
+    "sort": 6,
+    "fonts": "dm-sans-dm-sans",
+    "header": "v1",
+    "footer": "v1",
+    "sections": {
+        "hero": "v14",
+        "services": "v7",
+        "features": "v3",
+        "stats": "v3",
+        "about": "v2",
+        "gallery": "v1",
+        "testimonials": "v1",
+        "cta": "v1",
+        "contact": "v1",
+        "team": "v2"
+    }
+}

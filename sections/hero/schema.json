@@ -12,7 +12,12 @@
         "v7": "Offer banner",
         "v8": "Arched photo with floating badges",
         "v9": "Editorial: big headline + captioned photo",
-        "v10": "Bento: headline, photo and tiles"
+        "v10": "Bento: headline, photo and tiles",
+        "v11": "Bold Type: giant headline + photo strip",
+        "v12": "Split Story: photo and words side by side, edge to edge",
+        "v13": "Photo First: full-screen photo, words at the bottom",
+        "v14": "Swiss Minimal: labels, large headline, column grid",
+        "v15": "Playful: blob photo with stickers"
     },
     "fields": [
         { "name": "eyebrow", "type": "text", "label": "Small label above heading", "max": 60, "default": "Welcome" },
@@ -20,7 +25,7 @@
         { "name": "text", "type": "richtext", "label": "Intro text", "max": 600, "default": "<p>{tagline}</p>" },
         { "name": "image", "type": "image", "label": "Image", "help": "v1/v7/v8: side photo. v2/v6: full background. v3: used when no collage photos. v4: used when there are no slides." },
         { "name": "image_alt", "type": "text", "label": "Image description (alt text)", "max": 150 },
-        { "name": "overlay", "type": "number", "label": "Background darkness (%)", "min": 0, "max": 90, "default": 55, "variants": ["v2", "v4", "v6"] },
+        { "name": "overlay", "type": "number", "label": "Background darkness (%)", "min": 0, "max": 90, "default": 55, "variants": ["v2", "v4", "v6", "v13"] },
         { "name": "primary_cta", "type": "cta", "label": "Main button", "default": { "label": "Chat on WhatsApp", "type": "whatsapp", "value": "" } },
         { "name": "secondary_cta", "type": "cta", "label": "Second button", "default": { "label": "Call now", "type": "call", "value": "" } },
 
@@ -35,7 +40,7 @@
             ]
         },
         {
-            "name": "badges", "type": "repeater", "label": "Trust badges", "item_label": "badge", "max_items": 4, "variants": ["v5", "v8", "v10"],
+            "name": "badges", "type": "repeater", "label": "Trust badges", "item_label": "badge", "max_items": 4, "variants": ["v5", "v8", "v10", "v15"],
             "fields": [
                 { "name": "value", "type": "text", "label": "Big value", "required": true, "max": 12, "placeholder": "4.8★" },
                 { "name": "label", "type": "text", "label": "Label", "max": 40, "placeholder": "Google rating" }

@@ -1,0 +1,16 @@
+{# Playful: the photo in a soft blob with sticker badges around it; round shapes in the background. #}
+{% set stickers = (c.badges ?? [])|filter(b => b.value)|slice(0, 3) %}
+<div class="container pl-hero{{ c.image ? '' : ' pl-hero--text-only' }}">
+    <div class="pl-hero-text">
+        {% if c.eyebrow %}<span class="eyebrow">{{ c.eyebrow }}</span>{% endif %}
+        <h1>{{ c.heading }}</h1>
+        {% if c.text %}<div class="lead prose">{{ c.text }}</div>{% endif %}
+        {% include '@sections/_shared/ctas.twig' with {ctas: [c.primary_cta, c.secondary_cta]} %}
+    </div>
+    {% if c.image %}
+    <div class="pl-hero-media">
+        <div class="pl-blob">{{ image(c.image, {alt: c.image_alt, class: 'pl-img', sizes: '(min-width: 900px) 42vw, 90vw', eager: s.first}) }}</div>
+        {% for b in stickers %}<span class="pl-sticker pl-sticker--{{ loop.index }}"><strong>{{ b.value }}</strong>{% if b.label %} {{ b.label }}{% endif %}</span>{% endfor %}
+    </div>
+    {% endif %}
+</div>

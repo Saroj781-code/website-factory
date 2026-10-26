@@ -13,9 +13,9 @@ use Engine\Renderer;
 
 $self = admin_url('styles.php');
 
-// The sample blueprints: Restaurant first (the default), then Hospital and Gym — found by name.
+// The sample blueprints: Restaurant first (the default), then Hospital, Gym, Play School and Salon — found by name.
 $samples = [];
-foreach (['Restaurant', 'Hospital', 'Gym'] as $want) {
+foreach (['Restaurant', 'Hospital', 'Gym', 'Play School', 'Salon'] as $want) {
     foreach (BlueprintRepository::all() as $b) {
         if (strcasecmp((string) $b['name'], $want) === 0 && !isset($samples[$b['key']])) {
             $samples[$b['key']] = $want;

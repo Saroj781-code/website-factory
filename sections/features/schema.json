@@ -3,7 +3,8 @@
     "description": "Why choose us: short points with icons — as a grid, or next to a photo.",
     "variants": {
         "v1": "Icon grid",
-        "v2": "Photo + feature list"
+        "v2": "Photo + feature list",
+        "v3": "Swiss Minimal: numbered points"
     },
     "hide_if_empty": ["items"],
     "fields": [

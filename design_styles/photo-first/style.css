@@ -1,0 +1,13 @@
+/* Photo First: photos large and square-cornered, little decoration so the pictures speak. */
+body.ds-photo-first { --radius-card: 2px; --radius-image: 0px; --radius-button: 2px; --shadow: none; }
+body.ds-photo-first h2 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -0.015em; }
+
+/* Section heads: centred, a small spaced label */
+body.ds-photo-first .eyebrow { letter-spacing: .22em; font-size: .72rem; color: var(--heading); }
+
+/* Photos: no frames; larger photos in lists and cards */
+body.ds-photo-first .media-img { border: 0; padding: 0; box-shadow: none; border-radius: 0; }
+body.ds-photo-first .service-thumb { width: 120px; height: 120px; }
+body.ds-photo-first .card { border: 1px solid var(--border); box-shadow: none; }
+body.ds-photo-first .s-about--v1 .about-media img, body.ds-photo-first .s-features--v2 .media-img { aspect-ratio: 4 / 5; object-fit: cover; }
+

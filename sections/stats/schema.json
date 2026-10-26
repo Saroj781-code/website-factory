@@ -5,7 +5,8 @@
         "v1": "Colour band",
         "v2": "Cards",
         "v3": "Editorial: numbers with rules",
-        "v4": "Bento tiles"
+        "v4": "Bento tiles",
+        "v5": "Bold Type: giant numbers on brand colour"
     },
     "hide_if_empty": ["items"],
     "fields": [

@@ -1,0 +1,18 @@
+/* Bold Type: capitals, heavy rules, square corners, strong contrast. The words carry the page. */
+body.ds-bold-type { --radius-card: 0px; --radius-image: 0px; --radius-input: 0px; --radius-button: 0px; --shadow: none; }
+body.ds-bold-type h1, body.ds-bold-type h2, body.ds-bold-type h3 { text-transform: uppercase; letter-spacing: 0; }
+body.ds-bold-type h2 { font-size: clamp(2.2rem, 5.2vw, 4rem); line-height: .98; }
+
+/* Section heads: left aligned; the label as a solid block of the accent colour */
+body.ds-bold-type .section-head { text-align: left; margin-left: 0; max-width: 820px; }
+body.ds-bold-type .btn-group--center { justify-content: flex-start; }
+body.ds-bold-type .eyebrow { background: var(--accent); color: var(--accent-contrast); padding: .25rem .6rem; letter-spacing: .12em; }
+
+/* Buttons and cards */
+body.ds-bold-type .btn { text-transform: uppercase; letter-spacing: .06em; border-width: 3px; }
+body.ds-bold-type .card { border: 3px solid var(--heading); box-shadow: none; }
+body.ds-bold-type .media-img { border: 0; padding: 0; box-shadow: none; }
+
+/* A heavy rule under the header */
+body.ds-bold-type .site-header { border-bottom: 3px solid var(--heading); }
+
