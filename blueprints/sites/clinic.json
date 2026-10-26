@@ -6,6 +6,7 @@
     "region": "IN",
     "stock_folder": "clinic",
     "styles": ["swiss-minimal", "split-story", "bento"],
+    "palettes": ["clinic-care-teal", "clinic-dental-aqua", "clinic-ayurveda-green"],
     "theme": {
         "preset": "modern",
         "choices": [],
@@ -164,120 +165,6 @@
                     "custom_css": ""
                 },
                 {
-                    "type": "about",
-                    "variant": "v1",
-                    "visibility": "all",
-                    "is_enabled": 1,
-                    "content": {
-                        "eyebrow": "About the clinic",
-                        "heading": "A clinic that knows your family",
-                        "text": "<p>{business} has looked after families in {city} for over 15 years. We keep things simple: an honest diagnosis, only the tests you need, and medicines explained in plain language.</p>",
-                        "image": "stock/clinic/exam-room.jpg",
-                        "image_alt": "Examination room at {business}",
-                        "stats": [
-                            {
-                                "value": "15+",
-                                "label": "Years"
-                            },
-                            {
-                                "value": "3",
-                                "label": "Doctors"
-                            }
-                        ],
-                        "cta": {
-                            "label": "Book an appointment",
-                            "type": "whatsapp",
-                            "value": ""
-                        }
-                    },
-                    "style": {
-                        "bg_type": "none",
-                        "bg_color": "",
-                        "gradient_from": "",
-                        "gradient_to": "",
-                        "gradient_angle": 135,
-                        "bg_image": "",
-                        "overlay_color": "",
-                        "overlay_opacity": 55,
-                        "pattern": "dots",
-                        "pattern_color": "",
-                        "padding_top": null,
-                        "padding_bottom": null,
-                        "width": "default",
-                        "align": "default",
-                        "divider_top": "none",
-                        "divider_bottom": "none",
-                        "heading_color": "",
-                        "text_color": "",
-                        "accent_color": "",
-                        "menu_label": "About",
-                        "menu_hide": false,
-                        "css_class": ""
-                    },
-                    "custom_css": ""
-                },
-                {
-                    "type": "features",
-                    "variant": "v2",
-                    "visibility": "all",
-                    "is_enabled": 1,
-                    "content": {
-                        "eyebrow": "Why choose us",
-                        "heading": "Healthcare that respects your time",
-                        "intro": "",
-                        "image": "stock/clinic/doctor-desk.jpg",
-                        "image_alt": "Consultation room at {business}",
-                        "columns": "3",
-                        "items": [
-                            {
-                                "icon": "clock",
-                                "title": "Short waiting time",
-                                "text": "Appointments are kept on time; walk-ins get a token."
-                            },
-                            {
-                                "icon": "shield-check",
-                                "title": "Qualified doctors",
-                                "text": "Registered, experienced doctors who explain every step."
-                            },
-                            {
-                                "icon": "heart-pulse",
-                                "title": "Tests in the clinic",
-                                "text": "ECG, sugar and routine blood tests without going elsewhere."
-                            }
-                        ],
-                        "cta": {
-                            "label": "Book an appointment",
-                            "type": "whatsapp",
-                            "value": ""
-                        }
-                    },
-                    "style": {
-                        "bg_type": "none",
-                        "bg_color": "",
-                        "gradient_from": "",
-                        "gradient_to": "",
-                        "gradient_angle": 135,
-                        "bg_image": "",
-                        "overlay_color": "",
-                        "overlay_opacity": 55,
-                        "pattern": "dots",
-                        "pattern_color": "",
-                        "padding_top": null,
-                        "padding_bottom": null,
-                        "width": "default",
-                        "align": "default",
-                        "divider_top": "none",
-                        "divider_bottom": "none",
-                        "heading_color": "",
-                        "text_color": "",
-                        "accent_color": "",
-                        "menu_label": "Why us",
-                        "menu_hide": false,
-                        "css_class": ""
-                    },
-                    "custom_css": ""
-                },
-                {
                     "type": "services",
                     "variant": "v1",
                     "visibility": "all",
@@ -420,6 +307,120 @@
                     "custom_css": ""
                 },
                 {
+                    "type": "about",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "About the clinic",
+                        "heading": "A clinic that knows your family",
+                        "text": "<p>{business} has looked after families in {city} for over 15 years. We keep things simple: an honest diagnosis, only the tests you need, and medicines explained in plain language.</p>",
+                        "image": "stock/clinic/exam-room.jpg",
+                        "image_alt": "Examination room at {business}",
+                        "stats": [
+                            {
+                                "value": "15+",
+                                "label": "Years"
+                            },
+                            {
+                                "value": "3",
+                                "label": "Doctors"
+                            }
+                        ],
+                        "cta": {
+                            "label": "Book an appointment",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Why choose us",
+                        "heading": "Healthcare that respects your time",
+                        "intro": "",
+                        "image": "stock/clinic/doctor-desk.jpg",
+                        "image_alt": "Consultation room at {business}",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "clock",
+                                "title": "Short waiting time",
+                                "text": "Appointments are kept on time; walk-ins get a token."
+                            },
+                            {
+                                "icon": "shield-check",
+                                "title": "Qualified doctors",
+                                "text": "Registered, experienced doctors who explain every step."
+                            },
+                            {
+                                "icon": "heart-pulse",
+                                "title": "Tests in the clinic",
+                                "text": "ECG, sugar and routine blood tests without going elsewhere."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Book an appointment",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Why us",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
                     "type": "stats",
                     "variant": "v1",
                     "visibility": "all",
@@ -476,57 +477,6 @@
                         "accent_color": "",
                         "menu_label": "",
                         "menu_hide": true,
-                        "css_class": ""
-                    },
-                    "custom_css": ""
-                },
-                {
-                    "type": "gallery",
-                    "variant": "v1",
-                    "visibility": "all",
-                    "is_enabled": 1,
-                    "content": {
-                        "eyebrow": "Gallery",
-                        "heading": "Inside the clinic",
-                        "intro": "",
-                        "images": [
-                            "stock/clinic/waiting-room.jpg",
-                            "stock/clinic/doctor-desk.jpg",
-                            "stock/clinic/exam-room.jpg",
-                            "stock/clinic/corridor-seats.jpg",
-                            "stock/clinic/stethoscope-laptop.jpg",
-                            "stock/clinic/stethoscope-paper.jpg"
-                        ],
-                        "columns": "3",
-                        "limit": 0,
-                        "cta": {
-                            "label": "",
-                            "type": "link",
-                            "value": ""
-                        }
-                    },
-                    "style": {
-                        "bg_type": "none",
-                        "bg_color": "",
-                        "gradient_from": "",
-                        "gradient_to": "",
-                        "gradient_angle": 135,
-                        "bg_image": "",
-                        "overlay_color": "",
-                        "overlay_opacity": 55,
-                        "pattern": "dots",
-                        "pattern_color": "",
-                        "padding_top": null,
-                        "padding_bottom": null,
-                        "width": "default",
-                        "align": "default",
-                        "divider_top": "none",
-                        "divider_bottom": "none",
-                        "heading_color": "",
-                        "text_color": "",
-                        "accent_color": "",
-                        "menu_label": "Gallery",
-                        "menu_hide": false,
                         "css_class": ""
                     },
                     "custom_css": ""
@@ -636,6 +586,57 @@
                         "text_color": "",
                         "accent_color": "",
                         "menu_label": "Reviews",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gallery",
+                        "heading": "Inside the clinic",
+                        "intro": "",
+                        "images": [
+                            "stock/clinic/waiting-room.jpg",
+                            "stock/clinic/doctor-desk.jpg",
+                            "stock/clinic/exam-room.jpg",
+                            "stock/clinic/corridor-seats.jpg",
+                            "stock/clinic/stethoscope-laptop.jpg",
+                            "stock/clinic/stethoscope-paper.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Gallery",
                         "menu_hide": false,
                         "css_class": ""
                     },

@@ -10,7 +10,7 @@ body.ds-bento .section-head { text-align: left; margin-left: 0; margin-bottom: 1
 body.ds-bento .btn-group--center { justify-content: flex-start; }
 
 /* Labels as small pills */
-body.ds-bento .eyebrow { background: var(--tint); color: var(--accent-text, var(--primary)); padding: .3rem .75rem; border-radius: 999px; letter-spacing: .06em; font-size: .72rem; }
+body.ds-bento .eyebrow { background: var(--tint); color: color-mix(in srgb, var(--accent) 50%, var(--heading)); padding: .3rem .75rem; border-radius: 999px; letter-spacing: .06em; font-size: .72rem; }
 
 /* Cards: flat tiles */
 body.ds-bento .card { border: 1px solid var(--border); box-shadow: none; background: var(--surface); }
@@ -26,3 +26,10 @@ body.ds-bento [class*="-tile"] .media-img, body.ds-bento .bento-tile .media-img 
     body.ds-bento .site-header .nav-list a, body.ds-bento .site-header .nav-more-btn { padding: .35rem 0; }
     body.ds-bento .site-header .nav-more-list { font-size: 1rem; }
 }
+
+/* Contrast: muted text a step darker than the theme's (it sits on cards and tinted panels too);
+   on tinted panels the small accent labels and outline buttons use darker mixes of the theme colours */
+body.ds-bento { --muted: color-mix(in srgb, var(--text) 82%, var(--bg)); }
+body.ds-bento :is(.bh-main, .ba-stat, .bs-head, .bento-tile--big, .review-card, .ss-text, .cta-card, .pl-tile, .bubble) { --accent-text: color-mix(in srgb, var(--accent) 50%, var(--heading)); }
+body.ds-bento :is(.bh-main, .ba-stat, .bs-head, .bento-tile--big, .ss-text, .cta-card, .pl-tile) .btn-outline { color: var(--heading); }
+body.ds-bento.btn-style-outline :is(.bh-main, .ba-stat, .bs-head, .bento-tile--big, .ss-text, .cta-card, .pl-tile) .btn-primary { color: color-mix(in srgb, var(--primary) 65%, var(--heading)); border-color: currentColor; }

@@ -112,6 +112,11 @@ final class Showcase
                 throw new RuntimeException("The address /{$slug}/ is taken.");
             }
             Blueprint::apply($blueprint, $siteId, (string) $target['blueprint']['key']);
+            if (($look = CategoryLook::defaultFor($blueprint, (string) $target['name'])) !== '') {
+                CategoryLook::apply($siteId, $look, null, false); // each sample shows its category's default look
+            } elseif (($style = StylePlan::defaultFor($blueprint)) !== '') {
+                SiteStyle::apply($siteId, $style, true, null, null, false);
+            }
             Region::set(Region::get('IN'));
             self::dress($siteId, $target['category']);
             $site = SiteRepository::find($siteId);
@@ -125,6 +130,31 @@ final class Showcase
     }
 
     /** Everything that makes a blueprint site a showcase site. Safe to run again on an existing one ("Refresh"). */
+    /**
+     * The category's default look on a showcase site: palette, its fonts and its style (a version is saved first);
+     * a blueprint without palettes gets its default style. @return string what was applied, '' = nothing
+     */
+    public static function lookDefault(string $slug): string
+    {
+        $t = self::targets()[$slug] ?? null;
+        if (!$t || !$t['site'] || !$t['blueprint']) {
+            throw new RuntimeException('This site was not made yet.');
+        }
+        $bp = BlueprintRepository::find((string) $t['blueprint']['key']);
+        $adminId = (int) (current_admin()['id'] ?? 0) ?: null;
+        if ($bp && ($look = CategoryLook::defaultFor($bp, (string) $t['name'])) !== '') {
+            $r = CategoryLook::apply((int) $t['site']['id'], $look, $adminId);
+            $p = CategoryLook::get($look);
+            return $p['name'] . ' · ' . (Engine\FontLibrary::instance()->pairs()[$p['fonts']]['label'] ?? $p['fonts']) . ($r['style'] !== '' ? ' · ' . Engine\DesignStyles::get($r['style'])['name'] : '');
+        }
+        $style = $bp ? StylePlan::defaultFor($bp) : '';
+        if ($style === '') {
+            return '';
+        }
+        SiteStyle::apply((int) $t['site']['id'], $style, true, $adminId);
+        return (string) Engine\DesignStyles::get($style)['name'];
+    }
+
     public static function dress(int $siteId, string $category): void
     {
         $site = SiteRepository::find($siteId) ?? throw new RuntimeException('Site not found.');

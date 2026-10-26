@@ -6,6 +6,7 @@
     "region": "IN",
     "stock_folder": "isp",
     "styles": ["bento", "bold-type", "swiss-minimal"],
+    "palettes": ["isp-signal-indigo", "isp-fiber-cyan", "isp-speed-red"],
     "theme": {
         "preset": "corporate",
         "choices": [],
@@ -164,171 +165,6 @@
                     "custom_css": ""
                 },
                 {
-                    "type": "about",
-                    "variant": "v1",
-                    "visibility": "all",
-                    "is_enabled": 1,
-                    "content": {
-                        "eyebrow": "About us",
-                        "heading": "A local network, built street by street",
-                        "text": "<p>{business} runs its own fibre network in {city}. Because the network and the support team are both local, problems get fixed in hours, not days.</p>",
-                        "image": "stock/isp/server-cables.jpg",
-                        "image_alt": "Fibre cables in a network rack",
-                        "stats": [
-                            {
-                                "value": "8+",
-                                "label": "Years"
-                            },
-                            {
-                                "value": "5,000+",
-                                "label": "Connections"
-                            }
-                        ],
-                        "cta": {
-                            "label": "Check availability",
-                            "type": "whatsapp",
-                            "value": ""
-                        }
-                    },
-                    "style": {
-                        "bg_type": "none",
-                        "bg_color": "",
-                        "gradient_from": "",
-                        "gradient_to": "",
-                        "gradient_angle": 135,
-                        "bg_image": "",
-                        "overlay_color": "",
-                        "overlay_opacity": 55,
-                        "pattern": "dots",
-                        "pattern_color": "",
-                        "padding_top": null,
-                        "padding_bottom": null,
-                        "width": "default",
-                        "align": "default",
-                        "divider_top": "none",
-                        "divider_bottom": "none",
-                        "heading_color": "",
-                        "text_color": "",
-                        "accent_color": "",
-                        "menu_label": "About",
-                        "menu_hide": false,
-                        "css_class": ""
-                    },
-                    "custom_css": ""
-                },
-                {
-                    "type": "gallery",
-                    "variant": "v1",
-                    "visibility": "all",
-                    "is_enabled": 1,
-                    "content": {
-                        "eyebrow": "Our network",
-                        "heading": "What carries your internet",
-                        "intro": "",
-                        "images": [
-                            "stock/isp/fiber-panel.jpg",
-                            "stock/isp/fiber-colours.jpg",
-                            "stock/isp/tower.jpg",
-                            "stock/isp/router-side.jpg",
-                            "stock/isp/towers-sky.jpg",
-                            "stock/isp/fiber-lights.jpg"
-                        ],
-                        "columns": "3",
-                        "limit": 0,
-                        "cta": {
-                            "label": "",
-                            "type": "link",
-                            "value": ""
-                        }
-                    },
-                    "style": {
-                        "bg_type": "none",
-                        "bg_color": "",
-                        "gradient_from": "",
-                        "gradient_to": "",
-                        "gradient_angle": 135,
-                        "bg_image": "",
-                        "overlay_color": "",
-                        "overlay_opacity": 55,
-                        "pattern": "dots",
-                        "pattern_color": "",
-                        "padding_top": null,
-                        "padding_bottom": null,
-                        "width": "default",
-                        "align": "default",
-                        "divider_top": "none",
-                        "divider_bottom": "none",
-                        "heading_color": "",
-                        "text_color": "",
-                        "accent_color": "",
-                        "menu_label": "",
-                        "menu_hide": true,
-                        "css_class": ""
-                    },
-                    "custom_css": ""
-                },
-                {
-                    "type": "features",
-                    "variant": "v2",
-                    "visibility": "all",
-                    "is_enabled": 1,
-                    "content": {
-                        "eyebrow": "Why choose us",
-                        "heading": "Built for homes and small businesses",
-                        "intro": "",
-                        "image": "stock/isp/fiber-panel.jpg",
-                        "image_alt": "Fibre network equipment",
-                        "columns": "3",
-                        "items": [
-                            {
-                                "icon": "wifi",
-                                "title": "True fibre to your home",
-                                "text": "Same upload and download speed on every plan."
-                            },
-                            {
-                                "icon": "tools",
-                                "title": "Installation in 24 hours",
-                                "text": "In covered areas, most connections go live the next day."
-                            },
-                            {
-                                "icon": "people",
-                                "title": "Local support",
-                                "text": "Call or WhatsApp — a technician visits the same day."
-                            }
-                        ],
-                        "cta": {
-                            "label": "Check availability",
-                            "type": "whatsapp",
-                            "value": ""
-                        }
-                    },
-                    "style": {
-                        "bg_type": "none",
-                        "bg_color": "",
-                        "gradient_from": "",
-                        "gradient_to": "",
-                        "gradient_angle": 135,
-                        "bg_image": "",
-                        "overlay_color": "",
-                        "overlay_opacity": 55,
-                        "pattern": "dots",
-                        "pattern_color": "",
-                        "padding_top": null,
-                        "padding_bottom": null,
-                        "width": "default",
-                        "align": "default",
-                        "divider_top": "none",
-                        "divider_bottom": "none",
-                        "heading_color": "",
-                        "text_color": "",
-                        "accent_color": "",
-                        "menu_label": "Why us",
-                        "menu_hide": false,
-                        "css_class": ""
-                    },
-                    "custom_css": ""
-                },
-                {
                     "type": "pricing",
                     "variant": "v1",
                     "visibility": "all",
@@ -416,6 +252,67 @@
                         "text_color": "",
                         "accent_color": "",
                         "menu_label": "Coverage",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Why choose us",
+                        "heading": "Built for homes and small businesses",
+                        "intro": "",
+                        "image": "stock/isp/fiber-panel.jpg",
+                        "image_alt": "Fibre network equipment",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "wifi",
+                                "title": "True fibre to your home",
+                                "text": "Same upload and download speed on every plan."
+                            },
+                            {
+                                "icon": "tools",
+                                "title": "Installation in 24 hours",
+                                "text": "In covered areas, most connections go live the next day."
+                            },
+                            {
+                                "icon": "people",
+                                "title": "Local support",
+                                "text": "Call or WhatsApp — a technician visits the same day."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Check availability",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Why us",
                         "menu_hide": false,
                         "css_class": ""
                     },
@@ -556,6 +453,59 @@
                     "custom_css": ""
                 },
                 {
+                    "type": "about",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "About us",
+                        "heading": "A local network, built street by street",
+                        "text": "<p>{business} runs its own fibre network in {city}. Because the network and the support team are both local, problems get fixed in hours, not days.</p>",
+                        "image": "stock/isp/server-cables.jpg",
+                        "image_alt": "Fibre cables in a network rack",
+                        "stats": [
+                            {
+                                "value": "8+",
+                                "label": "Years"
+                            },
+                            {
+                                "value": "5,000+",
+                                "label": "Connections"
+                            }
+                        ],
+                        "cta": {
+                            "label": "Check availability",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
                     "type": "testimonials",
                     "variant": "v1",
                     "visibility": "all",
@@ -622,6 +572,57 @@
                         "accent_color": "",
                         "menu_label": "Reviews",
                         "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Our network",
+                        "heading": "What carries your internet",
+                        "intro": "",
+                        "images": [
+                            "stock/isp/fiber-panel.jpg",
+                            "stock/isp/fiber-colours.jpg",
+                            "stock/isp/tower.jpg",
+                            "stock/isp/router-side.jpg",
+                            "stock/isp/towers-sky.jpg",
+                            "stock/isp/fiber-lights.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
                         "css_class": ""
                     },
                     "custom_css": ""

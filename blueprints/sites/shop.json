@@ -6,6 +6,7 @@
     "region": "IN",
     "stock_folder": "shop",
     "styles": ["bento", "playful", "bold-type"],
+    "palettes": ["shop-mustard-market", "shop-fresh-mart", "shop-boutique-plum"],
     "theme": {
         "preset": "minimal",
         "choices": [],
@@ -330,6 +331,59 @@
                     "custom_css": ""
                 },
                 {
+                    "type": "about",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "About us",
+                        "heading": "Your neighbourhood shop in {city}",
+                        "text": "<p>{business} has served families in {city} for years. Fair prices, things you can see and touch before you buy, and a team that knows your name.</p>",
+                        "image": "stock/shop/small-shop.jpg",
+                        "image_alt": "Inside the shop",
+                        "stats": [
+                            {
+                                "value": "10+",
+                                "label": "Years"
+                            },
+                            {
+                                "value": "2,000+",
+                                "label": "Happy customers"
+                            }
+                        ],
+                        "cta": {
+                            "label": "Ask on WhatsApp",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
                     "type": "gallery",
                     "variant": "v1",
                     "visibility": "all",
@@ -516,6 +570,45 @@
                         "text_color": "",
                         "accent_color": "",
                         "menu_label": "FAQ",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "timings",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Timings",
+                        "heading": "Shop hours",
+                        "intro": "",
+                        "show_status": true,
+                        "show_contact": true,
+                        "note": ""
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Timings",
                         "menu_hide": false,
                         "css_class": ""
                     },

@@ -11,3 +11,9 @@ body.ds-photo-first .service-thumb { width: 120px; height: 120px; }
 body.ds-photo-first .card { border: 1px solid var(--border); box-shadow: none; }
 body.ds-photo-first .s-about--v1 .about-media img, body.ds-photo-first .s-features--v2 .media-img { aspect-ratio: 4 / 5; object-fit: cover; }
 
+/* Contrast: muted text a step darker than the theme's (it sits on cards and tinted panels too);
+   on tinted panels the small accent labels and outline buttons use darker mixes of the theme colours */
+body.ds-photo-first { --muted: color-mix(in srgb, var(--text) 82%, var(--bg)); }
+body.ds-photo-first :is(.bh-main, .ba-stat, .bs-head, .bento-tile--big, .review-card, .ss-text, .cta-card, .pl-tile, .bubble) { --accent-text: color-mix(in srgb, var(--accent) 50%, var(--heading)); }
+body.ds-photo-first :is(.bh-main, .ba-stat, .bs-head, .bento-tile--big, .ss-text, .cta-card, .pl-tile) .btn-outline { color: var(--heading); }
+body.ds-photo-first.btn-style-outline :is(.bh-main, .ba-stat, .bs-head, .bento-tile--big, .ss-text, .cta-card, .pl-tile) .btn-primary { color: color-mix(in srgb, var(--primary) 65%, var(--heading)); border-color: currentColor; }

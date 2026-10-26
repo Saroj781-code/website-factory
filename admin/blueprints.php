@@ -109,6 +109,19 @@ if (is_post()) {
             flash('success', "“{$bp['name']}”: styles set — " . implode(', ', $bp['styles']) . ' (the first is the default for new sites and demos).');
             redirect($self . '#' . str_replace(':', '-', $key));
 
+        case 'suggested_layout': // one-time: the suggested section order for your own blueprint (BlueprintLayout)
+            $bp = BlueprintRepository::find($key);
+            if (!$bp || BlueprintRepository::isSystem($key)) {
+                flash('danger', 'Only your own blueprints can be changed here.');
+                redirect($self);
+            }
+            [$fixed, $changes] = BlueprintLayout::apply($bp);
+            if ($changes) {
+                BlueprintRepository::saveData($key, $fixed);
+            }
+            flash('success', $changes ? "“{$bp['name']}”: " . implode('; ', $changes) . '. Sites already made from it are not changed.' : "“{$bp['name']}” already has the suggested layout.");
+            redirect($self . '#' . str_replace(':', '-', $key));
+
         case 'rename':
             $name = mb_substr(trim(input('name')), 0, 100);
             if ($name === '' || BlueprintRepository::isSystem($key) || !BlueprintRepository::find($key)) {
@@ -136,12 +149,14 @@ $blueprints = BlueprintRepository::all();
 // Own blueprints that still have placeholder people ("Team member", "Trainer name 1") — offered a one-time fix
 $placeholderPeople = [];
 $bpStyles = []; // key => [styles (first = default), whether the blueprint carries the list itself]
+$bpLayout = []; // key => true when the suggested section order would change it
 foreach ($blueprints as $b) {
     $bp = BlueprintRepository::find($b['key']);
     if (!$bp) {
         continue;
     }
     $bpStyles[$b['key']] = [StylePlan::forBlueprint($bp), StylePlan::hasOwnList($bp)];
+    $bpLayout[$b['key']] = !$b['system'] && BlueprintLayout::apply($bp)[1] !== [];
     if (!$b['system'] && ($n = SamplePeople::fixBlueprint($bp)[1]) > 0) {
         $placeholderPeople[$b['key']] = ['name' => $b['name'], 'count' => $n];
     }
@@ -229,6 +244,12 @@ require __DIR__ . '/partials/header.php';
                                         <form method="post" action="<?= e($self) ?>" class="d-inline ms-1">
                                             <?= csrf_field() ?><input type="hidden" name="action" value="set_styles"><input type="hidden" name="key" value="<?= e($b['key']) ?>">
                                             <button class="btn btn-link btn-sm p-0" type="submit" title="Save this list into the blueprint">Set styles</button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if (!empty($bpLayout[$b['key']])): ?>
+                                        <form method="post" action="<?= e($self) ?>" class="d-inline ms-1">
+                                            <?= csrf_field() ?><input type="hidden" name="action" value="suggested_layout"><input type="hidden" name="key" value="<?= e($b['key']) ?>">
+                                            <button class="btn btn-link btn-sm p-0" type="submit" title="Suggested section order (map and contact added, coverage and newsletter turned off)">Use suggested layout</button>
                                         </form>
                                     <?php endif; ?>
                                 </div>

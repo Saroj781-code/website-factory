@@ -363,7 +363,7 @@ require __DIR__ . '/partials/site_tabs.php';
                                 <?php endforeach; ?>
                             </div>
                             <div class="wf-palettes mb-3" aria-label="Ready palettes">
-                                <?php foreach ($compiler->palettes() as $pal): ?>
+                                <?php foreach (array_filter($compiler->palettes(), fn ($p) => !isset($p['category'])) as $pal): ?>
                                     <button type="button" class="wf-palette" title="<?= e($pal['name']) ?>"
                                             data-palette="<?= e(json_encode(['primary' => $pal['primary'], 'secondary' => $pal['secondary'], 'accent' => $pal['accent']])) ?>">
                                         <i style="background: <?= e($pal['primary']) ?>"></i><i style="background: <?= e($pal['secondary']) ?>"></i><i style="background: <?= e($pal['accent']) ?>"></i>

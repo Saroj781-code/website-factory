@@ -6,6 +6,7 @@
     "region": "IN",
     "stock_folder": "playschool",
     "styles": ["playful", "photo-first"],
+    "palettes": ["playschool-crayon-purple", "playschool-crayon-blue", "playschool-sunshine"],
     "theme": {
         "preset": "creative",
         "choices": [],

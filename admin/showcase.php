@@ -5,7 +5,7 @@ require_login();
 
 // Showcase demos: one public sample site per blueprint, with the agency's own number everywhere (includes/Showcase.php).
 // GET:  the seven sites, their addresses, the last ZIP
-// POST (JSON, one site per request): create (slug) | refresh (slug) | export (slug, stamp) | zip (stamp)
+// POST (JSON, one site per request): create (slug) | refresh (slug) | look (slug) | export (slug, stamp) | zip (stamp)
 
 $self = admin_url('showcase.php');
 
@@ -30,6 +30,9 @@ if (is_post()) {
                 Engine\Region::set(Engine\Region::get('IN'));
                 Showcase::dress((int) $t['site']['id'], $t['category']);
                 json_response(['ok' => true, 'text' => 'number, banner and call-to-action set again']);
+            case 'look':
+                $name = Showcase::lookDefault($slug);
+                json_response(['ok' => true, 'text' => $name !== '' ? "look “{$name}” applied (a version was saved first)" : 'its blueprint has no look']);
             case 'export':
                 $r = Showcase::exportInto($slug, input('stamp'));
                 json_response(['ok' => !$r['leaks'] && !$r['beacon'] && !$r['errors'],
@@ -85,6 +88,7 @@ require __DIR__ . '/partials/header.php';
         <div class="ms-auto d-flex flex-wrap gap-2">
             <button class="btn btn-sm btn-primary" type="button" data-run="create"<?= $blocker !== '' || $made === count($targets) ? ' disabled' : '' ?>><i class="bi bi-magic"></i> Create the missing ones</button>
             <button class="btn btn-sm btn-outline-secondary" type="button" data-run="refresh"<?= $blocker !== '' || !$made ? ' disabled' : '' ?> title="Sets your number, the banner and the call-to-action again"><i class="bi bi-arrow-repeat"></i> Refresh numbers</button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-run="look"<?= !$made ? ' disabled' : '' ?> title="Each site gets its category’s default look: palette, fonts and design style"><i class="bi bi-palette"></i> Apply default looks</button>
             <button class="btn btn-sm btn-success" type="button" data-run="export"<?= $blocker !== '' || !$made ? ' disabled' : '' ?>><i class="bi bi-file-zip"></i> Export all into one ZIP</button>
         </div>
     </div>

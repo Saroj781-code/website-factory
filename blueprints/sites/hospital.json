@@ -6,6 +6,7 @@
     "region": "IN",
     "stock_folder": "hospital",
     "styles": ["split-story", "swiss-minimal", "editorial"],
+    "palettes": ["hospital-medical-blue", "hospital-care-teal", "hospital-heritage-navy"],
     "theme": {
         "preset": "corporate",
         "choices": [],
@@ -583,57 +584,6 @@
                     "custom_css": ""
                 },
                 {
-                    "type": "gallery",
-                    "variant": "v1",
-                    "visibility": "all",
-                    "is_enabled": 1,
-                    "content": {
-                        "eyebrow": "Gallery",
-                        "heading": "Inside the hospital",
-                        "intro": "",
-                        "images": [
-                            "stock/hospital/reception.jpg",
-                            "stock/hospital/corridor.jpg",
-                            "stock/hospital/ward.jpg",
-                            "stock/hospital/scanner.jpg",
-                            "stock/hospital/lab-microscope.jpg",
-                            "stock/hospital/ot-lights.jpg"
-                        ],
-                        "columns": "3",
-                        "limit": 0,
-                        "cta": {
-                            "label": "",
-                            "type": "link",
-                            "value": ""
-                        }
-                    },
-                    "style": {
-                        "bg_type": "none",
-                        "bg_color": "",
-                        "gradient_from": "",
-                        "gradient_to": "",
-                        "gradient_angle": 135,
-                        "bg_image": "",
-                        "overlay_color": "",
-                        "overlay_opacity": 55,
-                        "pattern": "dots",
-                        "pattern_color": "",
-                        "padding_top": null,
-                        "padding_bottom": null,
-                        "width": "default",
-                        "align": "default",
-                        "divider_top": "none",
-                        "divider_bottom": "none",
-                        "heading_color": "",
-                        "text_color": "",
-                        "accent_color": "",
-                        "menu_label": "About",
-                        "menu_hide": true,
-                        "css_class": ""
-                    },
-                    "custom_css": ""
-                },
-                {
                     "type": "testimonials",
                     "variant": "v1",
                     "visibility": "all",
@@ -677,6 +627,57 @@
                         ],
                         "show_summary": false,
                         "reviews_link": ""
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "About",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Gallery",
+                        "heading": "Inside the hospital",
+                        "intro": "",
+                        "images": [
+                            "stock/hospital/reception.jpg",
+                            "stock/hospital/corridor.jpg",
+                            "stock/hospital/ward.jpg",
+                            "stock/hospital/scanner.jpg",
+                            "stock/hospital/lab-microscope.jpg",
+                            "stock/hospital/ot-lights.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
                     },
                     "style": {
                         "bg_type": "none",

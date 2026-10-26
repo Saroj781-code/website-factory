@@ -16,3 +16,9 @@ body.ds-bold-type .media-img { border: 0; padding: 0; box-shadow: none; }
 /* A heavy rule under the header */
 body.ds-bold-type .site-header { border-bottom: 3px solid var(--heading); }
 
+/* Contrast: muted text a step darker than the theme's (it sits on cards and tinted panels too);
+   on tinted panels the small accent labels and outline buttons use darker mixes of the theme colours */
+body.ds-bold-type { --muted: color-mix(in srgb, var(--text) 82%, var(--bg)); }
+body.ds-bold-type :is(.bh-main, .ba-stat, .bs-head, .bento-tile--big, .review-card, .ss-text, .cta-card, .pl-tile, .bubble) { --accent-text: color-mix(in srgb, var(--accent) 50%, var(--heading)); }
+body.ds-bold-type :is(.bh-main, .ba-stat, .bs-head, .bento-tile--big, .ss-text, .cta-card, .pl-tile) .btn-outline { color: var(--heading); }
+body.ds-bold-type.btn-style-outline :is(.bh-main, .ba-stat, .bs-head, .bento-tile--big, .ss-text, .cta-card, .pl-tile) .btn-primary { color: color-mix(in srgb, var(--primary) 65%, var(--heading)); border-color: currentColor; }

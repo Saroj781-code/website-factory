@@ -71,6 +71,8 @@ require __DIR__ . '/SiteDocuments.php';
 require __DIR__ . '/SiteStyle.php';
 require __DIR__ . '/SamplePeople.php';
 require __DIR__ . '/StylePlan.php';
+require __DIR__ . '/CategoryLook.php';
+require __DIR__ . '/BlueprintLayout.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');

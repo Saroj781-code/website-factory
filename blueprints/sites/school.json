@@ -6,6 +6,7 @@
     "region": "IN",
     "stock_folder": "school",
     "styles": ["split-story", "editorial", "bento"],
+    "palettes": ["school-campus-green", "school-heritage-maroon", "school-royal-navy"],
     "theme": {
         "preset": "minimal",
         "choices": [],

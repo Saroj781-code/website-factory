@@ -559,6 +559,16 @@
             "heading": "outfit",
             "body": "dm-sans"
         },
+        "poppins-lato": {
+            "label": "Poppins + Lato",
+            "heading": "poppins",
+            "body": "lato"
+        },
+        "oswald-lato": {
+            "label": "Oswald + Lato",
+            "heading": "oswald",
+            "body": "lato"
+        },
         "montserrat-lato": {
             "label": "Montserrat + Lato",
             "heading": "montserrat",

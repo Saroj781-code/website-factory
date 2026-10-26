@@ -6,6 +6,7 @@
     "region": "IN",
     "stock_folder": "college",
     "styles": ["bento", "split-story", "bold-type"],
+    "palettes": ["college-academic-navy", "college-engineering-steel", "college-maroon-heritage"],
     "theme": {
         "preset": "corporate",
         "choices": [],
@@ -228,6 +229,67 @@
                     "custom_css": ""
                 },
                 {
+                    "type": "stats",
+                    "variant": "v2",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Placements and results",
+                        "heading": "Placements and results",
+                        "items": [
+                            {
+                                "value": "120",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Students placed last year (sample figure)"
+                            },
+                            {
+                                "value": "35",
+                                "prefix": "",
+                                "suffix": "",
+                                "label": "Recruiters (sample figure)"
+                            },
+                            {
+                                "value": "3.2",
+                                "prefix": "₹",
+                                "suffix": " L",
+                                "label": "Average package per year (sample figure)"
+                            },
+                            {
+                                "value": "40",
+                                "prefix": "",
+                                "suffix": "+",
+                                "label": "University ranks (sample figure)"
+                            }
+                        ]
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Placements",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
                     "type": "features",
                     "variant": "v1",
                     "visibility": "all",
@@ -441,67 +503,6 @@
                         "accent_color": "",
                         "menu_label": "About",
                         "menu_hide": true,
-                        "css_class": ""
-                    },
-                    "custom_css": ""
-                },
-                {
-                    "type": "stats",
-                    "variant": "v2",
-                    "visibility": "all",
-                    "is_enabled": 1,
-                    "content": {
-                        "eyebrow": "Placements and results",
-                        "heading": "Placements and results",
-                        "items": [
-                            {
-                                "value": "120",
-                                "prefix": "",
-                                "suffix": "",
-                                "label": "Students placed last year (sample figure)"
-                            },
-                            {
-                                "value": "35",
-                                "prefix": "",
-                                "suffix": "",
-                                "label": "Recruiters (sample figure)"
-                            },
-                            {
-                                "value": "3.2",
-                                "prefix": "₹",
-                                "suffix": " L",
-                                "label": "Average package per year (sample figure)"
-                            },
-                            {
-                                "value": "40",
-                                "prefix": "",
-                                "suffix": "+",
-                                "label": "University ranks (sample figure)"
-                            }
-                        ]
-                    },
-                    "style": {
-                        "bg_type": "none",
-                        "bg_color": "",
-                        "gradient_from": "",
-                        "gradient_to": "",
-                        "gradient_angle": 135,
-                        "bg_image": "",
-                        "overlay_color": "",
-                        "overlay_opacity": 55,
-                        "pattern": "dots",
-                        "pattern_color": "",
-                        "padding_top": null,
-                        "padding_bottom": null,
-                        "width": "default",
-                        "align": "default",
-                        "divider_top": "none",
-                        "divider_bottom": "none",
-                        "heading_color": "",
-                        "text_color": "",
-                        "accent_color": "",
-                        "menu_label": "Placements",
-                        "menu_hide": false,
                         "css_class": ""
                     },
                     "custom_css": ""

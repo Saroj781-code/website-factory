@@ -407,6 +407,16 @@ A design style is a layout family, separate from the theme preset: the preset gi
 - **Suitable styles** (`includes/StylePlan.php`): a blueprint's `styles` list (first = default) — in the built-in JSON files; your own blueprints use the list of their business type until "Set styles" (Blueprints page) writes it in. Import/export and "Save as blueprint" carry the list. New site from a blueprint: its default style is pre-chosen (Design style field), with its fonts.
 - **Hero options**: each style has two (`heroes` in `style.json`, e.g. Bento v10 / v3).
 - **Style shuffle** (Prospects → Create demos, on by default): each demo gets a style from its blueprint's list — never the same as the last demo of that city and blueprint, the least used one there — and the hero option not used last / least used. Off: the blueprint's default style. The prospect log names the style and hero.
+- **Showcase**: a new showcase site gets its category's default look; "Apply default looks" sets it on the existing ones (a version first).
+
+### Category looks
+
+A look = palette + font pair + the design style it suits. `themes/palettes.json` entries with an `id` and a `category` (`background` light/tint, `fonts`, `style`) are category palettes, three per business type, the first the default; the 12 general palettes stay the Design tab's quick swatches. `includes/CategoryLook.php`:
+- `forBlueprint()`: the blueprint's own `palettes` list (built-in JSON files), else those of its business type. Import/export and "Save as blueprint" carry it.
+- `defaultFor()`: keywords in the business name or category pick an alternate — barber / gents / men's salon / hair cut → Unisex Premium; ayurveda / homeopathy / physiotherapy → Ayurveda Green.
+- `apply()`: the palette's style (layouts, header, footer — not its fonts), then its colours, background and font pair; a version first. The look's fonts are final; a style's recommended fonts apply only to sites without a look.
+- Contrast: in style CSS, muted text is a darker mix of the text colour and tinted panels get darker accent labels and outline buttons, so every look stays at 4.5:1 (sites without a style are unchanged).
+- Suggested section order: built into the built-in blueprints; your own Salon blueprint gets it once with "Use suggested layout" (`includes/BlueprintLayout.php`).
 
 ### Adding a section type
 

@@ -6,6 +6,7 @@
     "region": "IN",
     "stock_folder": "gym",
     "styles": ["bold-type", "bento", "photo-first"],
+    "palettes": ["gym-power-crimson", "gym-energy-orange", "gym-steel-blue"],
     "theme": {
         "preset": "bold",
         "choices": [],
@@ -648,6 +649,45 @@
                         "text_color": "",
                         "accent_color": "",
                         "menu_label": "Timings",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "map",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Find us",
+                        "heading": "Find {business}",
+                        "intro": "",
+                        "landmark": "",
+                        "height": "md",
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Location",
                         "menu_hide": false,
                         "css_class": ""
                     },

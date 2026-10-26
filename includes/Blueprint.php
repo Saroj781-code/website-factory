@@ -138,6 +138,7 @@ final class Blueprint
             'stock_folder'  => $folder,
             // the site's own design style first, then the ones that suit its type
             'styles'        => StylePlan::clean(array_merge(array_filter([SiteStyle::of($site)]), StylePlan::BY_TYPE[$businessType] ?? [])),
+            'palettes'      => CategoryLook::clean(array_merge(array_filter([CategoryLook::of($site)]), CategoryLook::forType($businessType))),
             'theme'         => $theme,
             'preset_layer'  => ThemePresetRepository::layerFor($theme),
             'settings'      => $keep,
@@ -729,6 +730,7 @@ final class Blueprint
             'region'        => array_key_exists((string) ($data['region'] ?? ''), Engine\Region::options()) ? (string) $data['region'] : Engine\Region::DEFAULT,
             'stock_folder'  => preg_match('/^[a-z0-9-]{1,30}$/', (string) ($data['stock_folder'] ?? '')) ? (string) $data['stock_folder'] : '',
             'styles'        => StylePlan::clean((array) ($data['styles'] ?? [])), // suitable design styles, first = default
+            'palettes'      => CategoryLook::clean((array) ($data['palettes'] ?? [])), // category palettes, first = default
             'theme'         => Engine\ThemeCompiler::instance()->sanitize(is_array($data['theme'] ?? null) ? $data['theme'] : [])[0],
             'preset_layer'  => null,
             'settings'      => [],
