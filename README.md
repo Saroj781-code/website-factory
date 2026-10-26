@@ -381,7 +381,7 @@ Migration `015_places.sql` (`places_searches`, `places_usage`; `google_fetched_a
 
 ### Showcase demos
 
-`admin/showcase.php` (Blueprints → "Showcase demos"), `includes/Showcase.php`. One public sample site per blueprint for social-media posts, under the client "Saroj Digital Showcase": `hospital-demo`, `clinic-demo`, `gym-demo`, `restaurant-demo`, `salon-demo`, `shop-demo`, `isp-demo`, `playschool-demo`, `school-demo`, `college-demo` — made-up names, city Brahmapur.
+`admin/showcase.php` (Blueprints → "Showcase demos"), `includes/Showcase.php`. One public sample site per blueprint for social-media posts, under the client "Saroj Digital Showcase": `hospital-demo`, `clinic-demo`, `gym-demo`, `restaurant-demo`, `salon-demo`, `shop-demo`, `isp-demo`, `playschool-demo`, `school-demo`, `college-demo`, `services-demo` — made-up names, city Brahmapur. Dressing also replaces “Area 1 …” coverage lists with Brahmapur localities and items still called “Sample product N” with real-looking products; the export check refuses either.
 
 - **Only your own number**: phone and WhatsApp are "Your phone" of Settings → Pitch, so the emergency bar, the booking buttons and the bottom bar use it too. Nothing is made while that setting is empty or still a test number.
 - **Dressing** (`Showcase::dress`, also "Refresh numbers"): status Demo, the demo domain and `/{slug}/`, sample opening hours, a banner at the top and a call-to-action above the footer that open your WhatsApp with "Mujhe {category} jaisi website chahiye", the footer credit. Text chips (insurance, affiliation, approvals) and the texts that point at them are removed — a sample claim is not shown in public.
@@ -417,6 +417,10 @@ A look = palette + font pair + the design style it suits. `themes/palettes.json`
 - `apply()`: the palette's style (layouts, header, footer — not its fonts), then its colours, background and font pair; a version first. The look's fonts are final; a style's recommended fonts apply only to sites without a look.
 - Contrast: in style CSS, muted text is a darker mix of the text colour and tinted panels get darker accent labels and outline buttons, so every look stays at 4.5:1 (sites without a style are unchanged).
 - Suggested section order: built into the built-in blueprints; your own Salon blueprint gets it once with "Use suggested layout" (`includes/BlueprintLayout.php`).
+
+### Local services
+
+Business type `services` (plumber, electrician, AC / mobile / appliance repair), schema.org `HomeAndConstructionBusiness`, a category rule before Shop (so "Mobile Repair" is a service, "Mobile Store" a shop), the blueprint `blueprints/sites/services.json` (hero with Call + WhatsApp › services "from ₹…" › why us › areas › work photos › reviews › FAQ › timings › map › contact), stock photos in `stock/services/` (hands and tools only, see CREDITS), looks Workshop / Trade Blue / Eco Green.
 
 ### Adding a section type
 

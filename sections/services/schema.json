@@ -36,7 +36,7 @@
                         "router": "Router", "car-front": "Car", "tools": "Tools", "wrench": "Wrench", "house-door": "House",
                         "building": "Building", "cup-hot": "Hot drink", "egg-fried": "Food", "basket": "Basket",
                         "bag": "Shopping bag", "truck": "Delivery", "clock": "Clock", "people": "People", "camera": "Camera",
-                        "laptop": "Laptop", "gift": "Gift", "calendar-check": "Appointment"
+                        "snow": "AC / cooling", "phone": "Mobile phone", "plug": "Plug / socket", "fan": "Fan", "camera-video": "CCTV", "laptop": "Laptop", "gift": "Gift", "calendar-check": "Appointment"
                     }
                 },
                 { "name": "title", "type": "text", "label": "Title", "required": true, "max": 80 },

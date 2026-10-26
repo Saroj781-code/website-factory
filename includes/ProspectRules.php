@@ -60,6 +60,11 @@ final class ProspectRules
                  'keywords' => ['clinic', 'doctor', 'dentist', 'dental', 'diagnostic', 'physiotherapy', 'physiotherapist', 'pathology']],
                 ['id' => 'gym', 'label' => 'Gym', 'blueprint' => '', 'gulf_blueprint' => '',
                  'keywords' => ['gym', 'fitness', 'yoga', 'zumba', 'crossfit', 'pilates']],
+                // Before Shop: "Mobile Repair", "AC Service Centre" are local services (Shop has "mobile", "electronics").
+                ['id' => 'services', 'label' => 'Local services', 'blueprint' => '', 'gulf_blueprint' => '',
+                 'keywords' => ['plumber', 'plumbing', 'electrician', 'electrical works', 'electrical contractor', 'repair', 'repairing', 'service centre', 'service center',
+                               'ac service', 'ac repair', 'air conditioner', 'refrigerator', 'washing machine', 'ro service', 'water purifier', 'carpenter', 'carpentry',
+                               'painter', 'painting contractor', 'pest control', 'cctv installation', 'inverter', 'appliance']],
                 ['id' => 'shop', 'label' => 'Shop', 'blueprint' => '', 'gulf_blueprint' => '',
                  'keywords' => ['shop', 'store', 'kirana', 'grocery', 'mobile', 'electronics', 'boutique', 'garment', 'garments', 'hardware', 'supermarket', 'mart',
                                'pharmacy', 'medical store', 'chemist', 'medicals']],

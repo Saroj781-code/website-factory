@@ -18,6 +18,7 @@ final class Options
         'shop'       => 'Shop / Retail',
         'realestate' => 'Real Estate',
         'agency'     => 'Agency / Services',
+        'services'   => 'Local services (plumber, electrician, repair)',
     ];
 
     public const WEBSITE_TYPES = [

@@ -1,0 +1,699 @@
+{
+    "format": 1,
+    "name": "Local Services",
+    "business_type": "services",
+    "website_type": "single",
+    "region": "IN",
+    "stock_folder": "services",
+    "styles": ["bold-type", "swiss-minimal", "bento"],
+    "palettes": ["services-workshop", "services-trade-blue", "services-eco-green"],
+    "theme": {
+        "preset": "modern",
+        "choices": [],
+        "colors": [],
+        "overrides": [],
+        "custom_css": ""
+    },
+    "preset_layer": null,
+    "settings": {
+        "header": {
+            "variant": "",
+            "settings": {
+                "sticky": true,
+                "shrink": true,
+                "mobile_menu": "slide",
+                "logo_height": 42,
+                "cta": {
+                    "label": "Call now",
+                    "type": "call",
+                    "value": ""
+                },
+                "topbar_phone": true,
+                "topbar_email": false,
+                "topbar_hours": "Mon–Sun 8 AM – 9 PM",
+                "topbar_offer": ""
+            }
+        },
+        "footer": {
+            "variant": "",
+            "settings": {
+                "about": "{tagline}",
+                "show_columns": true,
+                "show_hours": true,
+                "show_social": true,
+                "banner_heading": "Need a repair today?",
+                "banner_text": "Call or WhatsApp {business} — we tell you the price before we start.",
+                "banner_cta": {
+                    "label": "WhatsApp us",
+                    "type": "whatsapp",
+                    "value": ""
+                },
+                "copyright": "© {year} {business}. All rights reserved.",
+                "credit": true,
+                "credit_url": ""
+            }
+        },
+        "elements": {
+            "variant": "",
+            "settings": {
+                "floating": "whatsapp",
+                "floating_side": "right",
+                "whatsapp_message": "Hi {business}, I need a repair. My area: ",
+                "bottom_bar": true,
+                "bottom_bar_items": [
+                    {
+                        "action": "call",
+                        "label": "Call"
+                    },
+                    {
+                        "action": "whatsapp",
+                        "label": "WhatsApp"
+                    },
+                    {
+                        "action": "direction",
+                        "label": "Directions"
+                    }
+                ],
+                "announce": false,
+                "announce_text": "",
+                "announce_link": "",
+                "announce_bg": "",
+                "announce_color": "",
+                "announce_start": "",
+                "announce_end": "",
+                "back_to_top": true,
+                "dark_toggle": true
+            }
+        },
+        "seo": {
+            "title_pattern": "{page} | {site}, {city}",
+            "home_title": "{site} — {tagline}",
+            "delay_tracking": true
+        },
+        "region": "IN"
+    },
+    "pages": [
+        {
+            "title": "Home",
+            "slug": "home",
+            "type": "normal",
+            "in_menu": 1,
+            "sections": [
+                {
+                    "type": "hero",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Plumber · Electrician · AC & appliance repair in {city}",
+                        "heading": "Repairs done right, the same day",
+                        "text": "<p>Call or WhatsApp — a trained technician reaches you in {city}, usually within a few hours. You get the price before any work starts.</p>",
+                        "image": "stock/services/plumbing-pipes.jpg",
+                        "image_alt": "Technician fixing a water pipe",
+                        "overlay": 55,
+                        "primary_cta": {
+                            "label": "Call now",
+                            "type": "call",
+                            "value": ""
+                        },
+                        "secondary_cta": {
+                            "label": "WhatsApp us",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "images": [],
+                        "slides": [],
+                        "badges": [
+                            {
+                                "value": "Same day",
+                                "label": "Visit in most areas"
+                            },
+                            {
+                                "value": "30 days",
+                                "label": "Service warranty"
+                            }
+                        ],
+                        "offer_badge": "",
+                        "offer_note": "",
+                        "highlights": "",
+                        "show_status": false
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "services",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Services",
+                        "heading": "What we fix",
+                        "intro": "Visiting charge is adjusted in the bill when you go ahead with the work. Prices are starting prices — the final price is told before work starts.",
+                        "columns": "3",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "group": false,
+                        "items": [
+                            {
+                                "icon": "droplet",
+                                "title": "Plumbing",
+                                "description": "Leaking taps and pipes, blocked drains, tank and motor fitting.",
+                                "price": "from ₹199",
+                                "image": "stock/services/plumbing-fitting.jpg"
+                            },
+                            {
+                                "icon": "lightning-charge",
+                                "title": "Electrical work",
+                                "description": "Wiring, switches and sockets, fans, MCB and fuse problems.",
+                                "price": "from ₹149",
+                                "image": "stock/services/electric-socket.jpg"
+                            },
+                            {
+                                "icon": "snow",
+                                "title": "AC service & repair",
+                                "description": "Servicing, gas filling, installation and cooling problems.",
+                                "price": "from ₹499",
+                                "image": "stock/services/ac-service.jpg"
+                            },
+                            {
+                                "icon": "phone",
+                                "title": "Mobile repair",
+                                "description": "Screen and battery change, charging and water damage.",
+                                "price": "from ₹299",
+                                "image": "stock/services/mobile-repair.jpg"
+                            },
+                            {
+                                "icon": "droplet",
+                                "title": "Water purifier (RO)",
+                                "description": "Filter change, servicing and new RO installation.",
+                                "price": "from ₹349",
+                                "image": "stock/services/plumbing-pipes.jpg"
+                            },
+                            {
+                                "icon": "plug",
+                                "title": "Inverter & appliances",
+                                "description": "Inverter batteries, washing machine, fridge and geyser repair.",
+                                "price": "from ₹299",
+                                "image": "stock/services/wiring-hands.jpg"
+                            }
+                        ],
+                        "cta": {
+                            "label": "Book a technician",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Services",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "features",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Why {business}",
+                        "heading": "Repairs without the worry",
+                        "intro": "",
+                        "image": "",
+                        "image_alt": "",
+                        "columns": "3",
+                        "items": [
+                            {
+                                "icon": "cash-coin",
+                                "title": "Price before work",
+                                "text": "We check, tell you the price, and start only when you say yes."
+                            },
+                            {
+                                "icon": "clock",
+                                "title": "On time",
+                                "text": "We give you a visit time and call if we are running late."
+                            },
+                            {
+                                "icon": "patch-check",
+                                "title": "Trained technicians",
+                                "text": "Experienced in home repairs; our team carries ID cards."
+                            },
+                            {
+                                "icon": "shield-check",
+                                "title": "30-day warranty",
+                                "text": "If the same problem comes back within 30 days, we fix it free."
+                            },
+                            {
+                                "icon": "tools",
+                                "title": "Genuine spare parts",
+                                "text": "Parts with a bill; the old part is shown to you."
+                            },
+                            {
+                                "icon": "receipt",
+                                "title": "Pay after the job",
+                                "text": "UPI or cash, with a bill on WhatsApp."
+                            }
+                        ],
+                        "cta": {
+                            "label": "Call now",
+                            "type": "call",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Why us",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "coverage",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Service area",
+                        "heading": "Areas we cover in {city}",
+                        "intro": "Find your area. Outside these, ask us — a small travel charge may apply.",
+                        "areas": "Area 1\nArea 2\nArea 3\nArea 4\nArea 5\nArea 6\nArea 7\nArea 8",
+                        "show_search": true,
+                        "not_listed": "Area not listed? Send your location on WhatsApp.",
+                        "cta": {
+                            "label": "Check my area",
+                            "type": "whatsapp",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Areas",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "gallery",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Our work",
+                        "heading": "Jobs we do every day",
+                        "intro": "",
+                        "images": [
+                            "stock/services/plumbing-pipes.jpg",
+                            "stock/services/electric-socket.jpg",
+                            "stock/services/ac-service.jpg",
+                            "stock/services/mobile-repair.jpg",
+                            "stock/services/wiring-hands.jpg",
+                            "stock/services/plumbing-fitting.jpg"
+                        ],
+                        "columns": "3",
+                        "limit": 0,
+                        "cta": {
+                            "label": "",
+                            "type": "link",
+                            "value": ""
+                        }
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Gallery",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "testimonials",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Reviews",
+                        "heading": "What customers say",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "name": "Customer (Sample)",
+                                "text": "Sample: The kitchen pipe leak was fixed within two hours of my call. Price was told first.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "other",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer (Sample)",
+                                "text": "Sample: AC serviced before summer, cooling is much better now. Clean work.",
+                                "rating": "5",
+                                "location": "",
+                                "review_source": "other",
+                                "photo": ""
+                            },
+                            {
+                                "name": "Customer (Sample)",
+                                "text": "Sample: New wiring for our shop done in one day, with a proper bill.",
+                                "rating": "4",
+                                "location": "",
+                                "review_source": "other",
+                                "photo": ""
+                            }
+                        ],
+                        "show_summary": true,
+                        "reviews_link": ""
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Reviews",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "faq",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "FAQ",
+                        "heading": "Before you book",
+                        "intro": "",
+                        "source": "manual",
+                        "library": {
+                            "source": "all",
+                            "category": "",
+                            "limit": 0,
+                            "sort": "manual"
+                        },
+                        "items": [
+                            {
+                                "question": "Is there a visiting charge?",
+                                "answer": "A small visiting charge applies; it is adjusted in the bill if you go ahead with the repair."
+                            },
+                            {
+                                "question": "How soon can you come?",
+                                "answer": "Usually the same day in our service area. Book before noon for a visit the same afternoon."
+                            },
+                            {
+                                "question": "Do you give a warranty?",
+                                "answer": "Yes — 30 days on our work. Spare parts carry the maker’s warranty."
+                            },
+                            {
+                                "question": "How do I pay?",
+                                "answer": "After the job, by UPI or cash. You get the bill on WhatsApp."
+                            }
+                        ],
+                        "open_first": true,
+                        "help_title": "Not sure what is wrong?",
+                        "help_text": "Send a photo or video on WhatsApp — we tell you what it needs.",
+                        "cta": {
+                            "label": "Send a photo",
+                            "type": "whatsapp",
+                            "value": ""
+                        },
+                        "schema": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "FAQ",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "timings",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Timings",
+                        "heading": "When we take calls",
+                        "intro": "",
+                        "show_status": true,
+                        "show_contact": true,
+                        "note": "Emergency (leak, no power): call — we come as soon as a technician is free."
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Timings",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "map",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Find us",
+                        "heading": "Our workshop",
+                        "intro": "",
+                        "landmark": "",
+                        "height": "md",
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "",
+                        "menu_hide": true,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                },
+                {
+                    "type": "contact",
+                    "variant": "v1",
+                    "visibility": "all",
+                    "is_enabled": 1,
+                    "content": {
+                        "eyebrow": "Book a visit",
+                        "heading": "Tell us what needs fixing",
+                        "intro": "Your name, area and the problem — we call back with a visit time.",
+                        "show_form": true,
+                        "form_title": "Book a technician",
+                        "button_label": "Send on WhatsApp",
+                        "show_map": true,
+                        "show_hours": true
+                    },
+                    "style": {
+                        "bg_type": "none",
+                        "bg_color": "",
+                        "gradient_from": "",
+                        "gradient_to": "",
+                        "gradient_angle": 135,
+                        "bg_image": "",
+                        "overlay_color": "",
+                        "overlay_opacity": 55,
+                        "pattern": "dots",
+                        "pattern_color": "",
+                        "padding_top": null,
+                        "padding_bottom": null,
+                        "width": "default",
+                        "align": "default",
+                        "divider_top": "none",
+                        "divider_bottom": "none",
+                        "heading_color": "",
+                        "text_color": "",
+                        "accent_color": "",
+                        "menu_label": "Contact",
+                        "menu_hide": false,
+                        "css_class": ""
+                    },
+                    "custom_css": ""
+                }
+            ]
+        }
+    ],
+    "categories": [],
+    "items": [],
+    "form": null,
+    "created": "2026-10-26T00:00:00+05:30"
+}

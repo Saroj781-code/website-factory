@@ -33,7 +33,18 @@ final class Showcase
         'playschool-demo' => ['Demo Little Steps Play School', 'Play School', 'Play School'],
         'school-demo'     => ['Demo Public School', 'School', 'School'],
         'college-demo'    => ['Demo College of Science & Management', 'College / Institute', 'College'],
+        'services-demo'   => ['Demo Home Services', 'Local Services', 'Home services'],
     ];
+    /** Names for blueprint items still called "Sample product N" (a public sample shows real-looking products). */
+    private const PRODUCTS = [
+        ['Cotton kurta', 'Soft cotton, everyday fit, five colours'], ['Linen shirt', 'Breathable linen for hot days'],
+        ['Printed saree', 'Light georgette with a printed border'], ['Denim jacket', 'Classic blue denim, all sizes'],
+        ['Ceramic mug set', 'Set of four, microwave safe'], ['Scented candle', 'Jasmine and sandalwood, 30 hours'],
+        ['Brass diya set', 'Set of five, hand-polished'], ['Cushion cover', 'Hand-block printed cotton, 16 × 16 in'],
+    ];
+
+    /** Localities of Brahmapur (the showcase city) for coverage lists. */
+    private const AREAS = ['Gandhi Nagar', 'Gate Bazar', 'Ambapua', 'Lanjipalli', 'Gosaninuagaon', 'Courtpeta', 'Bada Bazar', 'Haladiapadar'];
     private const BANNER = 'Ye ek sample website hai — apne business ke liye aisi website chahiye? WhatsApp karein';
     private const CTA_HEADING = 'Apne business ke liye aisi website chahiye?';
     private const CTA_TEXT = 'Ye ek sample website hai. Aapke naam, photos, timings aur WhatsApp button ke saath aisi hi website ban sakti hai.';
@@ -158,6 +169,15 @@ final class Showcase
     public static function dress(int $siteId, string $category): void
     {
         $site = SiteRepository::find($siteId) ?? throw new RuntimeException('Site not found.');
+        // Items still named "Sample product N" (with "One line about the product"): real-looking names on a public sample
+        $n = 0;
+        foreach (ItemRepository::forSite($siteId) as $item) {
+            if (preg_match('/^Sample product \d+$/i', (string) $item['name'])) {
+                [$name, $short] = self::PRODUCTS[$n++ % count(self::PRODUCTS)];
+                DB::update('items', ['name' => $name, 'short_description' => $short,
+                    'slug' => ItemRepository::uniqueSlug($siteId, (string) $item['type'], slugify($name, 150) ?: 'item', (int) $item['id'])], ['id' => (int) $item['id']]);
+            }
+        }
         $phone = self::phone();
         $link = self::whatsappLink($category);
 
@@ -210,6 +230,10 @@ final class Showcase
                 if (count($kept) !== count($c['items'])) {
                     SectionRepository::saveContent((int) $s['id'], ['items' => $kept] + $c);
                 }
+            } elseif ($s['type'] === 'coverage' && preg_match('/^Area \d+$/m', (string) ($c['areas'] ?? ''))) {
+                // "Area 1 … Area 8" never go public: localities of the showcase city instead
+                SectionRepository::saveContent((int) $s['id'], ['areas' => implode("
+", self::AREAS)] + $c);
             } elseif (in_array($s['type'], ['team', 'testimonials'], true) && is_array($c['items'] ?? null)) {
                 $marked = SamplePeople::fixItems($c['items'], $s['type']);
                 if ($marked !== $c['items']) { // "Trainer name 1" / "Customer name" / a bare "Team member" never go public
@@ -289,7 +313,7 @@ final class Showcase
             }
             $page = str_replace('\\', '/', substr($file->getPathname(), strlen($dir) + 1));
             $text = (string) file_get_contents($file->getPathname());
-            if (preg_match_all('/\{(business|phone|whatsapp|email|address|city|tagline|year|my_name|my_phone|price|demo_link)\}|Your Business Name|Your City|Your Tagline|Doctor name \d|Customer name|Service (?:one|two|three)/i', $text, $m)) {
+            if (preg_match_all('/\{(business|phone|whatsapp|email|address|city|tagline|year|my_name|my_phone|price|demo_link)\}|Your Business Name|Your City|Your Tagline|' . SamplePeople::HTML_PATTERN . '|Service (?:one|two|three)|>\s*Area \d+\s*<|Sample product \d|One line about the product/i', $text, $m)) {
                 foreach (array_unique($m[0]) as $hit) {
                     $found[] = "{$page}: placeholder “{$hit}”";
                 }

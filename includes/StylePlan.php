@@ -23,6 +23,7 @@ final class StylePlan
         'salon'      => ['editorial', 'photo-first', 'playful'],
         'shop'       => ['bento', 'playful', 'bold-type'],
         'isp'        => ['bento', 'bold-type', 'swiss-minimal'],
+        'services'   => ['bold-type', 'swiss-minimal', 'bento'],
     ];
 
     /** The suitable styles of a blueprint, in order (first = default). Unknown keys are dropped. @return string[] */

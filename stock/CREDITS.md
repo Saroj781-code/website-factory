@@ -163,3 +163,16 @@ Downloaded 2026-10-15, same format as above. No children, students or teachers; 
 | college/computer-lab.jpg | https://www.pexels.com/photo/empty-computer-lab-with-multiple-workstations-39178037/ | Ivan Chumak | Pexels License |
 | college/lab.jpg | https://www.pexels.com/photo/modern-laboratory-with-glass-condensers-32769363/ | Kleison Leopoldino | Pexels License |
 | college/graduation-cap.jpg | https://www.pexels.com/photo/black-graduation-cap-on-white-table-7713400/ | RDNE Stock project | Pexels License |
+
+## services/
+
+Downloaded 2026-10-26, 1920 px wide (Pexels compressed JPG). Only hands and tools — no faces, no brand names or logos. Rejected after the full-size check: a breaker panel (maker name on the breakers), opened phones (maker logo on the battery, maker name on the mat) and a wrench set (maker name on every wrench). ac-service.jpg: the label on the leak tester is blurred; electric-socket.jpg: the maker text on the socket frame is blurred.
+
+| File | Pexels photo | Photographer | License |
+|---|---|---|---|
+| services/plumbing-pipes.jpg | https://www.pexels.com/photo/6419128/ | Anıl Karakaya | Pexels License |
+| services/plumbing-fitting.jpg | https://www.pexels.com/photo/29226620/ | Sergei Starostin | Pexels License |
+| services/electric-socket.jpg (maker text blurred) | https://www.pexels.com/photo/5691588/ | Ksenia Chernaya | Pexels License |
+| services/ac-service.jpg (tester label blurred) | https://www.pexels.com/photo/5463582/ | José Andrés Pacheco Cortes | Pexels License |
+| services/mobile-repair.jpg | https://www.pexels.com/photo/6755075/ | Tima Miroshnichenko | Pexels License |
+| services/wiring-hands.jpg | https://www.pexels.com/photo/5090652/ | cottonbro studio | Pexels License |
