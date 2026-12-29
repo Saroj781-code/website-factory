@@ -508,3 +508,9 @@ sections/gallery/
 - **Theme tokens:** every value is validated, so `theme_json` can't inject CSS.
 - **Links and images:** URLs are checked, and `javascript:` / `data:` are rejected.
 - **Blocked from the browser via `.htaccess`:** `config.php`, `composer.*`, `vendor/`, `cache/`, `includes/`, `engine/`, `database/`, `exports/`, `sections/`, `layouts/`, `themes/`, `blueprints/`, `tools/`, `admin/partials/`.
+
+## License
+
+[MIT](LICENSE). Third-party files keep their own licenses: fonts in `assets/fonts/` and `assets/og-fonts/`,
+libraries in `assets/vendor/` (see the `LICENSE` file in each folder), and the Pexels photos in `stock/`
+(see [`stock/CREDITS.md`](stock/CREDITS.md)).
